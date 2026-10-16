@@ -1,0 +1,10 @@
+.DS_Store
+.env
+.env.hml
+.env.prod
+.env.local
+*.local.md
+
+# Repos de código (já têm git próprio: Crm_BeTre_Api / Crm_BeTre_Web)
+/Leads_API/
+/Leads_Web/
