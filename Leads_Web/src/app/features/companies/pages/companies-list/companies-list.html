@@ -1,0 +1,187 @@
+<section class="companies-list">
+  <app-page-header
+    eyebrow="CRM"
+    title="Empresas"
+    description="Carteira comercial com leitura rápida de ownership, segmento e situação da empresa."
+  >
+    <a
+      actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/companies/new"
+      *appCan="'companies.write'"
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Nova empresa
+    </a>
+  </app-page-header>
+
+  <div class="companies-list__summary" aria-label="Resumo da listagem de empresas">
+    <div class="companies-list__summary-item companies-list__summary-item--primary">
+      <span>Total no filtro</span>
+      <strong>{{ page()?.total ?? 0 }}</strong>
+    </div>
+    <div class="companies-list__summary-item">
+      <span>Exibidas agora</span>
+      <strong>{{ visibleCount() }}</strong>
+    </div>
+    <div class="companies-list__summary-item">
+      <span>Sem responsável</span>
+      <strong>{{ unassignedCount() }}</strong>
+    </div>
+  </div>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="items().length === 0"
+    [filtered]="hasActiveFilters()"
+    [errorMessage]="errorMessage()"
+    [totalItems]="page()?.total ?? 0"
+    [page]="page()?.page ?? currentPage"
+    [pageSize]="page()?.pageSize ?? pageSize"
+    [sortBy]="sortBy"
+    [sortDir]="sortDir"
+    emptyTitle="Nenhuma empresa cadastrada"
+    emptyMessage="Empresas concentram contatos, oportunidades e histórico comercial."
+    noResultsTitle="Nenhuma empresa para estes filtros"
+    noResultsMessage="Remova ou afrouxe um filtro para ver mais empresas."
+    (pageChange)="changePage($event)"
+    (sortChange)="changeSort($event)"
+  >
+    <form filters [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+      <app-filter-bar
+        [hasAdvanced]="true"
+        [activeAdvancedCount]="activeAdvancedFilters()"
+        (submitted)="applyFilters()"
+        (cleared)="clearFilters()"
+      >
+        <app-text-field
+          controlId="companies-query"
+          label="Buscar"
+          type="search"
+          placeholder="Nome, fantasia, CNPJ ou indústria"
+          formControlName="query"
+        />
+
+        @if (auth.can('users.read')) {
+          <app-select-field
+            advanced
+            controlId="companies-owner"
+            label="Responsável"
+            emptyLabel="Todos os responsáveis"
+            [options]="ownerSelectOptions()"
+            formControlName="ownerId"
+          />
+        }
+
+        <app-select-field
+          advanced
+          controlId="companies-archived"
+          label="Situação"
+          [emptyLabel]="null"
+          [options]="archiveOptions"
+          formControlName="archived"
+        />
+      </app-filter-bar>
+    </form>
+
+    <table table>
+      <thead>
+        <tr>
+          <th
+            app-sortable-header
+            column="name"
+            [sortBy]="sortBy"
+            [sortDir]="sortDir"
+            (sortChange)="changeSort($event)"
+          >
+            Empresa
+          </th>
+          <th>Responsável</th>
+          <th>Indústria</th>
+          <th>Porte</th>
+          <th>Situação</th>
+          <th>Criada</th>
+          <th class="companies-list__action-heading"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (company of items(); track company.id) {
+          <tr>
+            <td data-label="">
+              <div class="companies-list__company-cell">
+                <app-entity-avatar
+                  size="md"
+                  [initials]="companyInitials(company)"
+                  [label]="company.name"
+                />
+                <div class="companies-list__company-copy">
+                  <strong>{{ company.name }}</strong>
+                  <span>{{ company.tradeName || company.cnpj || 'Sem nome fantasia/CNPJ' }}</span>
+                </div>
+              </div>
+            </td>
+            <td class="companies-list__owner-cell" data-label="Responsável">
+              <app-owner-avatar
+                [ownerId]="company.ownerUserId"
+                [label]="ownerLabel(company.ownerUserId)"
+                [email]="ownerEmail(company.ownerUserId)"
+                [roles]="ownerRoles(company.ownerUserId)"
+              />
+            </td>
+            <td class="companies-list__muted-cell" data-label="Indústria">
+              {{ company.industry || '-' }}
+            </td>
+            <td class="companies-list__muted-cell" data-label="Porte">
+              {{ company.sizeRange || '-' }}
+            </td>
+            <td data-label="Situação">
+              <app-status-pill
+                [label]="company.isArchived ? 'Arquivada' : 'Ativa'"
+                [tone]="company.isArchived ? 'muted' : 'success'"
+              />
+            </td>
+            <td class="companies-list__date-cell" data-label="Criada">
+              {{ company.createdAt | dateValue }}
+            </td>
+            <td class="companies-list__action-cell" data-label="">
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/companies', company.id]"
+                [ariaLabel]="'Abrir empresa ' + company.name"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <a
+      empty-actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/companies/new"
+      *appCan="'companies.write'"
+    >
+      Criar primeira empresa
+    </a>
+
+    <button
+      no-results-actions
+      type="button"
+      class="ui-button ui-button--secondary"
+      (click)="clearFilters()"
+    >
+      Limpar filtros
+    </button>
+  </app-data-table-shell>
+</section>

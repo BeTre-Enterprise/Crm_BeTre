@@ -1,0 +1,20 @@
+<app-form-field
+  [label]="label()"
+  [controlId]="controlId()"
+  [hint]="hint()"
+  [error]="errorMessage"
+  [required]="isRequired"
+>
+  <app-listbox
+    [controlId]="controlId()"
+    [options]="listboxOptions()"
+    [value]="value()"
+    [placeholder]="emptyLabel()"
+    [disabled]="disabled()"
+    [invalid]="!!errorMessage"
+    [required]="isRequired"
+    [describedBy]="describedBy"
+    (valueChange)="emit($event)"
+    (touched)="touch()"
+  />
+</app-form-field>

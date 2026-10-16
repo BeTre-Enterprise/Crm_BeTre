@@ -1,0 +1,194 @@
+<section class="contacts-list">
+  <app-page-header
+    eyebrow="CRM"
+    title="Contatos"
+    description="Pessoas-chave do relacionamento comercial, conectadas às empresas e ao owner responsável."
+  >
+    <a
+      actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/contacts/new"
+      *appCan="'contacts.write'"
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Novo contato
+    </a>
+  </app-page-header>
+
+  <div class="contacts-list__summary" aria-label="Resumo da listagem de contatos">
+    <div class="contacts-list__summary-item contacts-list__summary-item--primary">
+      <span>Total no filtro</span>
+      <strong>{{ page()?.total ?? 0 }}</strong>
+    </div>
+    <div class="contacts-list__summary-item">
+      <span>Exibidos agora</span>
+      <strong>{{ visibleCount() }}</strong>
+    </div>
+    <div class="contacts-list__summary-item">
+      <span>Principais</span>
+      <strong>{{ primaryCount() }}</strong>
+    </div>
+    <div class="contacts-list__summary-item">
+      <span>Sem responsável</span>
+      <strong>{{ unassignedCount() }}</strong>
+    </div>
+  </div>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="items().length === 0"
+    [filtered]="hasActiveFilters()"
+    [errorMessage]="errorMessage()"
+    [totalItems]="page()?.total ?? 0"
+    [page]="page()?.page ?? currentPage"
+    [pageSize]="page()?.pageSize ?? pageSize"
+    [sortBy]="sortBy"
+    [sortDir]="sortDir"
+    emptyTitle="Nenhum contato cadastrado"
+    emptyMessage="Contatos conectam empresas, oportunidades e relacionamento comercial diário."
+    noResultsTitle="Nenhum contato para estes filtros"
+    noResultsMessage="Remova ou afrouxe um filtro para ver mais contatos."
+    (pageChange)="changePage($event)"
+    (sortChange)="changeSort($event)"
+  >
+    <form filters [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+      <app-filter-bar
+        [hasAdvanced]="true"
+        [activeAdvancedCount]="activeAdvancedFilters()"
+        (submitted)="applyFilters()"
+        (cleared)="clearFilters()"
+      >
+        <app-text-field
+          controlId="contacts-query"
+          label="Buscar"
+          type="search"
+          placeholder="Nome, e-mail, telefone ou cargo"
+          formControlName="query"
+        />
+
+        <app-company-select
+          advanced
+          id="contact-company-filter"
+          label="Empresa"
+          emptyLabel="Todas as empresas"
+          formControlName="companyId"
+        ></app-company-select>
+
+        @if (auth.can('users.read')) {
+          <app-select-field
+            advanced
+            controlId="contacts-owner"
+            label="Responsável"
+            emptyLabel="Todos os responsáveis"
+            [options]="ownerSelectOptions()"
+            formControlName="ownerId"
+          />
+        }
+      </app-filter-bar>
+    </form>
+
+    <table table>
+      <thead>
+        <tr>
+          <th
+            app-sortable-header
+            column="name"
+            [sortBy]="sortBy"
+            [sortDir]="sortDir"
+            (sortChange)="changeSort($event)"
+          >
+            Contato
+          </th>
+          <th>Empresa</th>
+          <th>E-mail</th>
+          <th>Telefone</th>
+          <th>Cargo</th>
+          <th>Perfil</th>
+          <th>Responsável</th>
+          <th>Criado</th>
+          <th class="contacts-list__action-heading"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (contact of items(); track contact.id) {
+          <tr>
+            <td data-label="">
+              <div class="contacts-list__contact-cell">
+                <app-entity-avatar
+                  size="md"
+                  [initials]="contactInitials(contact)"
+                  [label]="contact.name"
+                />
+                <div class="contacts-list__contact-copy">
+                  <strong>{{ contact.name }}</strong>
+                  <span>{{ contactMeta(contact) }}</span>
+                </div>
+              </div>
+            </td>
+            <td data-label="Empresa">
+              @if (contact.companyId) {
+                <a
+                  class="contacts-list__company-link"
+                  [routerLink]="['/app/companies', contact.companyId]"
+                >
+                  {{ contact.companyName || 'Abrir empresa' }}
+                </a>
+              } @else {
+                <div class="contacts-list__empty-cell">-</div>
+              }
+            </td>
+            <td class="contacts-list__text-cell" data-label="E-mail">{{ emailLabel(contact) }}</td>
+            <td class="contacts-list__text-cell" data-label="Telefone">
+              {{ phoneLabel(contact) }}
+            </td>
+            <td class="contacts-list__text-cell" data-label="Cargo">{{ titleLabel(contact) }}</td>
+            <td data-label="Perfil">
+              <app-status-pill
+                [label]="contact.isPrimary ? 'Principal' : 'Contato'"
+                [tone]="contact.isPrimary ? 'success' : 'muted'"
+              />
+            </td>
+            <td class="contacts-list__owner-cell" data-label="Responsável">
+              <app-owner-avatar
+                [ownerId]="contact.ownerUserId"
+                [label]="ownerLabel(contact.ownerUserId, contact.ownerName)"
+                [email]="ownerEmail(contact.ownerUserId)"
+                [roles]="ownerRoles(contact.ownerUserId)"
+              />
+            </td>
+            <td class="contacts-list__date-cell" data-label="Criado">
+              {{ contact.createdAt | dateValue }}
+            </td>
+            <td class="contacts-list__action-cell" data-label="">
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/contacts', contact.id]"
+                [ariaLabel]="'Abrir contato ' + contact.name"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+
+    <button
+      no-results-actions
+      type="button"
+      class="ui-button ui-button--secondary"
+      (click)="clearFilters()"
+    >
+      Limpar filtros
+    </button>
+  </app-data-table-shell>
+</section>

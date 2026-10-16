@@ -1,0 +1,147 @@
+<section class="relationship-dates">
+  <header class="relationship-dates__header">
+    <div>
+      <span>Quando lembrar</span>
+      <h3>Datas importantes</h3>
+    </div>
+    @if (canRegisterDate()) {
+      <button
+        type="button"
+        class="ui-button ui-button--ghost"
+        [attr.aria-expanded]="composerOpen()"
+        aria-controls="important-date-composer"
+        (click)="toggleComposer()"
+      >
+        {{ composerOpen() ? 'Cancelar' : 'Adicionar data' }}
+      </button>
+    }
+  </header>
+
+  @if (composerOpen()) {
+    <form
+      id="important-date-composer"
+      class="relationship-dates__composer"
+      [formGroup]="form"
+      (submit)="submit(); $event.preventDefault()"
+    >
+      <app-select-field
+        controlId="important-date-type"
+        label="Tipo"
+        formControlName="type"
+        [options]="typeOptions()"
+        [emptyLabel]="null"
+      />
+
+      <app-select-field
+        controlId="important-date-day"
+        label="Dia"
+        formControlName="day"
+        [options]="dayOptions()"
+        [emptyLabel]="null"
+      />
+
+      <app-select-field
+        controlId="important-date-month"
+        label="Mês"
+        formControlName="month"
+        [options]="monthOptions()"
+        [emptyLabel]="null"
+      />
+
+      <app-text-field
+        controlId="important-date-year"
+        label="Ano (opcional)"
+        formControlName="year"
+        inputMode="numeric"
+        [maxLength]="4"
+        hint="Só informe se houver motivo. Para cumprimentar, dia e mês bastam."
+      />
+
+      @if (labelEnabled()) {
+        <app-text-field
+          controlId="important-date-label"
+          label="Nome da data"
+          formControlName="label"
+          [maxLength]="80"
+          hint="Como esta data deve aparecer na tela."
+        />
+      }
+
+      <footer class="relationship-dates__composer-actions">
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar data' }}
+        </button>
+      </footer>
+    </form>
+  }
+
+  @if (loading()) {
+    <app-loading-state message="Carregando datas"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    @if (!active().length) {
+      <app-empty-state
+        title="Nenhuma data registrada"
+        message="Aniversários e datas de relacionamento aparecem aqui e alimentam as automações."
+      ></app-empty-state>
+    } @else {
+      <ul class="relationship-dates__list">
+        @for (date of active(); track date.id) {
+          <li class="relationship-dates__item">
+            <div class="relationship-dates__item-text">
+              <strong>{{ describe(date) }}</strong>
+              <span>{{ formatDate(date) }}</span>
+            </div>
+            @if (canRetireDate()) {
+              <button
+                type="button"
+                class="ui-button ui-button--ghost ui-button--sm"
+                (click)="deactivate(date)"
+              >
+                Desativar
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (inactive().length) {
+      <button
+        type="button"
+        class="relationship-dates__disclosure"
+        [attr.aria-expanded]="showInactive()"
+        aria-controls="important-dates-inactive"
+        (click)="showInactive.set(!showInactive())"
+      >
+        {{ showInactive() ? 'Ocultar' : 'Ver' }} {{ inactive().length }} data(s) desativada(s)
+      </button>
+
+      @if (showInactive()) {
+        <ul
+          id="important-dates-inactive"
+          class="relationship-dates__list relationship-dates__list--muted"
+        >
+          @for (date of inactive(); track date.id) {
+            <li class="relationship-dates__item">
+              <div class="relationship-dates__item-text">
+                <strong>{{ describe(date) }}</strong>
+                <span>{{ formatDate(date) }}</span>
+              </div>
+              @if (canRetireDate()) {
+                <button
+                  type="button"
+                  class="ui-button ui-button--ghost ui-button--sm"
+                  (click)="reactivate(date)"
+                >
+                  Reativar
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>

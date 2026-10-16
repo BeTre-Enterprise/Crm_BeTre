@@ -1,0 +1,68 @@
+<section class="duplicate-candidates">
+  <header>
+    <div>
+      <span>Dedupe</span>
+      <h2>Candidatos duplicados</h2>
+    </div>
+    <p>
+      Compare os registros antes de consolidar. O registro aberto permanece como vencedor do merge.
+    </p>
+  </header>
+
+  @if (loading) {
+    <p class="duplicate-candidates__state">Consultando duplicidades...</p>
+  } @else if (candidates.length === 0) {
+    <app-empty-state
+      title="Sem duplicados"
+      [message]="'Nenhum candidato foi encontrado para este ' + entityLabel() + '.'"
+    ></app-empty-state>
+  } @else {
+    <div class="duplicate-candidates__grid">
+      @for (candidate of candidates; track candidate.id) {
+        <article
+          class="duplicate-candidates__card"
+          [class.duplicate-candidates__card--exact]="candidate.confidence === 'Exact'"
+        >
+          <div class="duplicate-candidates__head">
+            <div>
+              <span>{{ candidate.entityType || entityType }}</span>
+              <strong>{{ title(candidate) }}</strong>
+              <small>Cadastrado em {{ candidate.createdAt | dateTime }}</small>
+            </div>
+            <app-status-pill [label]="confidence(candidate)" [tone]="tone(candidate)" />
+          </div>
+
+          <!-- Os sinais são a prova: sem eles o candidato é uma acusação sem fundamento, e
+               quem olha não sabe se confirma ou ignora. -->
+          <ul class="duplicate-candidates__matches">
+            @for (signal of signals(candidate); track signal) {
+              <li>{{ signal }}</li>
+            } @empty {
+              <li>Sem sinais registrados</li>
+            }
+          </ul>
+
+          <footer>
+            <a class="ui-button ui-button--secondary" [routerLink]="routeOf(candidate)">
+              Abrir registro
+            </a>
+
+            @if (canMerge) {
+              <button
+                type="button"
+                class="ui-button ui-button--danger"
+                (click)="mergeRequested.emit(candidate)"
+              >
+                Comparar e mergear
+              </button>
+            } @else {
+              <small class="duplicate-candidates__readonly">
+                Perfil de leitura pode consultar, mas não executar merge.
+              </small>
+            }
+          </footer>
+        </article>
+      }
+    </div>
+  }
+</section>

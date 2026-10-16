@@ -1,0 +1,4 @@
+Contact: mailto:comercial@betre.com.br
+Preferred-Languages: pt-BR, en
+Canonical: https://crm.betre.com.br/.well-known/security.txt
+Policy: https://www.betre.com.br

@@ -1,0 +1,228 @@
+<main class="public-proposal" aria-labelledby="public-proposal-title">
+  @switch (state()) {
+    @case ('loading') {
+      <section class="public-card public-card--centered" role="status" aria-live="polite">
+        <p>Carregando a proposta…</p>
+      </section>
+    }
+
+    @case ('unavailable') {
+      <!--
+        Uma resposta só para todos os motivos: link inválido, vencido, revogado ou de um
+        rascunho. Distinguir diria a quem está tentando qual palpite chegou mais perto.
+      -->
+      <section class="public-card public-card--centered">
+        <h1 id="public-proposal-title">Este link não está disponível</h1>
+        <p>
+          Ele pode ter expirado ou sido substituído por uma versão mais recente. Fale com quem
+          enviou a proposta para receber um link atualizado.
+        </p>
+      </section>
+    }
+
+    @case ('decided') {
+      <section class="public-card public-card--centered" role="status" aria-live="assertive">
+        <h1 id="public-proposal-title">
+          {{ decision()?.decision === 'Accepted' ? 'Proposta aceita' : 'Resposta registrada' }}
+        </h1>
+        <p>{{ decision()?.message }}</p>
+        @if (decision()?.decidedAt) {
+          <p class="public-card__meta">Registrado em {{ decision()?.decidedAt | dateValue }}</p>
+        }
+      </section>
+    }
+
+    @default {
+      @if (proposal(); as proposal) {
+        <article class="public-card">
+          <header class="public-header">
+            <p class="public-header__brand">BeTre</p>
+            <h1 id="public-proposal-title">Proposta comercial</h1>
+            <dl class="public-header__facts">
+              <div>
+                <dt>Cliente</dt>
+                <dd>{{ proposal.companyName || '—' }}</dd>
+              </div>
+              <div>
+                <dt>Versão</dt>
+                <dd>v{{ proposal.version }}</dd>
+              </div>
+              <div>
+                <dt>Válida até</dt>
+                <dd>
+                  {{
+                    proposal.validUntil ? (proposal.validUntil | dateValue) : 'sem data de validade'
+                  }}
+                </dd>
+              </div>
+            </dl>
+          </header>
+
+          @if (!canDecide()) {
+            <p class="public-notice" role="status">{{ closedReason() }}</p>
+          }
+
+          <section class="public-section" aria-labelledby="public-scope-title">
+            <h2 id="public-scope-title">Escopo</h2>
+            <p class="public-section__hint">
+              A coluna “Cobrança” diz como cada item é cobrado: uma vez, por ciclo, ou sem cobrança.
+            </p>
+
+            <div class="public-table-scroll">
+              <table class="public-table">
+                <caption class="u-sr-only">
+                  Itens da proposta, na ordem em que foram estruturados
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Item</th>
+                    <th scope="col">Cobrança</th>
+                    <th scope="col" class="right">Qtd.</th>
+                    @if (proposal.showItemUnitPrices) {
+                      <th scope="col" class="right">Valor</th>
+                    }
+                    @if (proposal.showItemTotals) {
+                      <th scope="col" class="right">Total</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (item of proposal.items ?? []; track $index) {
+                    <tr>
+                      <td>
+                        <strong>{{ item.title }}</strong>
+                        @if (item.description) {
+                          <span class="public-table__description">{{ item.description }}</span>
+                        }
+                        @if (isNonFinancial(item)) {
+                          <span class="public-table__consideration">
+                            Contrapartida: {{ considerationLabel(item) }}
+                          </span>
+                        }
+                      </td>
+                      <td>{{ chargeLabel(item) }}</td>
+                      <td class="right">{{ isNonFinancial(item) ? '—' : item.quantity }}</td>
+                      @if (proposal.showItemUnitPrices) {
+                        <td class="right">
+                          {{
+                            isNonFinancial(item) ? '—' : (item.unitPrice ?? 0 | money: currency())
+                          }}
+                        </td>
+                      }
+                      @if (proposal.showItemTotals) {
+                        <td class="right">
+                          {{ isNonFinancial(item) ? '—' : (item.total ?? 0 | money: currency()) }}
+                        </td>
+                      }
+                    </tr>
+                  } @empty {
+                    <tr>
+                      <td colspan="5">Nenhum item foi adicionado a esta proposta.</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            @if (hasRecurring()) {
+              <p class="public-section__note">
+                Itens recorrentes aparecem pelo valor de <strong>um ciclo</strong>, com a
+                periodicidade ao lado. O total soma um ciclo de cada recorrente.
+              </p>
+            }
+            @if (hasNonFinancial()) {
+              <p class="public-section__note">
+                Itens sem cobrança <strong>não entram no total</strong>. A contrapartida acordada
+                está descrita ao lado de cada um.
+              </p>
+            }
+          </section>
+
+          <section class="public-total" aria-labelledby="public-total-title">
+            <h2 id="public-total-title">Investimento</h2>
+            <strong>{{ proposal.finalPrice ?? 0 | money: currency() }}</strong>
+          </section>
+
+          @if (proposal.notes) {
+            <section class="public-section" aria-labelledby="public-notes-title">
+              <h2 id="public-notes-title">Observações</h2>
+              <p>{{ proposal.notes }}</p>
+            </section>
+          }
+
+          @for (section of proposal.sections ?? []; track $index) {
+            <section class="public-section">
+              <h2>{{ section.title }}</h2>
+              <app-rich-content [content]="section.content ?? ''" />
+            </section>
+          }
+
+          @if (canDecide()) {
+            <section class="public-decision" aria-labelledby="public-decision-title">
+              <h2 id="public-decision-title">Sua resposta</h2>
+              <p class="public-section__hint">
+                Precisamos saber quem está respondendo para registrar a decisão. Isto não é uma
+                assinatura eletrônica.
+              </p>
+
+              <div class="public-decision__fields">
+                <app-text-field
+                  controlId="public-name"
+                  name="name"
+                  label="Seu nome"
+                  autocomplete="name"
+                  [required]="true"
+                  [ngModel]="name()"
+                  (ngModelChange)="name.set($event)"
+                />
+                <app-text-field
+                  controlId="public-email"
+                  name="email"
+                  label="Seu e-mail"
+                  type="email"
+                  autocomplete="email"
+                  [required]="true"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
+                />
+              </div>
+
+              <app-textarea-field
+                controlId="public-comment"
+                name="comment"
+                [label]="rejecting() ? 'Motivo da recusa' : 'Comentário (opcional)'"
+                [rows]="3"
+                [required]="rejecting()"
+                [ngModel]="comment()"
+                (ngModelChange)="comment.set($event)"
+              />
+
+              @if (formError()) {
+                <p class="public-decision__error" role="alert">{{ formError() }}</p>
+              }
+
+              <div class="public-decision__actions">
+                <button
+                  type="button"
+                  class="ui-button ui-button--primary"
+                  [disabled]="submitting()"
+                  (click)="startAccept()"
+                >
+                  {{ submitting() && !rejecting() ? 'Registrando…' : 'Aceitar proposta' }}
+                </button>
+                <button
+                  type="button"
+                  class="ui-button ui-button--secondary"
+                  [disabled]="submitting()"
+                  (click)="startReject()"
+                >
+                  {{ submitting() && rejecting() ? 'Registrando…' : 'Recusar' }}
+                </button>
+              </div>
+            </section>
+          }
+        </article>
+      }
+    }
+  }
+</main>

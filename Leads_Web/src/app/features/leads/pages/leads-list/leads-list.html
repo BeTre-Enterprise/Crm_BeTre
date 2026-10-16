@@ -1,0 +1,281 @@
+<section class="lead-queue">
+  <app-page-header
+    eyebrow="CRM"
+    title="Fila de leads"
+    description="Quem precisa de alguém primeiro, por que está aqui e o que fazer sem sair da tela."
+  >
+    <a
+      actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/leads/new"
+      *appCan="'leads.write'"
+    >
+      <svg
+        width="13"
+        height="13"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Novo lead
+    </a>
+  </app-page-header>
+
+  <!--
+    Os três cartões de resumo saíram daqui. Nenhum era indicador: "Nesta fila" e "Nesta página"
+    são a contagem do resultado, que o rodapé do `app-data-table-shell` já imprime como
+    "1-6 de 6"; "Ordenada por" repetia literalmente o campo "Ordenar por" que aparece 80px
+    abaixo. Custavam ~180px de altura em desktop e uma tela inteira de rolagem no celular antes
+    de aparecer o primeiro lead — para dizer três coisas que a página já dizia.
+  -->
+
+  <!-- Os presets são a tela: cada um é uma pergunta que alguém faz de manhã. A dica sob o
+       nome existe porque "Para qualificar" e "Novos" parecem sinônimos até alguém explicar
+       que não são. -->
+  <app-filter-chips
+    ariaLabel="Recortes da fila"
+    [chips]="presetChips"
+    [active]="activePreset()"
+    (activeChange)="applyPresetById($event)"
+  />
+
+  @if (presetHint(); as hint) {
+    <p class="lead-queue__hint">{{ hint }}</p>
+  }
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="items().length === 0"
+    [filtered]="hasActiveFilters()"
+    [errorMessage]="errorMessage()"
+    [totalItems]="page()?.total ?? 0"
+    [page]="page()?.page ?? currentPage"
+    [pageSize]="page()?.pageSize ?? pageSize"
+    emptyTitle="Nenhum lead cadastrado"
+    emptyMessage="Leads chegam do site e do time comercial; a triagem começa aqui."
+    noResultsTitle="Nenhum lead neste recorte"
+    noResultsMessage="Troque o recorte ou afrouxe um filtro para ver mais leads."
+    (pageChange)="changePage($event)"
+  >
+    <form filters [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+      <app-filter-bar
+        [hasAdvanced]="true"
+        [activeAdvancedCount]="activeAdvancedFilters()"
+        (submitted)="applyFilters()"
+        (cleared)="clearFilters()"
+      >
+        <!-- Ordenar por select em vez de cabeçalho clicável: a fila é uma lista de cartões,
+             e cabeçalho de tabela não existe no celular — onde justamente mais se triagem. -->
+        <app-form-field controlId="leads-sort" label="Ordenar por">
+          <app-listbox
+            controlId="leads-sort"
+            [options]="sortOptions"
+            [value]="activeSort()"
+            [placeholder]="null"
+            (valueChange)="changeSortPreset($event)"
+          />
+        </app-form-field>
+
+        <app-select-field
+          advanced
+          controlId="leads-priority"
+          label="Prioridade"
+          emptyLabel="Todas"
+          [options]="priorityOptions"
+          formControlName="priority"
+        />
+
+        <app-text-field
+          advanced
+          controlId="leads-min-score"
+          label="Score mínimo"
+          type="number"
+          [min]="0"
+          [max]="100"
+          placeholder="Ex.: 60"
+          hint="Separa a fila que vale a pena trabalhar hoje."
+          formControlName="minScore"
+        />
+
+        <app-text-field
+          advanced
+          controlId="leads-company"
+          label="Empresa"
+          placeholder="Ex.: Sapore Coffee"
+          formControlName="company"
+        />
+
+        <app-text-field
+          advanced
+          controlId="leads-service"
+          label="Serviço"
+          placeholder="Ex.: BI Financeiro"
+          formControlName="service"
+        />
+
+        <app-text-field
+          advanced
+          controlId="leads-source"
+          label="Origem"
+          placeholder="Ex.: Inbound, Site, Evento"
+          formControlName="source"
+        />
+
+        <app-date-field
+          advanced
+          controlId="leads-from"
+          label="De"
+          formControlName="from"
+        />
+
+        <app-date-field
+          advanced
+          controlId="leads-to"
+          label="Até"
+          formControlName="to"
+        />
+
+        @if (auth.can('users.read')) {
+          <app-form-field
+            advanced
+            controlId="leads-owner"
+            label="Responsável"
+            [hint]="ownerFilterHint()"
+          >
+            <app-listbox
+              controlId="leads-owner"
+              [options]="ownerFilterOptions()"
+              [value]="filtersForm.controls.ownerId.value"
+              [disabled]="!!filtersForm.value.unassigned"
+              (valueChange)="filtersForm.controls.ownerId.setValue($event)"
+            />
+          </app-form-field>
+        }
+      </app-filter-bar>
+    </form>
+
+    <!-- Cartões, não tabela com colunas escondidas: no celular a linha esmagada devolvia
+         nome e status, e triagem não se faz sem saber de quem é o lead e há quanto tempo
+         ele está parado. -->
+    <ul table class="lead-queue__list">
+      @for (lead of items(); track lead.id) {
+        <li
+          class="lead-queue__card"
+          [class.lead-queue__card--cold]="isCold(lead)"
+          [class.lead-queue__card--saving]="savingId() === lead.id"
+        >
+          <div class="lead-queue__signals">
+            <app-lead-priority-badge [priority]="lead.priority" />
+            <app-lead-score-detail [leadId]="lead.id ?? ''" [score]="lead.score ?? 0" />
+          </div>
+
+          <div class="lead-queue__identity">
+            <app-entity-avatar
+              size="md"
+              [initials]="leadAvatarLabel(lead)"
+              [label]="lead.name"
+              [tone]="avatarTone(lead)"
+            />
+
+            <div class="lead-queue__identity-copy">
+              <a [routerLink]="['/app/leads', lead.id]">{{ lead.name }}</a>
+              <span>{{ whoLabel(lead) }}</span>
+              <small>
+                {{ interestLabel(lead) }} · {{ lead.source || 'Origem não informada' }} ·
+                {{ lead.createdAt | relativeDate }}
+              </small>
+            </div>
+          </div>
+
+          <div class="lead-queue__state">
+            <app-lead-status-badge [status]="lead.status" />
+            <span class="lead-queue__touch">{{ lastTouchLabel(lead) }}</span>
+            <span class="lead-queue__next">{{ nextActivityLabel(lead) }}</span>
+          </div>
+
+          <div class="lead-queue__owner">
+            @if (auth.can('leads.write') && auth.can('users.read')) {
+              <app-listbox
+                class="lead-queue__assign"
+                [controlId]="'lead-owner-' + lead.id"
+                [ariaLabel]="'Responsável por ' + lead.name"
+                [options]="cardOwnerOptions()"
+                [value]="lead.ownerUserId ?? ''"
+                [disabled]="savingId() === lead.id"
+                [placeholder]="null"
+                (valueChange)="assignOwner(lead, $event)"
+              />
+            } @else {
+              <app-owner-avatar
+                [ownerId]="lead.ownerUserId"
+                [label]="ownerLabel(lead.ownerUserId)"
+                [email]="ownerEmail(lead.ownerUserId)"
+                [roles]="ownerRoles(lead.ownerUserId)"
+              />
+            }
+          </div>
+
+          <div class="lead-queue__actions">
+            @if (auth.can('leads.write')) {
+              <app-listbox
+                class="lead-queue__assign"
+                [controlId]="'lead-priority-' + lead.id"
+                [ariaLabel]="'Prioridade de ' + lead.name"
+                [options]="priorityOptions"
+                [value]="lead.priority ?? 'Normal'"
+                [disabled]="savingId() === lead.id"
+                [placeholder]="null"
+                (valueChange)="changePriority(lead, $event)"
+              />
+            }
+
+            <app-action-button
+              variant="table-link"
+              label="Abrir"
+              [link]="['/app/leads', lead.id]"
+              [ariaLabel]="'Abrir lead ' + lead.name"
+            />
+
+            @if (auth.can('leads.delete')) {
+              <app-action-button
+                variant="table-link"
+                tone="danger"
+                label="Excluir"
+                [disabled]="deleting()"
+                [ariaLabel]="'Excluir lead ' + lead.name"
+                (pressed)="requestDelete(lead)"
+              />
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    <button
+      no-results-actions
+      type="button"
+      class="ui-button ui-button--secondary"
+      (click)="clearFilters()"
+    >
+      Limpar filtros
+    </button>
+  </app-data-table-shell>
+
+  <app-confirm-dialog
+    [open]="leadToDelete() !== null"
+    title="Excluir lead"
+    [message]="
+      'Esta ação remove o lead da lista administrativa. Confirme apenas se ' +
+      (leadToDelete()?.name || 'este lead') +
+      ' não deve mais aparecer no CRM.'
+    "
+    confirmText="Excluir"
+    tone="danger"
+    (cancelled)="leadToDelete.set(null)"
+    (confirmed)="deleteLead()"
+  ></app-confirm-dialog>
+</section>

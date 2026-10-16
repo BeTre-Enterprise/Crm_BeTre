@@ -1,0 +1,102 @@
+<app-page-header
+  eyebrow="Admin"
+  title="Detalhe da etapa do funil"
+  description="Consulta da etapa que estrutura o board comercial e as movimentações do pipeline."
+/>
+
+@if (loading()) {
+  <app-loading-state label="Carregando etapa..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (stage(); as item) {
+  <section class="record-detail" [class.record-detail--inactive]="!item.isActive">
+    <header class="record-detail__header">
+      <div class="record-detail__identity">
+        <span class="record-detail__order" aria-label="Ordem no pipeline">{{
+          item.sortOrder
+        }}</span>
+        <div>
+          <span class="record-detail__eyebrow">Etapa do pipeline</span>
+          <h2>{{ item.name }}</h2>
+          <p>
+            {{ item.description || 'Sem descrição cadastrada para esta etapa.' }}
+          </p>
+        </div>
+      </div>
+
+      <div class="record-detail__actions">
+        <app-opportunity-stage-status-badge [active]="item.isActive" />
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/reference-catalogs', 'opportunity-stages']"
+        >
+          Editar na lista
+        </a>
+        @if (item.isActive) {
+          <button
+            type="button"
+            class="ui-button ui-button--danger"
+            (click)="deactivateOpen.set(true)"
+          >
+            Desativar
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="ui-button ui-button--primary"
+            (click)="activateOpen.set(true)"
+          >
+            Ativar
+          </button>
+        }
+      </div>
+    </header>
+
+    <dl class="record-detail__facts">
+      <div>
+        <dt>Status operacional</dt>
+        <dd>{{ item.isActive ? 'Disponível no pipeline' : 'Fora dos fluxos ativos' }}</dd>
+        <small>{{
+          item.isActive ? 'Pode receber oportunidades.' : 'Mantida apenas para histórico.'
+        }}</small>
+      </div>
+      <div>
+        <dt>Posição no funil</dt>
+        <dd>Ordem {{ item.sortOrder }}</dd>
+        <small>Usada no board comercial.</small>
+      </div>
+      <div>
+        <dt>Criada em</dt>
+        <dd>{{ item.createdAt | dateTime }}</dd>
+      </div>
+      <div>
+        <dt>Última atualização</dt>
+        <dd>{{ item.updatedAt ? (item.updatedAt | dateTime) : 'Sem alterações registradas' }}</dd>
+      </div>
+    </dl>
+
+    <footer class="record-detail__footer">
+      <app-action-button label="Voltar para etapas" tone="neutral" link="/app/opportunity-stages" />
+    </footer>
+  </section>
+
+  <app-confirm-dialog
+    [open]="deactivateOpen()"
+    title="Desativar etapa"
+    message="A etapa deixará de aparecer como ativa no pipeline. O histórico permanece preservado."
+    confirmText="Desativar"
+    tone="danger"
+    (confirmed)="deactivate()"
+    (cancelled)="deactivateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="activateOpen()"
+    title="Ativar etapa"
+    message="A etapa voltará a aparecer como ativa no pipeline."
+    confirmText="Ativar"
+    tone="default"
+    (confirmed)="activate()"
+    (cancelled)="activateOpen.set(false)"
+  />
+}

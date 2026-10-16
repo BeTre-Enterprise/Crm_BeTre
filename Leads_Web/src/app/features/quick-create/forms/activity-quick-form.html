@@ -1,0 +1,40 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="quick-form">
+  <app-form-error-summary [errors]="formErrors()" />
+
+  @if (linkedLabel) {
+    <p class="quick-form__context">
+      Vai ficar registrada em <strong>{{ linkedLabel }}</strong
+      >.
+    </p>
+  }
+
+  <app-select-field
+    controlId="quick-activity-type"
+    formControlName="type"
+    label="Tipo"
+    [options]="typeOptions"
+    [required]="true"
+  />
+
+  <app-text-field
+    controlId="quick-activity-subject"
+    formControlName="subject"
+    label="Assunto"
+    [required]="true"
+    placeholder="Ligar para confirmar a proposta"
+  />
+
+  <app-text-field
+    controlId="quick-activity-due"
+    formControlName="dueAt"
+    label="Vence em"
+    type="datetime-local"
+    [required]="true"
+  />
+
+  <div class="quick-form__actions">
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+      {{ saving() ? 'Criando…' : 'Criar atividade' }}
+    </button>
+  </div>
+</form>

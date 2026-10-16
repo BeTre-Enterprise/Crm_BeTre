@@ -1,0 +1,97 @@
+﻿@use 'overlay';
+
+.proposal-dialog {
+  @include overlay.scrim(1rem);
+}
+
+.proposal-dialog__panel {
+  @include overlay.panel(1rem);
+
+  width: min(520px, 100%);
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  padding: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: 0 24px 70px var(--color-shadow-soft);
+}
+
+.proposal-dialog__panel--accept {
+  border-color: var(--color-success-border);
+}
+
+.proposal-dialog__panel--reject {
+  border-color: var(--color-danger-border);
+}
+
+header span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+h2 {
+  margin: 0.25rem 0 0.5rem;
+}
+
+p {
+  margin: 0 0 1rem;
+  color: var(--color-muted);
+  line-height: 1.45;
+}
+
+.proposal-dialog__impact,
+.proposal-dialog__check {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: var(--color-surface-elev);
+  font-weight: 700;
+}
+
+/* A lista de consequências: uma linha por item, sem virar parágrafo corrido. */
+ul.proposal-dialog__impact {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.85rem 0.85rem 0.85rem 1.9rem;
+  list-style: disc;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+/*
+  O que a API recusou, e por quê. Fica em tom de alerta e acima do campo de motivo: quem
+  chegou aqui já tentou, e precisa ler o impedimento antes de escrever de novo.
+*/
+.proposal-dialog__blockers {
+  border: 1px solid var(--color-danger);
+  border-radius: 12px;
+  padding: 0.85rem;
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+}
+
+.proposal-dialog__blockers ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.3rem;
+}
+
+.proposal-dialog__blockers p {
+  margin: 0.6rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}

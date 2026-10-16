@@ -1,0 +1,104 @@
+/*
+ * Camada 1 — Primitivos de marca
+ * ---------------------------------------------------------------------------
+ * Valores crus da identidade BeTre. **Nenhum componente consome esta camada
+ * diretamente**: componentes usam os tokens semânticos de `_semantic.scss`.
+ *
+ * O motivo é prático: quando um valor de marca muda, ele muda aqui, uma vez.
+ * E quando o tema claro precisa de outro papel para a mesma cor, é a camada
+ * semântica que remapeia — não a marca.
+ *
+ * Fonte oficial (BrandBook / Plataforma BeTre):
+ *   #3C3156  roxo profundo
+ *   #675196  roxo médio
+ *   #0D0D0D  preto
+ *   #262626  grafite
+ *   #F2F2F2  branco gelo
+ *
+ * Os demais degraus são derivados desses cinco para dar contraste suficiente em
+ * cada tema — a paleta oficial sozinha não alcança AA nem sobre fundo escuro nem
+ * sobre fundo claro (ver docs/design-tokens.md).
+ *
+ * Os primitivos não mudam com o tema: quem muda de papel é o token semântico.
+ */
+
+:root {
+  /* Roxo BeTre — degraus do mais profundo ao mais claro */
+  --brand-violet-950: #231c33; /* derivado: fundo de destaque no tema escuro */
+  --brand-violet-900: #3c3156; /* oficial */
+  --brand-violet-700: #4f4177; /* derivado: texto de marca no tema claro */
+  --brand-violet-600: #675196; /* oficial */
+  /* Escurecido de #8d72c9 para garantir 4.5:1 com o texto quase-branco que a interface
+     usa por cima dele: com o valor anterior, branco dava 3.90 e --color-text-strong
+     (#f4f1f8) dava 3.49. Agora são 5.14 e 4.60. Continua com 3.60 sobre a superfície
+     escura, acima dos 3:1 que um elemento não textual precisa. */
+  --brand-violet-400: #7a5bc0; /* derivado: ação sobre superfície escura */
+  --brand-violet-300: #a890e3; /* derivado: hover/realce no tema escuro */
+  --brand-violet-200: #c3afff; /* derivado: texto de marca sobre fundo escuro */
+  --brand-violet-100: #ece8f5; /* derivado: superfície de marca no tema claro */
+  --brand-violet-50: #f5f2fa; /* derivado: realce discreto no tema claro */
+
+  /* Neutros BeTre */
+  --brand-ink-950: #0d0d0d; /* oficial */
+  --brand-ink-900: #141318; /* derivado: superfície base escura */
+  --brand-ink-850: #1b1920; /* derivado */
+  --brand-ink-800: #262626; /* oficial */
+  --brand-ink-750: #232028; /* derivado */
+  --brand-ink-700: #36323e; /* derivado: ênfase decorativa no tema escuro */
+  --brand-ink-600: #26232c; /* derivado */
+  --brand-ink-500: #70697c; /* derivado: limite de controle no tema escuro */
+
+  --brand-paper-100: #f2f2f2; /* oficial */
+  --brand-paper-50: #f4f1f8; /* derivado: texto de maior contraste no escuro */
+  --brand-white: #ffffff;
+
+  /* Neutros frios para texto sobre fundo escuro */
+  --brand-mist-300: #c8c2d0;
+  --brand-mist-400: #a59daf;
+  /* Clareado de #807889: sobre a superfície elevada do tema escuro (#1b1920) dava 4.12,
+     abaixo do mínimo para texto. Agora 4.59. É o token do texto mais apagado da
+     interface — o que menos perdoa erro de contraste, porque já nasce discreto. */
+  --brand-mist-500: #888090;
+
+  /* Neutros para o tema claro — não são a inversão dos anteriores: sobre papel,
+     o texto precisa de um roxo acinzentado escuro, e não de um cinza puro. */
+  --brand-slate-900: #1a1622;
+  --brand-slate-700: #3a3446;
+  --brand-slate-600: #5c5570;
+  --brand-slate-500: #6f6885;
+  --brand-slate-400: #8b8299; /* limite de controle no tema claro */
+  --brand-slate-200: #cdc7d8;
+  --brand-slate-100: #e2dfe8;
+  --brand-slate-50: #fbfafc;
+  --brand-slate-75: #f4f2f7;
+
+  /* Estados — não fazem parte do BrandBook, mas seguem a mesma disciplina.
+     Cada estado tem um degrau para fundo escuro e outro para fundo claro. */
+  --brand-green-700: #0f6b54;
+  --brand-green-600: #128266;
+  --brand-green-400: #4ec9a6;
+  --brand-green-300: #72d9bd;
+  --brand-green-100: #e3f5ef;
+  --brand-green-900: #16332b;
+
+  --brand-amber-700: #7d4f00;
+  --brand-amber-600: #9a6100;
+  --brand-amber-400: #e8b562;
+  --brand-amber-300: #f4d08d;
+  --brand-amber-100: #fbf0dd;
+  --brand-amber-900: #34280f;
+
+  --brand-red-700: #a32d25;
+  --brand-red-600: #c0392f;
+  --brand-red-400: #e26b6b;
+  --brand-red-300: #ffafb6;
+  --brand-red-100: #fbe9e7;
+  --brand-red-900: #3a1c1c;
+
+  --brand-blue-700: #235a99;
+  --brand-blue-600: #2a6bb5;
+  --brand-blue-400: #7da3d9;
+  --brand-blue-300: #9fc5ff;
+  --brand-blue-100: #e7f0fb;
+  --brand-blue-900: #19273a;
+}

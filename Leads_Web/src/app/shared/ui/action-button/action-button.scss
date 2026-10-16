@@ -1,0 +1,115 @@
+:host {
+  display: contents;
+}
+
+.action-button {
+  display: inline-grid;
+  min-width: 3.7rem;
+  min-height: 2rem;
+  place-items: center;
+  border: 1px solid var(--color-brand-border);
+  border-radius: 10px;
+  background: var(--color-brand-haze-soft);
+  color: var(--color-brand-strong);
+  cursor: pointer;
+  padding: 0 0.8rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 760;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.action-button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.action-button:hover:not(:disabled) {
+  border-color: var(--color-brand-border-strong);
+  background: var(--color-brand-haze);
+  color: var(--color-text-strong);
+}
+
+.action-button[data-tone='neutral'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+}
+
+.action-button[data-tone='success'] {
+  border-color: var(--color-success-border);
+  background: var(--color-success-haze);
+  color: var(--color-success-text);
+}
+
+.action-button[data-tone='danger'] {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-haze);
+  color: var(--color-danger-text);
+}
+
+.action-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+/* Variante usada em tabelas, igual ao "Abrir" da tela Empresas */
+.action-button--table-link {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-brand-strong);
+  padding: 0;
+  font-size: 0.78rem;
+  font-weight: 760;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.action-button--table-link:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text-strong);
+  text-decoration: none;
+}
+
+.action-button--table-link[data-tone='neutral'],
+.action-button--table-link[data-tone='success'],
+.action-button--table-link[data-tone='danger'],
+.action-button--table-link[data-tone='brand'] {
+  border-color: transparent;
+  background: transparent;
+}
+
+/*
+ * A variante de tabela zerava fundo e borda de TODOS os tons e nunca devolvia a cor, entao
+ * `tone="danger"` renderizava exatamente igual a `tone="brand"`: em Leads, "Excluir" ficava
+ * indistinguivel de "Abrir", colado ao lado dele, com o mesmo peso e a mesma cor. A acao
+ * irreversivel precisa se anunciar antes do clique - a confirmacao que ja existe so cobre o
+ * clique certo no alvo errado.
+ */
+.action-button--table-link[data-tone='danger'] {
+  color: var(--color-danger-text);
+}
+
+.action-button--table-link[data-tone='danger']:hover:not(:disabled) {
+  color: var(--color-danger);
+  text-decoration: underline;
+}
+
+.action-button--table-link[data-tone='success'] {
+  color: var(--color-success-text);
+}
+
+@media (max-width: 520px) {
+  .action-button:not(.action-button--table-link) {
+    justify-content: center;
+    min-height: 2.35rem;
+    white-space: normal;
+  }
+}

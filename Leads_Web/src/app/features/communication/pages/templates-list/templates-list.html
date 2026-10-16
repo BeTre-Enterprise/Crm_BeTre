@@ -1,0 +1,173 @@
+<app-page-header
+  eyebrow="Comunicação"
+  title="Templates de relacionamento"
+  description="As mensagens que o sistema manda em nome da empresa."
+>
+  <app-action-button
+    actions
+    *appCan="'communication-templates.write'"
+    [label]="composerOpen() ? 'Cancelar' : 'Novo template'"
+    tone="brand"
+    (pressed)="toggleComposer()"
+  />
+</app-page-header>
+
+<p class="templates__note">
+  As preferências do contato sempre prevalecem: um template ativo não alcança quem pediu para sair,
+  nem quem nunca autorizou. Quem decide é o cadastro da pessoa, não esta tela.
+</p>
+
+@if (composerOpen()) {
+  <form class="templates__composer" [formGroup]="form" (submit)="submit(); $event.preventDefault()">
+    <h2>Novo template</h2>
+
+    <app-text-field
+      controlId="template-code"
+      label="Código"
+      formControlName="code"
+      [maxLength]="60"
+      hint="Identificador estável que as automações usam. Não muda depois de criado."
+    />
+
+    <app-text-field
+      controlId="template-name"
+      label="Nome"
+      formControlName="name"
+      [maxLength]="120"
+    />
+
+    <app-select-field
+      controlId="template-category"
+      label="Categoria"
+      formControlName="category"
+      [options]="categoryOptions"
+      [emptyLabel]="null"
+    />
+
+    <app-select-field
+      controlId="template-channel"
+      label="Canal"
+      formControlName="channel"
+      [options]="channelOptions"
+      [emptyLabel]="null"
+    />
+
+    @if (subjectEnabled()) {
+      <app-text-field
+        controlId="template-subject"
+        label="Assunto"
+        formControlName="subject"
+        [maxLength]="200"
+      />
+    }
+
+    <app-textarea-field
+      class="templates__composer-wide"
+      controlId="template-body"
+      label="Corpo"
+      formControlName="body"
+      [rows]="6"
+      hint="Texto puro. Use {{ '{{' }} variável {{ '}}' }} para inserir um valor."
+    />
+
+    <app-textarea-field
+      class="templates__composer-wide"
+      controlId="template-variables"
+      label="Variáveis permitidas"
+      formControlName="variables"
+      [rows]="3"
+      hint="Uma por linha ou separadas por vírgula. Toda variável usada no texto precisa estar aqui."
+    />
+
+    <div class="templates__composer-wide templates__variables">
+      <h3>O que a automação sabe preencher</h3>
+      <ul>
+        @for (variable of variables; track variable.name) {
+          <li>
+            <code>{{ variable.name }}</code>
+            <span>{{ variable.hint }}</span>
+          </li>
+        }
+      </ul>
+      <p>
+        Um template pode declarar outra variável, mas nesse caso a regra de automação não pode ser
+        ligada — a automação não teria com que preencher.
+      </p>
+    </div>
+
+    @if (formError()) {
+      <app-form-error-summary
+        class="templates__composer-wide"
+        title="Não foi possível salvar"
+        [errors]="[formError()]"
+      />
+    }
+
+    <footer class="templates__composer-wide templates__composer-actions">
+      <app-action-button label="Criar template" tone="brand" type="submit" [disabled]="saving()" />
+    </footer>
+  </form>
+}
+
+@if (loading()) {
+  <app-loading-state message="Carregando templates"></app-loading-state>
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()"></app-error-state>
+} @else if (!templates().length) {
+  <app-empty-state
+    title="Nenhum template ainda"
+    message="Crie o primeiro para que as automações de relacionamento tenham o que enviar."
+  ></app-empty-state>
+} @else {
+  <section class="templates__group">
+    <h2>Em uso</h2>
+    @if (!active().length) {
+      <p class="templates__hint">Nenhum template ativo. Nenhuma automação tem o que enviar.</p>
+    } @else {
+      <ul class="templates__list">
+        @for (template of active(); track template.id) {
+          <li class="templates__item">
+            <div class="templates__item-text">
+              <a [routerLink]="['/app/communication/templates', template.id]">{{
+                template.name
+              }}</a>
+              <span>
+                {{ categoryLabel[template.category] }} · {{ channelLabel[template.channel] }} ·
+                revisão {{ template.currentRevisionNumber }}
+              </span>
+              <code>{{ template.code }}</code>
+            </div>
+            <app-status-pill label="Ativo" tone="success" />
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  @if (inactive().length) {
+    <section class="templates__group">
+      <h2>Fora de circulação</h2>
+      <p class="templates__hint">
+        Automação nova não encontra template inativo. Os envios antigos continuam apontando para a
+        revisão que usaram.
+      </p>
+      <ul class="templates__list">
+        @for (template of inactive(); track template.id) {
+          <li class="templates__item templates__item--muted">
+            <div class="templates__item-text">
+              <a [routerLink]="['/app/communication/templates', template.id]">{{
+                template.name
+              }}</a>
+              <span>
+                {{ categoryLabel[template.category] }} · {{ channelLabel[template.channel] }} ·
+                revisão {{ template.currentRevisionNumber }}
+              </span>
+              <code>{{ template.code }}</code>
+            </div>
+            <app-status-pill label="Inativo" tone="muted" />
+          </li>
+        }
+      </ul>
+    </section>
+  }
+}

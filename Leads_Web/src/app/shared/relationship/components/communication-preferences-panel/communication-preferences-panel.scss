@@ -1,0 +1,187 @@
+.comm-prefs {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.comm-prefs__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.comm-prefs__header h3 {
+  margin: var(--space-1) 0 0;
+}
+
+.comm-prefs__channels {
+  display: grid;
+  /* Um canal por linha até haver largura para dois. E-mail e WhatsApp lado a lado num
+     celular espremem os três botões de ação até virarem alvos que ninguém acerta. */
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+@media (min-width: 900px) {
+  .comm-prefs__channels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.comm-prefs__channel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.comm-prefs__channel h4 {
+  margin: 0;
+  color: var(--color-text-strong);
+}
+
+.comm-prefs__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding-block: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+/* O canal inteiro vem primeiro e é a linha que manda; sem a borda ela se confunde com
+   as finalidades logo abaixo. */
+.comm-prefs__row--channel {
+  border-top: 0;
+}
+
+.comm-prefs__row-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+
+.comm-prefs__row-text strong {
+  color: var(--color-text-strong);
+}
+
+.comm-prefs__hint {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.comm-prefs__state {
+  justify-self: start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/* `Sem resposta` não pode parecer aprovação nem erro: é a ausência de uma pergunta. */
+.comm-prefs__state[data-state='Unknown'] {
+  color: var(--color-text-muted);
+}
+
+.comm-prefs__state[data-state='OptIn'] {
+  color: var(--color-success-strong, var(--color-text-strong));
+  border-color: currentColor;
+}
+
+.comm-prefs__state[data-state='OptOut'],
+.comm-prefs__state[data-state='Blocked'] {
+  color: var(--color-danger-strong, var(--color-text-strong));
+  border-color: currentColor;
+}
+
+.comm-prefs__decision {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--color-text-strong);
+}
+
+.comm-prefs__legal {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.comm-prefs__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.comm-prefs__readonly,
+.comm-prefs__consent p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.comm-prefs__consent {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-brand-border);
+  border-radius: 14px;
+  background: var(--color-surface-hover);
+}
+
+.comm-prefs__consent h4 {
+  margin: 0;
+}
+
+.comm-prefs__consent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.comm-prefs__disclosure {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-brand-strong);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.comm-prefs__disclosure:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+.comm-prefs__history ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comm-prefs__history li {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.comm-prefs__history li strong {
+  color: var(--color-text-strong);
+}

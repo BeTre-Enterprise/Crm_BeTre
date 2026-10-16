@@ -1,0 +1,52 @@
+@if (open) {
+  <div class="proposal-dialog" role="presentation" appOverlayHost (dismissed)="cancelled.emit()">
+    <section
+      class="proposal-dialog__panel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="send-proposal-title"
+    >
+      <header>
+        <span>Envio</span>
+        <h2 id="send-proposal-title">Enviar proposta</h2>
+        <p>
+          Depois do envio, a proposta sai de rascunho e passa a aguardar decisão comercial do
+          cliente.
+        </p>
+      </header>
+      <div class="proposal-dialog__body">
+        <label>
+          <input type="checkbox" [(ngModel)]="sendEmail" />
+          Enviar também por e-mail
+        </label>
+        @if (sendEmail) {
+          @for (email of availableEmails; track email) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="selectedEmails.has(email)"
+                (change)="toggleEmail(email, $any($event.target).checked)"
+              />
+              {{ email }}
+            </label>
+          }
+          <app-textarea-field
+            controlId="proposal-manual-emails"
+            label="Outros destinatários"
+            [rows]="3"
+            placeholder="email@cliente.com, compras@cliente.com"
+            [(ngModel)]="manualEmails"
+          />
+        }
+      </div>
+      <footer>
+        <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+          Cancelar
+        </button>
+        <button type="button" class="ui-button ui-button--primary" (click)="confirm()">
+          Enviar proposta
+        </button>
+      </footer>
+    </section>
+  </div>
+}

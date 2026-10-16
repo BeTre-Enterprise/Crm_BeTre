@@ -1,0 +1,22 @@
+<section class="json-viewer">
+  <header class="json-viewer__header">
+    <div>
+      <span>Metadados</span>
+      <h3>{{ label }}</h3>
+    </div>
+
+    @if (hasValue) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="toggle()">
+        {{ expanded() ? 'Recolher' : 'Expandir' }}
+      </button>
+    }
+  </header>
+
+  @if (hasValue) {
+    <pre [class.json-viewer__content--collapsed]="!expanded()" class="json-viewer__content">{{
+      expanded() ? formatted : preview
+    }}</pre>
+  } @else {
+    <p class="json-viewer__empty">Sem dados registrados para este bloco.</p>
+  }
+</section>

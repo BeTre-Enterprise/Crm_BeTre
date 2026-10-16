@@ -1,0 +1,36 @@
+<article class="metric" [attr.data-tone]="tone()">
+  <header class="metric__header">
+    <h3 class="metric__label">{{ label() }}</h3>
+    @if (symbol()) {
+      <!-- `aria-label` num `span` sem papel é proibido e, pior, ignorado: o rótulo do tom
+           não chegava a ninguém, e o sentido ficava só no símbolo e na cor. Como texto
+           reservado ao leitor de tela, ele é de fato anunciado. -->
+      <span class="metric__tone">
+        <span aria-hidden="true">{{ symbol() }}</span>
+        <span class="u-sr-only">{{ toneLabel() }}</span>
+      </span>
+    }
+  </header>
+
+  @if (hasValue()) {
+    <strong class="metric__value">{{ value() }}</strong>
+  } @else {
+    <!--
+      A frase no lugar do número. Mostrar `0` aqui seria afirmar um resultado que ninguém
+      mediu — e é a afirmação que leva à decisão errada.
+    -->
+    <span class="metric__empty">{{ emptyLabel() }}</span>
+  }
+
+  @if (support()) {
+    <p class="metric__support">{{ support() }}</p>
+  }
+
+  @if (definition()) {
+    <p class="metric__definition">{{ definition() }}</p>
+  }
+
+  @if (route()) {
+    <a class="metric__link" [routerLink]="route()">Ver detalhe</a>
+  }
+</article>

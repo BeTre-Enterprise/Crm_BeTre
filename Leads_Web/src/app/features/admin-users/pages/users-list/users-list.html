@@ -1,0 +1,86 @@
+<section class="users-list">
+  <app-page-header
+    eyebrow="Admin"
+    title="Gestão de usuários"
+    description="Convide, ajuste papéis e acompanhe o acesso efetivo de cada conta."
+  >
+    <a
+      actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/users/new"
+      *appCan="'users.write'"
+    >
+      <span aria-hidden="true">+</span>
+      Convidar usuário
+    </a>
+  </app-page-header>
+
+  <form [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+      <app-text-field
+        controlId="query"
+        label="Buscar"
+        placeholder="Nome ou e-mail"
+        formControlName="query"
+      />
+      <app-select-field
+        controlId="role"
+        label="Papel"
+        emptyLabel="Todas"
+        [options]="roleOptions"
+        formControlName="role"
+      />
+      <app-select-field
+        controlId="isActive"
+        label="Status"
+        emptyLabel="Todos"
+        [options]="activeOptions"
+        formControlName="isActive"
+      />
+    </app-filter-bar>
+  </form>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!rows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    emptyTitle="Nenhum usuário encontrado"
+    emptyMessage="Convide pessoas para liberar acesso ao workspace comercial da BeTre."
+    (pageChange)="changePage($event)"
+  >
+    <table table>
+      <thead>
+        <tr>
+          <th>Usuário</th>
+          <th>Papéis</th>
+          <th>Status</th>
+          <th>Criado em</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of rows(); track user.id) {
+          <tr>
+            <td>
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.email }}</span>
+            </td>
+            <td><app-user-roles-display [roles]="user.roles" /></td>
+            <td><app-user-status-badge [active]="user.isActive" /></td>
+            <td>{{ user.createdAt | dateValue }}</td>
+            <td>
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/users', user.id]"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

@@ -1,0 +1,188 @@
+.terms-editor {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.terms-editor__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.terms-editor__header h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+}
+
+.terms-editor__header p,
+.terms-editor__muted {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.terms-editor__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.terms-editor__summary div {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.terms-editor__summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.terms-editor__summary dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.terms-editor__unknown {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.terms-editor__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.terms-editor__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.terms-editor__item-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.terms-editor__nature {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.4rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.terms-editor__item-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.terms-editor__item-notes {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.terms-editor__item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.terms-editor__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.terms-editor__field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.terms-editor__field--wide {
+  grid-column: 1 / -1;
+}
+
+.terms-editor__field label,
+.terms-editor__field legend {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.terms-editor__field
+  :is(input[type='text'], input[type='number'], input[type='date'], select, textarea) {
+  min-height: var(--control-height-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  font: inherit;
+  padding: var(--space-2);
+}
+
+.terms-editor__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.terms-editor__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--font-weight-regular);
+}
+
+.terms-editor__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.terms-editor__form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  .terms-editor__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .terms-editor__form-actions .ui-button {
+    width: 100%;
+  }
+}

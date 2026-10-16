@@ -1,0 +1,14 @@
+<div class="money-input" [class.money-input--positive]="sign === '+'" [class.money-input--negative]="sign === '-'">
+  <span aria-hidden="true">{{ prefix }}</span>
+  <input
+    type="text"
+    [inputMode]="inputMode"
+    [value]="displayValue"
+    [disabled]="disabled"
+    [attr.aria-label]="ariaLabel"
+    autocomplete="off"
+    (focus)="focus()"
+    (input)="input($event)"
+    (blur)="blur()"
+  />
+</div>

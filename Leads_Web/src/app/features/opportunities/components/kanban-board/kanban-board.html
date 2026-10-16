@@ -1,0 +1,13 @@
+<div class="kanban-board" role="region" aria-label="Board do pipeline" tabindex="0" #track>
+  @for (column of sortedColumns(); track column.stageId || column.stageName) {
+    <app-kanban-column
+      [column]="column"
+      [canMove]="canMove"
+      [draggingItem]="draggingItem"
+      (moveRequested)="moveRequested.emit($event)"
+      (dragStarted)="dragStarted.emit($event)"
+      (dragEnded)="dragEnded.emit()"
+      (dropped)="dropped.emit($event)"
+    ></app-kanban-column>
+  }
+</div>

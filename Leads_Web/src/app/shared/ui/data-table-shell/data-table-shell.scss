@@ -1,0 +1,339 @@
+/*
+ * O host precisa de `min-width: 0` para a rolagem interna da tabela funcionar de fato.
+ *
+ * `.data-table-shell__table` ja tinha `overflow-x: auto`, mas isso so cria o container de
+ * rolagem - nao autoriza o elemento a ficar mais estreito que o conteudo. Como o host e item
+ * de um grid na pagina, ele herdava `min-width: auto` e reportava o min-content da tabela
+ * inteira: em Oportunidades, 1313px numa coluna de 1124. O grid da pagina entao esticava
+ * TODOS os irmaos (cabecalho, indicadores, abas) para 1313px, e o `overflow-x: hidden` do
+ * <main> cortava os 165px que sobravam - por isso o botao "Nova oportunidade" desaparecia sem
+ * nenhuma barra de rolagem que o alcancasse.
+ *
+ * Com `min-width: 0` o host encolhe para a coluna, e a tabela rola por dentro, que sempre foi
+ * a intencao do `overflow-x` la embaixo.
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.data-table-shell {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.data-table-shell__toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.data-table-shell__toolbar:empty {
+  display: none;
+}
+
+.data-table-shell__toolbar ::ng-deep [filters] {
+  min-width: 0;
+}
+
+.data-table-shell__toolbar ::ng-deep [actions] {
+  justify-self: end;
+  align-self: end;
+  white-space: nowrap;
+}
+
+.data-table-shell__table {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  scrollbar-gutter: stable;
+}
+
+.data-table-shell__table:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.data-table-shell__table ::ng-deep table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+/*
+ * POLITICA DE COLUNA
+ *
+ * `overflow-wrap: anywhere` estava em th E td, e era a causa de dois defeitos visiveis em
+ * quatro listagens: cabecalhos partidos em silabas ("RESPO NSAVE L", "CATEGO RIA") e datas
+ * quebradas no meio do numero ("29/08/2 026").
+ *
+ * A diferenca entre os dois valores e o ponto: `anywhere` permite a quebra em qualquer lugar
+ * E encolhe o min-content da celula ate um caractere, entao a tabela deixa a coluna ficar
+ * absurdamente estreita e quebra o conteudo para caber. `break-word` quebra apenas a palavra
+ * que realmente nao cabe, sem reduzir o min-content - a coluna para de encolher no tamanho da
+ * maior palavra, que e o comportamento correto para uma data ou um valor.
+ *
+ * O texto livre (nome de empresa, assunto de atividade) continua quebrando quando precisa.
+ */
+.data-table-shell__table ::ng-deep th,
+.data-table-shell__table ::ng-deep td {
+  border-bottom: 1px solid var(--color-divider);
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  vertical-align: middle;
+  overflow-wrap: break-word;
+}
+
+/* Rotulo de coluna e nome, nao texto corrido: nunca quebra. Sao curtos por definicao, e um
+   rotulo partido ao meio custa mais leitura do que a largura que ele economiza. */
+.data-table-shell__table ::ng-deep th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Digitos alinhados entre linhas: valores e datas numa coluna sao para comparar de relance,
+   e largura variavel de algarismo destroi essa leitura. */
+.data-table-shell__table ::ng-deep td {
+  font-variant-numeric: tabular-nums;
+}
+
+.data-table-shell__table ::ng-deep th button {
+  display: inline-flex;
+  align-items: center;
+  min-height: auto;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  padding: 0;
+  text-align: inherit;
+  text-transform: inherit;
+}
+
+.data-table-shell__table ::ng-deep th button:hover {
+  color: var(--color-brand-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.data-table-shell__table ::ng-deep th button:focus-visible {
+  border-radius: var(--radius-sm);
+  outline: 3px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.data-table-shell__table ::ng-deep td strong,
+.data-table-shell__table ::ng-deep td span {
+  display: block;
+}
+
+.data-table-shell__table ::ng-deep td span {
+  margin-top: 0.15rem;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.data-table-shell__table ::ng-deep tbody tr {
+  transition: background 0.12s ease;
+}
+
+.data-table-shell__table ::ng-deep tbody tr:hover {
+  background: var(--color-surface-hover);
+}
+
+.data-table-shell__table ::ng-deep tr:last-child td {
+  border-bottom: 0;
+}
+
+.data-table-shell__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.data-table-shell__pager {
+  display: flex;
+  gap: var(--space-2);
+}
+
+@media (max-width: 1100px) {
+  .data-table-shell__table {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .data-table-shell__toolbar {
+    grid-template-columns: 1fr;
+  }
+
+  .data-table-shell__toolbar ::ng-deep [actions] {
+    justify-self: stretch;
+    white-space: normal;
+  }
+
+  .data-table-shell__toolbar ::ng-deep [actions] > * {
+    max-width: 100%;
+  }
+
+  .data-table-shell__table {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+  }
+
+  .data-table-shell__table ::ng-deep table {
+    min-width: max(680px, 100%);
+  }
+}
+
+/*
+ * No smartphone a tabela vira uma lista de cartões empilhados.
+ *
+ * Rolagem horizontal obrigatória esconde metade das colunas e obriga o usuário a arrastar
+ * para ler uma única linha. O reflow depende de cada `<td>` declarar `data-label` com o
+ * nome da coluna — é o rótulo que substitui o cabeçalho quando ele deixa de existir.
+ *
+ * Tabelas que ainda não declaram `data-label` mantêm o comportamento anterior, então a
+ * migração acontece lista a lista sem quebrar nada.
+ */
+@media (max-width: 640px) {
+  .data-table-shell {
+    gap: var(--space-3);
+  }
+
+  .data-table-shell__table {
+    overflow-x: visible !important;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    scrollbar-gutter: auto;
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) {
+    min-width: 0;
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) thead {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) tbody {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) tbody tr {
+    display: grid;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+    gap: var(--space-1);
+    padding: var(--space-3);
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) td {
+    display: grid;
+    border: 0;
+    grid-template-columns: minmax(6rem, 40%) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+  }
+
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) td::before {
+    content: attr(data-label);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* Célula sem rótulo (ações, destaque) ocupa a linha inteira do cartão. */
+  .data-table-shell__table ::ng-deep table:has(td[data-label]) td[data-label=''] {
+    display: block;
+  }
+
+  .data-table-shell__table ::ng-deep table:not(:has(td[data-label])) {
+    min-width: max(620px, 100%);
+  }
+
+  .data-table-shell__table ::ng-deep th,
+  .data-table-shell__table ::ng-deep td {
+    padding: var(--space-3);
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+
+  .data-table-shell__table ::ng-deep th {
+    white-space: nowrap;
+  }
+
+  .data-table-shell__footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .data-table-shell__pager {
+    width: 100%;
+  }
+
+  .data-table-shell__pager .ui-button {
+    flex: 1 1 0;
+  }
+}
+
+.data-table-shell__skeleton {
+  display: grid;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+/* O anúncio de carregamento é para leitor de tela; o esqueleto já comunica na tela. */
+.data-table-shell__skeleton-label {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.data-table-shell__page-indicator {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}

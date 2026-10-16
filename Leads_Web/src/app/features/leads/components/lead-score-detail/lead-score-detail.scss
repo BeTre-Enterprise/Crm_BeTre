@@ -1,0 +1,108 @@
+.lead-score {
+  position: relative;
+  display: inline-flex;
+}
+
+.lead-score__trigger {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lead-score__trigger:hover,
+.lead-score__trigger:focus-visible {
+  border-color: var(--color-border-strong);
+}
+
+.lead-score__trigger strong {
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lead-score__trigger span {
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+
+.lead-score__panel {
+  position: absolute;
+  z-index: var(--z-tooltip);
+  top: calc(100% + 0.35rem);
+  left: 0;
+  width: min(22rem, 80vw);
+  padding: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev-2);
+  box-shadow: var(--shadow-md);
+  text-align: left;
+}
+
+.lead-score__panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.lead-score__panel header button {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lead-score__state {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.lead-score__components {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lead-score__component-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.lead-score__component-head strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.lead-score__components p {
+  margin: 0.1rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.lead-score__panel footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.lead-score__panel footer small {
+  color: var(--color-text-muted);
+}

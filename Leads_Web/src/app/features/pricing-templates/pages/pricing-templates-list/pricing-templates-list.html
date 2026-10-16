@@ -1,0 +1,84 @@
+<section class="pricing-templates-list">
+  <app-page-header
+    eyebrow="Comercial"
+    title="Templates de preço"
+    description="Presets de markup, desconto e ajuste para acelerar estimativas e propostas."
+  >
+    @if (auth.can('catalog.write')) {
+      <a actions class="ui-button ui-button--primary" routerLink="/app/pricing-templates/new">
+        <span aria-hidden="true">+</span>
+        Novo template
+      </a>
+    }
+  </app-page-header>
+
+  <form [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+      <app-text-field
+        controlId="query"
+        label="Buscar"
+        placeholder="Nome, descrição ou moeda"
+        formControlName="query"
+      />
+      <app-select-field
+        controlId="isActive"
+        label="Situação"
+        emptyLabel="Todos"
+        [options]="activeOptions"
+        formControlName="isActive"
+      />
+    </app-filter-bar>
+  </form>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!rows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    emptyTitle="Nenhum template de preço encontrado"
+    emptyMessage="Crie presets comerciais para padronizar propostas recorrentes."
+    (pageChange)="changePage($event)"
+  >
+    <table table>
+      <thead>
+        <tr>
+          <th>Template</th>
+          <th>Markup</th>
+          <th>Desconto</th>
+          <th>Ajuste</th>
+          <th>Situação</th>
+          <th>Criado em</th>
+          <th>Uso futuro</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (template of rows(); track template.id) {
+          <tr>
+            <td>
+              <strong>{{ template.name }}</strong>
+              <span>{{ template.description || template.currency || 'BRL' }}</span>
+            </td>
+            <td>{{ percent(template.defaultMarkupPercent) }}</td>
+            <td>{{ template.defaultDiscountAmount ?? 0 | money: template.currency }}</td>
+            <td>
+              {{ template.defaultAdjustmentAmount ?? 0 | money: template.currency }}
+            </td>
+            <td><app-pricing-template-status-badge [active]="template.isActive" /></td>
+            <td>{{ template.createdAt | dateValue }}</td>
+            <td class="pricing-templates-list__future">Estimativas e propostas</td>
+            <td>
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/pricing-templates', template.id]"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

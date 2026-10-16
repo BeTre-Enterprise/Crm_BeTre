@@ -1,0 +1,11 @@
+/* Verificação de tipos da suíte Playwright. O `playwright test` apenas transpila os cenários:
+   sem este projeto, um erro de tipo no gate crítico só aparecia como falha em execução. */
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "./out-tsc/e2e",
+    "types": ["node"]
+  },
+  "include": ["test/e2e/**/*.ts", "test/playwright.config.ts"]
+}

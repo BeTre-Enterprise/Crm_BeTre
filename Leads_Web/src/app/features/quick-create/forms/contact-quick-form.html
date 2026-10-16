@@ -1,0 +1,41 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="quick-form">
+  <app-form-error-summary [errors]="formErrors()" />
+
+  @if (companyIsFixed) {
+    <p class="quick-form__context">
+      Vai ficar em <strong>{{ companyName }}</strong
+      >.
+    </p>
+  } @else {
+    <app-company-select id="quick-contact-company" formControlName="companyId" />
+  }
+
+  <app-text-field
+    controlId="quick-contact-name"
+    formControlName="name"
+    label="Nome"
+    [required]="true"
+  />
+
+  <app-text-field
+    controlId="quick-contact-email"
+    formControlName="email"
+    label="E-mail"
+    type="email"
+  />
+
+  <app-text-field
+    controlId="quick-contact-phone"
+    formControlName="phone"
+    label="Telefone"
+    inputMode="tel"
+  />
+
+  <app-duplicate-alert entityType="Contact" [result]="duplicates()" />
+
+  <div class="quick-form__actions">
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+      {{ saving() ? 'Criando…' : 'Criar contato' }}
+    </button>
+  </div>
+</form>

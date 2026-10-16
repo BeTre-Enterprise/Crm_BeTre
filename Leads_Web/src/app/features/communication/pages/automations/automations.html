@@ -1,0 +1,236 @@
+<app-page-header
+  eyebrow="Comunicação"
+  title="Automações de relacionamento"
+  description="Regras que mandam mensagem sozinhas, e o que elas fizeram."
+>
+  <a actions class="ui-button ui-button--secondary" routerLink="/app/communication/templates">
+    Templates
+  </a>
+
+  <app-action-button
+    actions
+    *appCan="'communication-automations.write'"
+    [label]="composerOpen() ? 'Cancelar' : 'Nova regra'"
+    tone="brand"
+    (pressed)="toggleComposer()"
+  />
+</app-page-header>
+
+<p class="automations__note">
+  As preferências do contato sempre prevalecem. Uma regra ligada não alcança quem pediu para sair,
+  nem quem nunca autorizou — e não existe aqui nenhum botão de disparo manual que passe por cima
+  disso.
+</p>
+
+@if (composerOpen()) {
+  <form
+    class="automations__composer"
+    [formGroup]="form"
+    (submit)="submit(); $event.preventDefault()"
+  >
+    <h2>Nova regra</h2>
+
+    <app-text-field controlId="rule-name" label="Nome" formControlName="name" [maxLength]="120" />
+
+    <app-select-field
+      controlId="rule-type"
+      label="Tipo"
+      formControlName="type"
+      [options]="typeOptions"
+      [emptyLabel]="null"
+      [hint]="hintForSelectedType()"
+    />
+
+    <app-select-field
+      controlId="rule-template"
+      label="Template"
+      formControlName="templateId"
+      [options]="templateOptions()"
+      emptyLabel="Selecione um template ativo"
+      hint="Só templates ativos aparecem: a regra não pode ser ligada sem um."
+    />
+
+    <app-select-field
+      controlId="rule-hour"
+      label="A partir das"
+      formControlName="sendHourLocal"
+      [options]="hours"
+      [emptyLabel]="null"
+      hint="Horário local. Existe para ninguém ser cumprimentado às 3 da manhã."
+    />
+
+    @if (!templateOptions().length) {
+      <p class="automations__composer-wide automations__warning" role="alert">
+        Nenhum template ativo.
+        <a routerLink="/app/communication/templates">Crie e ative um template</a>
+        antes de criar a regra.
+      </p>
+    }
+
+    @if (formError()) {
+      <app-form-error-summary
+        class="automations__composer-wide"
+        title="Não foi possível salvar"
+        [errors]="[formError()]"
+      />
+    }
+
+    <footer class="automations__composer-wide automations__composer-actions">
+      <app-action-button label="Criar regra" tone="brand" type="submit" [disabled]="saving()" />
+    </footer>
+  </form>
+}
+
+@if (loading()) {
+  <app-loading-state message="Carregando automações"></app-loading-state>
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()"></app-error-state>
+} @else {
+  <section class="automations__section">
+    <h2>Regras</h2>
+
+    @if (!rules().length) {
+      <app-empty-state
+        title="Nenhuma regra ainda"
+        message="Uma regra liga um template a uma data cadastrada. Nada é enviado até você ligá-la."
+      >
+        <!-- Mesma acao e mesma guarda de permissao do botao do cabecalho: quem chega no vazio
+             encontra a saida onde esta olhando, sem procurar no topo da pagina. -->
+        <div action>
+          <app-action-button
+            *appCan="'communication-automations.write'"
+            label="Nova regra"
+            tone="brand"
+            (pressed)="toggleComposer()"
+          />
+        </div>
+      </app-empty-state>
+    } @else {
+      <ul class="automations__rules">
+        @for (rule of rules(); track rule.id) {
+          <li class="automations__rule" [class.automations__rule--muted]="!rule.isActive">
+            <div class="automations__rule-text">
+              <strong>{{ rule.name }}</strong>
+              <span>{{ typeHint[rule.type] }}</span>
+              <span>
+                {{ channelLabel[rule.channel] }} · a partir das
+                {{ rule.sendHourLocal.toString().padStart(2, '0') }}:00 ·
+                @if (rule.templateName) {
+                  template
+                  <a [routerLink]="['/app/communication/templates', rule.templateId]">
+                    {{ rule.templateName }}
+                  </a>
+                } @else {
+                  template não encontrado
+                }
+              </span>
+
+              @if (!rule.templateIsActive) {
+                <span class="automations__warning-inline">
+                  O template está fora de circulação: enquanto estiver, a regra não pode ser ligada.
+                </span>
+              }
+            </div>
+
+            <div class="automations__rule-actions">
+              <app-status-pill
+                [label]="rule.isActive ? 'Ligada' : 'Desligada'"
+                [tone]="rule.isActive ? 'success' : 'muted'"
+              />
+
+              <app-action-button
+                *appCan="'communication-automations.write'"
+                [label]="rule.isActive ? 'Desligar' : 'Ligar'"
+                [tone]="rule.isActive ? 'neutral' : 'brand'"
+                [disabled]="saving()"
+                (pressed)="toggleRule(rule)"
+              />
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="automations__section">
+    <header class="automations__section-header">
+      <div>
+        <h2>Últimas execuções</h2>
+        <p>
+          "Não enviado" não é falha: é a decisão correta registrada, quase sempre uma preferência do
+          contato sendo respeitada.
+        </p>
+      </div>
+
+      <app-form-field class="automations__filter" controlId="automations-status" label="Estado">
+        <app-listbox
+          controlId="automations-status"
+          [options]="statusOptions"
+          [value]="statusFilter()"
+          [placeholder]="null"
+          (valueChange)="setStatusFilter($event)"
+        />
+      </app-form-field>
+    </header>
+
+    @if (!deliveries().length) {
+      <app-empty-state
+        density="compact"
+        title="Nada registrado ainda"
+        message="Cada tentativa de envio aparece aqui, tenha ela saído ou não."
+      ></app-empty-state>
+    } @else {
+      <div class="automations__table-wrapper">
+        <table class="automations__table">
+          <caption class="automations__sr-only">
+            Últimas tentativas de envio das automações de relacionamento
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Quando</th>
+              <th scope="col">Regra</th>
+              <th scope="col">Estado</th>
+              <th scope="col">Motivo</th>
+              <th scope="col">Tentativas</th>
+              <th scope="col"><span class="automations__sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (delivery of deliveries(); track delivery.id) {
+              <tr>
+                <td>{{ delivery.createdAt | dateTime }}</td>
+                <td>
+                  {{ delivery.ruleName || '—' }}
+                  <small>revisão {{ delivery.templateRevisionNumber }}</small>
+                </td>
+                <td>
+                  <app-status-pill
+                    [label]="statusLabel[delivery.status]"
+                    [tone]="statusTone(delivery.status)"
+                  />
+                </td>
+                <td>{{ reasonOf(delivery) || '—' }}</td>
+                <td>{{ delivery.attempts }}</td>
+                <td>
+                  @if (delivery.canRetry && auth.can('communication-automations.write')) {
+                    <app-action-button
+                      label="Tentar de novo"
+                      tone="neutral"
+                      [disabled]="saving()"
+                      (pressed)="retry(delivery)"
+                    />
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="automations__hint">
+        O histórico não guarda o texto da mensagem nem o endereço do contato: o texto está na
+        revisão do template, e o endereço na ficha da pessoa.
+      </p>
+    }
+  </section>
+}

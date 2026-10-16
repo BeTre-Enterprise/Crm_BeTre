@@ -1,0 +1,120 @@
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+/* ===== HERO — cinetic zone ===== */
+.workspace__hero {
+  position: relative;
+  padding: var(--space-8) 0 var(--space-6);
+  overflow: hidden;
+}
+
+.workspace__motif {
+  position: absolute;
+  top: -20px;
+  right: -60px;
+  width: 320px;
+  height: 320px;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.workspace__hero-content {
+  position: relative;
+  z-index: 1;
+}
+
+.workspace__tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  margin-bottom: var(--space-4);
+}
+
+.workspace__greeting {
+  margin: 0;
+  font-size: clamp(1.75rem, 3.5vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--color-text-strong);
+  font-style: italic;
+}
+
+.workspace__sub {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  max-width: 40ch;
+}
+
+/* ===== STATUS GRID ===== */
+.workspace__status {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.workspace__status-item {
+  display: grid;
+  grid-template-columns: 10px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.workspace__status-item:hover {
+  background: var(--color-surface-elev);
+  border-color: var(--color-border);
+}
+
+.workspace__status-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-haze-strong);
+  flex-shrink: 0;
+}
+
+.workspace__status-item h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.workspace__status-item p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 860px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace__motif {
+    opacity: 0.5;
+  }
+}

@@ -1,0 +1,385 @@
+﻿.proposal-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1.2rem;
+  background: var(--color-surface);
+}
+
+:host,
+.proposal-main,
+.entity-context {
+  display: grid;
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.proposal-hero__meta,
+.proposal-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.proposal-hero__meta span {
+  color: var(--color-muted);
+  font-weight: 600;
+}
+
+.proposal-hero__meta > span:first-child {
+  border: 1px solid var(--color-brand-border);
+  border-radius: 8px;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 780;
+}
+
+.proposal-hero h1 {
+  margin: 0.75rem 0 0.4rem;
+  font-size: clamp(1.75rem, 2.5vw, 2.45rem);
+}
+
+.proposal-hero p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.closing-context {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.closing-context article,
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.closing-context span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.closing-context strong {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.1rem;
+}
+
+.closing-context p {
+  margin: 0.35rem 0 0;
+  color: var(--color-muted);
+}
+
+.proposal-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 1.2rem;
+  align-items: start;
+  min-height: 0;
+}
+
+.item-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.item-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 1rem;
+  align-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  padding: 0.9rem;
+  background: var(--color-surface-elev);
+}
+
+.item-card span,
+.item-card p {
+  display: block;
+  margin: 0.25rem 0 0;
+  color: var(--color-muted);
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.soft-empty {
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  padding: 1rem;
+  color: var(--color-muted);
+  background: var(--color-surface-elev);
+  text-align: center;
+}
+
+.proposal-sections {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.proposal-sections__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.proposal-sections__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proposal-sections__header h2 {
+  margin: var(--space-1) 0 0;
+}
+
+.proposal-sections__header small {
+  color: var(--color-text-muted);
+}
+
+.proposal-section {
+  display: grid;
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+.proposal-section > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-divider);
+  background: linear-gradient(90deg, var(--color-brand-haze), transparent 55%);
+  padding: var(--space-3) var(--space-4);
+}
+
+.proposal-section > header span {
+  display: inline-flex;
+  width: 2rem;
+  height: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  font-weight: 800;
+}
+
+.proposal-section h3,
+.proposal-section p {
+  margin: 0;
+}
+
+.proposal-section__content {
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+.proposal-section p {
+  margin-top: var(--space-2);
+  color: var(--color-text);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 1100px) {
+  .proposal-layout,
+  .closing-context,
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .proposal-hero {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .proposal-hero__meta {
+    gap: var(--space-2);
+  }
+
+  .proposal-hero__actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  .proposal-hero__actions .ui-button {
+    width: 100%;
+  }
+
+  .proposal-hero h1 {
+    font-size: 1.75rem;
+  }
+
+  .proposal-hero p,
+  .proposal-hero a {
+    overflow-wrap: anywhere;
+  }
+
+  .closing-context article,
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .item-card {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+}
+
+/*
+  A coluna lateral passou a ter dois cartões: o resumo da proposta e, quando ela foi aceita,
+  o acordo comercial. São coisas diferentes — um é o documento, o outro é o registro do que
+  foi fechado — e ficam empilhados em vez de misturados.
+*/
+.proposal-side {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.agreement-card {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.agreement-card span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.agreement-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.agreement-card__lead {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.agreement-card dl {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.agreement-card dt {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.agreement-card dd {
+  margin: 0.15rem 0 0;
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.agreement-card dd small {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+/* O menu de ações administrativas: fora do caminho da decisão comercial do dia. */
+.proposal-admin {
+  position: relative;
+}
+
+.proposal-admin__menu {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 0.15rem;
+  min-width: 18rem;
+  margin-top: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.35rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.proposal-admin__menu button {
+  display: grid;
+  gap: 0.15rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 0.6rem 0.7rem;
+  background: transparent;
+  color: var(--color-text-strong);
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.proposal-admin__menu button:hover,
+.proposal-admin__menu button:focus-visible {
+  background: var(--color-surface-elev);
+}
+
+.proposal-admin__menu small {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.proposal-admin__danger {
+  color: var(--color-danger);
+}
+
+@media (max-width: 900px) {
+  .proposal-admin__menu {
+    position: static;
+    min-width: 0;
+  }
+}

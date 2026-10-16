@@ -1,0 +1,272 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.estimates-list {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+/* Metrics */
+
+.estimates-list__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.estimates-list__metric {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--color-sheen), transparent);
+  padding: var(--space-3) var(--space-4);
+}
+
+.estimates-list__metric--primary {
+  border-color: var(--color-brand-border);
+  background:
+    linear-gradient(180deg, var(--color-brand-haze), var(--color-brand-haze-soft)),
+    var(--color-surface);
+}
+
+.estimates-list__metric span,
+.estimates-tabs button {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.estimates-list__metric strong {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 760;
+}
+
+.estimates-list__metric small,
+.estimates-list__estimate span {
+  color: var(--color-text-muted);
+}
+
+/* Tabs */
+
+.estimates-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.estimates-tab {
+  min-height: 2rem;
+  border: 1px solid var(--color-sheen-border);
+  border-radius: 8px;
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0 0.75rem;
+}
+
+.estimates-tab--active {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze-strong);
+  color: var(--color-brand-strong);
+}
+
+/* Filters */
+
+.estimates-filters {
+  position: relative;
+  z-index: 1;
+  display: block;
+}
+
+.estimates-filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+/* Table content */
+
+.estimates-list__code,
+.estimates-list__money {
+  color: var(--color-text-strong);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.estimates-list__estimate {
+  display: grid;
+  gap: 0.18rem;
+  color: var(--color-text-strong);
+  text-decoration: none;
+}
+
+.estimates-list__estimate strong,
+.estimates-list__estimate span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.estimates-list__estimate strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.estimates-list__estimate span {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.estimates-list__status,
+.estimates-list__owner-cell {
+  white-space: nowrap;
+}
+
+.estimates-list__status {
+  text-align: left;
+}
+
+.estimates-list__owner-cell {
+  position: relative;
+  text-align: left;
+}
+
+.estimates-list__action {
+  text-align: right;
+}
+
+/* DataTableShell - alinhado com Empresas, mas liberando tooltip */
+
+:host ::ng-deep .estimates-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table table {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table thead th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 760;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table th,
+:host ::ng-deep .estimates-list .data-table-shell__table td {
+  vertical-align: middle;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table td {
+  height: 3.45rem;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table tbody tr {
+  position: relative;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table tbody tr:hover {
+  z-index: 5;
+}
+
+:host ::ng-deep .estimates-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+/* Responsividade */
+
+@media (max-width: 1020px) {
+  .estimates-list__metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table {
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 700px) {
+  .estimates-list__metrics,
+  .estimates-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .estimates-filters__actions {
+    justify-content: stretch;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: fixed;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(4),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(6),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(7),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(8),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(9),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(10),
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(11) {
+    display: none;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(1) {
+    width: 25%;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(2) {
+    width: 50%;
+  }
+
+  :host ::ng-deep .estimates-list .data-table-shell__table :is(th, td):nth-child(3) {
+    width: 25%;
+    padding-inline: 0.35rem;
+  }
+}

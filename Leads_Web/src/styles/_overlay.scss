@@ -1,0 +1,28 @@
+/* === Sobreposições ===
+   Um padrão só para modal, drawer e assistente. Antes cada diálogo repetia o scrim e
+   nenhum limitava a altura do painel: em tela curta o rodapé — onde ficam Confirmar e
+   Cancelar — saía da viewport sem barra de rolagem que o alcançasse.
+
+   O scrim ocupa a viewport e centraliza; quem rola é o painel, não a página atrás. */
+
+/// Camada que cobre a viewport e centraliza o painel.
+/// `$padding` é a folga entre o painel e a borda da tela — o mesmo valor precisa ir para
+/// `panel()`, senão o teto de altura não bate com o espaço realmente disponível.
+@mixin scrim($padding: var(--space-4), $layer: var(--z-modal)) {
+  position: fixed;
+  inset: 0;
+  z-index: $layer;
+  display: grid;
+  place-items: center;
+  padding: $padding;
+  background: var(--color-overlay);
+}
+
+/// Painel que rola por dentro em vez de transbordar.
+/// `overscroll-behavior` evita que o fim da rolagem do painel continue rolando a página
+/// que está atrás da sobreposição.
+@mixin panel($padding: var(--space-4)) {
+  max-height: calc(100dvh - (2 * #{$padding}));
+  overflow: auto;
+  overscroll-behavior: contain;
+}

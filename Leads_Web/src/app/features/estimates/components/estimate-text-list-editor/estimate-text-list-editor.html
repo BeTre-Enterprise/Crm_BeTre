@@ -1,0 +1,47 @@
+<section class="text-editor">
+  <div class="text-editor__header">
+    <div>
+      @if (eyebrow) {
+        <p>{{ eyebrow }}</p>
+      }
+      <h3>{{ title }}</h3>
+    </div>
+    @if (!readonlyMode) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="addItem()">
+        Adicionar
+      </button>
+    }
+  </div>
+
+  @if (!items.length) {
+    <div class="text-editor__empty">{{ emptyMessage }}</div>
+  }
+
+  <div class="text-editor__items">
+    @for (item of items.controls; track $index; let index = $index) {
+      <div class="text-editor__item">
+        <app-form-field
+          [label]="title + ' — item ' + (index + 1)"
+          [hideLabel]="true"
+          [controlId]="'text-item-' + index"
+        >
+          <input
+            [id]="'text-item-' + index"
+            [formControl]="item"
+            [readOnly]="readonlyMode"
+            placeholder="Descreva o item"
+          />
+        </app-form-field>
+        @if (!readonlyMode) {
+          <button
+            type="button"
+            class="ui-button ui-button--danger text-editor__remove"
+            (click)="removeItem(index)"
+          >
+            Remover
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

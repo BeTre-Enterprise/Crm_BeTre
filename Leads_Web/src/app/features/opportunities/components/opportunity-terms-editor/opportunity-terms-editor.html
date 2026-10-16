@@ -1,0 +1,224 @@
+<section class="terms-editor">
+  <header class="terms-editor__header">
+    <div>
+      <h3>Composição de valor</h3>
+      <p>
+        Setup, mensalidade e piloto sem cobrança são linhas próprias. Um valor só nunca conseguiu
+        dizer qual era qual.
+      </p>
+    </div>
+    @if (editable() && !formOpen()) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="startCreate()">
+        Adicionar termo
+      </button>
+    }
+  </header>
+
+  <!-- O resumo vem calculado do servidor: repetir a fórmula aqui criaria a segunda resposta
+       para a mesma conta, e a divergência só apareceria no fechamento do mês. -->
+  @if (summary(); as totals) {
+    <dl class="terms-editor__summary">
+      <div>
+        <dt>Único</dt>
+        <dd><app-money-value [value]="totals.oneTimeTotal"></app-money-value></dd>
+      </div>
+      <div>
+        <dt>MRR</dt>
+        <dd><app-money-value [value]="totals.mrr"></app-money-value></dd>
+      </div>
+      <div>
+        <dt>ARR</dt>
+        <dd><app-money-value [value]="totals.arr"></app-money-value></dd>
+      </div>
+      <div>
+        <dt>TCV</dt>
+        <dd>
+          @if (totals.isTcvIndeterminate) {
+            <!-- Contrato indeterminado não tem TCV. Mostrar um número aqui seria inventar
+                 um horizonte que ninguém contratou. -->
+            <span class="terms-editor__unknown">Indeterminado</span>
+          } @else {
+            <app-money-value [value]="totals.tcv"></app-money-value>
+          }
+        </dd>
+      </div>
+    </dl>
+  }
+
+  @if (loading()) {
+    <p class="terms-editor__muted">Carregando termos…</p>
+  } @else if (terms().length) {
+    <ul class="terms-editor__list">
+      @for (term of terms(); track term.id) {
+        <li class="terms-editor__item">
+          <div class="terms-editor__item-main">
+            <strong>{{ term.label }}</strong>
+            <span class="terms-editor__nature">{{ natureLabel(term.nature) }}</span>
+          </div>
+          <div class="terms-editor__item-detail">
+            @if (term.nature === 'NonFinancial') {
+              <span>{{ counterpartLabel(term) }}</span>
+            } @else {
+              <app-money-value [value]="term.amount"></app-money-value>
+              @if (term.nature === 'Recurring') {
+                <span>· {{ frequencyLabel(term) }} · {{ durationLabel(term) }}</span>
+              }
+            }
+          </div>
+          @if (term.description) {
+            <p class="terms-editor__item-notes">{{ term.description }}</p>
+          }
+          @if (editable()) {
+            <div class="terms-editor__item-actions">
+              <button type="button" class="ui-button ui-button--ghost" (click)="startEdit(term)">
+                Editar
+              </button>
+              <button type="button" class="ui-button ui-button--ghost" (click)="remove(term)">
+                Remover
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      title="Sem termos"
+      message="Descreva o que foi combinado: um valor único, uma mensalidade, ou um piloto sem cobrança."
+    ></app-empty-state>
+  }
+
+  @if (formOpen()) {
+    <form class="terms-editor__form" [formGroup]="form" (ngSubmit)="save()">
+      <div class="terms-editor__field">
+        <label for="term-label">Nome do termo</label>
+        <input
+          id="term-label"
+          type="text"
+          formControlName="label"
+          placeholder="Setup, Mensalidade, Piloto…"
+        />
+      </div>
+
+      <fieldset class="terms-editor__field">
+        <legend>Natureza</legend>
+        <!-- A natureza decide quais campos existem: um termo único não pergunta frequência,
+             e um piloto sem cobrança não pergunta valor. -->
+        <div class="terms-editor__choices">
+          @for (option of natureOptions; track option[0]) {
+            <label class="terms-editor__choice">
+              <input type="radio" formControlName="nature" [value]="option[0]" />
+              <span>{{ option[1] }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (isFinancial()) {
+        <div class="terms-editor__field">
+          <label for="term-amount">Valor</label>
+          <app-money-input
+            id="term-amount"
+            formControlName="amount"
+            ariaLabel="Valor do termo"
+          ></app-money-input>
+        </div>
+      }
+
+      @if (isRecurring()) {
+        <app-form-field class="terms-editor__field" controlId="term-frequency" label="Frequência">
+          <app-listbox
+            controlId="term-frequency"
+            [options]="frequencySelectOptions"
+            [value]="form.controls.frequency.value"
+            [placeholder]="null"
+            (valueChange)="setFrequency($event)"
+          />
+        </app-form-field>
+
+        @if (isCustomFrequency()) {
+          <div class="terms-editor__field">
+            <label for="term-interval">A cada quantos meses</label>
+            <input id="term-interval" type="number" min="1" formControlName="intervalMonths" />
+          </div>
+        }
+
+        <fieldset class="terms-editor__field">
+          <legend>Duração</legend>
+          <div class="terms-editor__choices">
+            <label class="terms-editor__choice">
+              <input type="radio" formControlName="durationMode" value="cycles" />
+              <span>Por ciclos</span>
+            </label>
+            <label class="terms-editor__choice">
+              <input type="radio" formControlName="durationMode" value="dates" />
+              <span>Por período</span>
+            </label>
+            <label class="terms-editor__choice">
+              <input type="radio" formControlName="durationMode" value="indefinite" />
+              <span>Indeterminado</span>
+            </label>
+          </div>
+        </fieldset>
+
+        @if (durationMode() === 'cycles') {
+          <div class="terms-editor__field">
+            <label for="term-cycles">Quantos ciclos</label>
+            <input id="term-cycles" type="number" min="1" formControlName="cycleCount" />
+          </div>
+        }
+
+        @if (durationMode() === 'dates') {
+          <app-date-field
+            class="terms-editor__field"
+            controlId="term-start"
+            label="Início"
+            formControlName="startDate"
+          />
+          <app-date-field
+            class="terms-editor__field"
+            controlId="term-end"
+            label="Fim"
+            formControlName="endDate"
+          />
+        }
+      }
+
+      @if (!isFinancial()) {
+        <app-form-field
+          class="terms-editor__field"
+          controlId="term-counterpart"
+          label="Contrapartida"
+        >
+          <app-listbox
+            controlId="term-counterpart"
+            [options]="counterpartSelectOptions"
+            [value]="form.controls.counterpart.value"
+            [placeholder]="null"
+            (valueChange)="setCounterpart($event)"
+          />
+        </app-form-field>
+      }
+
+      <div class="terms-editor__field terms-editor__field--wide">
+        <label for="term-description">
+          {{ isFinancial() ? 'Observação (opcional)' : 'O que a BeTre recebe' }}
+        </label>
+        <textarea id="term-description" rows="2" formControlName="description"></textarea>
+      </div>
+
+      @if (formError()) {
+        <p class="terms-editor__error" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="terms-editor__form-actions">
+        <button type="button" class="ui-button ui-button--ghost" (click)="cancelEdit()">
+          Cancelar
+        </button>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando…' : 'Salvar termo' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -1,0 +1,61 @@
+.retention-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(24rem, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+.retention-list article {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.retention-list header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.retention-list h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+}
+
+.retention-list dl {
+  display: grid;
+  grid-template-columns: 0.7fr 1fr 1.4fr;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.retention-list dl > div {
+  min-width: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  padding: var(--space-3);
+}
+
+.retention-list dt {
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.retention-list dd {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 680px) {
+  .retention-list dl {
+    grid-template-columns: 1fr;
+  }
+}

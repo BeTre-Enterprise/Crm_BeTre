@@ -1,0 +1,340 @@
+@if (open()) {
+  <div class="convert" appOverlayHost (dismissed)="close()">
+    <section class="convert__panel" role="dialog" aria-modal="true" aria-label="Converter lead">
+      @if (result(); as done) {
+        <!-- Sucesso não termina em "pronto": os registros acabaram de nascer e é agora que
+             alguém quer abri-los. Sem os atalhos, a pessoa volta para a busca e procura pelo
+             nome o que o sistema acabou de criar. -->
+        <header>
+          <p>Conversão concluída</p>
+          <h2>O lead virou registro comercial</h2>
+        </header>
+
+        <ul class="convert__result">
+          <li>
+            <span>{{ done.companyCreated ? 'Empresa criada' : 'Empresa vinculada' }}</span>
+            <a class="ui-button ui-button--secondary" [routerLink]="['/app/companies', done.companyId]">
+              Abrir empresa
+            </a>
+          </li>
+          <li>
+            <span>{{ done.contactCreated ? 'Contato criado' : 'Contato vinculado' }}</span>
+            <a class="ui-button ui-button--secondary" [routerLink]="['/app/contacts', done.contactId]">
+              Abrir contato
+            </a>
+          </li>
+          <li>
+            @if (done.opportunityId) {
+              <span>Oportunidade criada</span>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/opportunities', done.opportunityId]"
+              >
+                Abrir oportunidade
+              </a>
+            } @else {
+              <span>Sem oportunidade — o lead está convertido e continua rastreável.</span>
+            }
+          </li>
+        </ul>
+
+        <footer>
+          <button type="button" class="ui-button ui-button--primary" (click)="close()">
+            Fechar
+          </button>
+        </footer>
+      } @else {
+        <header>
+          <div>
+            <p>Etapa {{ stepIndex() }} de {{ steps.length }}</p>
+            <h2>Converter lead</h2>
+          </div>
+          <button type="button" class="ui-button ui-button--ghost" (click)="close()">Fechar</button>
+        </header>
+
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          @if (step() === 'company') {
+            <fieldset>
+              <legend>Empresa</legend>
+
+              @if (loadingSuggestions()) {
+                <p class="convert__state">Procurando empresas já cadastradas...</p>
+              } @else if (companyCandidates().length) {
+                <ul class="convert__candidates">
+                  @for (candidate of companyCandidates(); track candidate.id) {
+                    <li [class.convert__candidate--blocking]="candidateBlocks(candidate)">
+                      <div>
+                        <strong>{{ candidate.displayName }}</strong>
+                        <span>{{ candidateConfidence(candidate) }}</span>
+                        <!-- Os sinais são a prova. Sem eles a sugestão é um palpite, e quem
+                             lê aprende a ignorá-la. -->
+                        <ul class="convert__signals">
+                          @for (signal of candidateSignals(candidate); track signal) {
+                            <li>{{ signal }}</li>
+                          }
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        class="ui-button ui-button--secondary"
+                        (click)="linkCompanyCandidate(candidate)"
+                      >
+                        Usar esta empresa
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+
+              <div class="convert__choice" role="radiogroup" aria-label="O que fazer com a empresa">
+                <label>
+                  <input
+                    type="radio"
+                    name="companyChoice"
+                    value="link"
+                    [checked]="companyChoice() === 'link'"
+                    (change)="chooseCompany('link')"
+                  />
+                  Vincular a uma empresa existente
+                </label>
+                <label [class.convert__choice--forbidden]="companyBlocked()">
+                  <input
+                    type="radio"
+                    name="companyChoice"
+                    value="create"
+                    [disabled]="companyBlocked()"
+                    [checked]="companyChoice() === 'create'"
+                    (change)="chooseCompany('create')"
+                  />
+                  Criar uma nova empresa
+                  @if (companyBlocked()) {
+                    <small>Bloqueado: a identidade coincide com um registro existente.</small>
+                  }
+                </label>
+              </div>
+
+              @if (companyChoice() === 'link') {
+                <app-company-select
+                  id="convert-company-id"
+                  label="Empresa"
+                  emptyLabel="Selecione a empresa"
+                  formControlName="companyId"
+                ></app-company-select>
+              } @else {
+                <app-text-field
+                  controlId="convert-company-name"
+                  label="Nome da nova empresa"
+                  formControlName="companyName"
+                />
+              }
+
+              <app-owner-select
+                id="convert-owner-id"
+                label="Responsável"
+                emptyLabel="Manter sem responsável"
+                hint="Aplicado à empresa, ao contato e à oportunidade criados."
+                formControlName="ownerUserId"
+              ></app-owner-select>
+            </fieldset>
+          }
+
+          @if (step() === 'contact') {
+            <fieldset>
+              <legend>Contato</legend>
+
+              @if (contactCandidates().length) {
+                <ul class="convert__candidates">
+                  @for (candidate of contactCandidates(); track candidate.id) {
+                    <li [class.convert__candidate--blocking]="candidateBlocks(candidate)">
+                      <div>
+                        <strong>{{ candidate.displayName }}</strong>
+                        <span>{{ candidateConfidence(candidate) }}</span>
+                        <ul class="convert__signals">
+                          @for (signal of candidateSignals(candidate); track signal) {
+                            <li>{{ signal }}</li>
+                          }
+                        </ul>
+                      </div>
+                      <button
+                        type="button"
+                        class="ui-button ui-button--secondary"
+                        (click)="linkContactCandidate(candidate)"
+                      >
+                        Usar este contato
+                      </button>
+                    </li>
+                  }
+                </ul>
+              }
+
+              <div class="convert__choice" role="radiogroup" aria-label="O que fazer com o contato">
+                <label>
+                  <input
+                    type="radio"
+                    name="contactChoice"
+                    value="link"
+                    [checked]="contactChoice() === 'link'"
+                    (change)="chooseContact('link')"
+                  />
+                  Vincular a um contato existente
+                </label>
+                <label [class.convert__choice--forbidden]="contactBlocked()">
+                  <input
+                    type="radio"
+                    name="contactChoice"
+                    value="create"
+                    [disabled]="contactBlocked()"
+                    [checked]="contactChoice() === 'create'"
+                    (change)="chooseContact('create')"
+                  />
+                  Criar um novo contato
+                  @if (contactBlocked()) {
+                    <small>Bloqueado: já existe um contato com esta identidade na empresa.</small>
+                  }
+                </label>
+              </div>
+
+              @if (contactChoice() === 'link') {
+                <app-contact-select
+                  id="convert-contact-id"
+                  label="Contato"
+                  emptyLabel="Selecione o contato"
+                  [companyId]="companyId()"
+                  formControlName="contactId"
+                ></app-contact-select>
+              } @else {
+                <app-text-field
+                  controlId="convert-contact-name"
+                  label="Nome do novo contato"
+                  formControlName="contactName"
+                />
+                <app-text-field
+                  controlId="convert-contact-email"
+                  label="E-mail"
+                  type="email"
+                  formControlName="contactEmail"
+                />
+              }
+            </fieldset>
+          }
+
+          @if (step() === 'opportunity') {
+            <fieldset>
+              <legend>Oportunidade</legend>
+
+              <app-text-field
+                controlId="convert-opportunity-title"
+                label="Título"
+                hint="É como a oportunidade vai aparecer no funil."
+                formControlName="opportunityTitle"
+              />
+
+              <div class="convert__grid">
+                <app-opportunity-stage-select
+                  id="convert-stage-id"
+                  label="Etapa"
+                  emptyLabel="Etapa padrão"
+                  formControlName="stageId"
+                ></app-opportunity-stage-select>
+
+                <app-opportunity-category-select
+                  id="convert-category-id"
+                  label="Categoria"
+                  emptyLabel="Sem categoria"
+                  formControlName="categoryId"
+                ></app-opportunity-category-select>
+
+                <app-text-field
+                  controlId="convert-expected-value"
+                  label="Valor esperado"
+                  type="number"
+                  formControlName="expectedValue"
+                />
+
+                <app-text-field
+                  controlId="convert-probability"
+                  label="Probabilidade (%)"
+                  type="number"
+                  step="1"
+                  formControlName="probability"
+                />
+
+                <app-date-field
+                  controlId="convert-expected-close"
+                  label="Fechamento esperado"
+                  formControlName="expectedCloseDate"
+                />
+              </div>
+            </fieldset>
+          }
+
+          @if (step() === 'review') {
+            <fieldset>
+              <legend>Revisão</legend>
+
+              <!-- O que a confirmação vai fazer, nome por nome. Conversão cria registros
+                   ligados entre si; descobrir depois que a empresa era outra custa mais do
+                   que ler três linhas agora. -->
+              <dl class="convert__plan">
+                @for (row of plan(); track row.label) {
+                  <div>
+                    <dt>{{ row.label }}</dt>
+                    <dd>{{ row.action }}</dd>
+                  </div>
+                }
+              </dl>
+            </fieldset>
+          }
+
+          <!-- A oportunidade é opcional e a escolha fica visível em todos os passos: nem
+               todo lead qualificado tem negócio, e forçar uma oportunidade para registrar o
+               contato enche o funil de linhas que nunca foram negócio. -->
+          @if (step() !== 'review') {
+            <app-checkbox-field
+              controlId="convert-create-opportunity"
+              label="Abrir uma oportunidade nesta conversão"
+              hint="Nem todo lead qualificado tem negócio; sem ela o lead segue convertido e rastreável."
+              formControlName="createOpportunity"
+            />
+          }
+
+          @if (errorMessage()) {
+            <p class="convert__error" role="alert">{{ errorMessage() }}</p>
+          } @else if (blockingReason(); as reason) {
+            <p class="convert__hint">{{ reason }}</p>
+          }
+
+          <footer>
+            <button
+              type="button"
+              class="ui-button ui-button--secondary"
+              [disabled]="step() === 'company'"
+              (click)="previous()"
+            >
+              Voltar
+            </button>
+
+            @if (step() === 'review') {
+              <button
+                type="submit"
+                class="ui-button ui-button--primary"
+                [disabled]="submitting()"
+              >
+                {{ submitting() ? 'Convertendo...' : 'Confirmar conversão' }}
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="ui-button ui-button--primary"
+                [disabled]="!canAdvance()"
+                (click)="next()"
+              >
+                Continuar
+              </button>
+            }
+          </footer>
+        </form>
+      }
+    </section>
+  </div>
+}

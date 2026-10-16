@@ -1,0 +1,31 @@
+@if (hasLink) {
+  <a
+    class="action-button"
+    [class.action-button--table-link]="variant === 'table-link'"
+    [attr.data-tone]="tone"
+    [routerLink]="link"
+    [attr.aria-label]="resolvedAriaLabel"
+  >
+    @if (label) {
+      <span>{{ label }}</span>
+    } @else {
+      <ng-content />
+    }
+  </a>
+} @else {
+  <button
+    class="action-button"
+    [class.action-button--table-link]="variant === 'table-link'"
+    [attr.data-tone]="tone"
+    [attr.aria-label]="resolvedAriaLabel"
+    [disabled]="disabled"
+    [type]="type"
+    (click)="pressed.emit($event)"
+  >
+    @if (label) {
+      <span>{{ label }}</span>
+    } @else {
+      <ng-content />
+    }
+  </button>
+}

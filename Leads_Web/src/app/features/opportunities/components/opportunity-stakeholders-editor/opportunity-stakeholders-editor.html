@@ -1,0 +1,114 @@
+<section class="stakeholders-editor">
+  <header class="stakeholders-editor__header">
+    <div>
+      <h3>Envolvidos</h3>
+      <p>
+        Quem assina, quem usa, quem avalia e quem trava em compras. O papel é deste negócio — o
+        cargo da pessoa continua no cadastro dela.
+      </p>
+    </div>
+    @if (editable() && !formOpen()) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="startAdd()">
+        Adicionar pessoa
+      </button>
+    }
+  </header>
+
+  @if (loading()) {
+    <p class="stakeholders-editor__muted">Carregando envolvidos…</p>
+  } @else if (stakeholders().length) {
+    <ul class="stakeholders-editor__list">
+      @for (stakeholder of stakeholders(); track stakeholder.id) {
+        <li class="stakeholders-editor__item">
+          <div class="stakeholders-editor__item-main">
+            <a [routerLink]="['/app/contacts', stakeholder.contactId]">
+              {{ stakeholder.contactName }}
+            </a>
+            @if (stakeholder.isPrimary) {
+              <app-status-pill label="Interlocutor principal" tone="success" />
+            }
+          </div>
+          <div class="stakeholders-editor__item-detail">
+            <span>{{ roleLabel(stakeholder.role) }}</span>
+            @if (stakeholder.contactTitle) {
+              <span>· {{ stakeholder.contactTitle }}</span>
+            }
+          </div>
+          @if (stakeholder.notes) {
+            <p class="stakeholders-editor__item-notes">{{ stakeholder.notes }}</p>
+          }
+          @if (editable()) {
+            <div class="stakeholders-editor__item-actions">
+              @if (!stakeholder.isPrimary) {
+                <button
+                  type="button"
+                  class="ui-button ui-button--ghost"
+                  (click)="makePrimary(stakeholder)"
+                >
+                  Tornar principal
+                </button>
+              }
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                (click)="remove(stakeholder)"
+              >
+                Remover
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-empty-state
+      title="Ninguém registrado"
+      message="Sem os envolvidos, a pergunta “com quem falamos agora?” não tem resposta quando a negociação trava."
+    ></app-empty-state>
+  }
+
+  @if (formOpen()) {
+    <form class="stakeholders-editor__form" [formGroup]="form" (ngSubmit)="add()">
+      <div class="stakeholders-editor__field">
+        <label for="stakeholder-contact">Pessoa</label>
+        <app-contact-select
+          id="stakeholder-contact"
+          formControlName="contactId"
+          [companyId]="companyId()"
+        ></app-contact-select>
+      </div>
+
+      <app-select-field
+        class="stakeholders-editor__field"
+        controlId="stakeholder-role"
+        label="Papel no negócio"
+        [emptyLabel]="null"
+        [options]="roleSelectOptions"
+        formControlName="role"
+      />
+
+      <label class="stakeholders-editor__check">
+        <input type="checkbox" formControlName="isPrimary" />
+        <span>É o interlocutor principal</span>
+      </label>
+
+      <div class="stakeholders-editor__field stakeholders-editor__field--wide">
+        <label for="stakeholder-notes">O que essa pessoa representa (opcional)</label>
+        <input id="stakeholder-notes" type="text" formControlName="notes" />
+      </div>
+
+      @if (formError()) {
+        <p class="stakeholders-editor__error" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="stakeholders-editor__form-actions">
+        <button type="button" class="ui-button ui-button--ghost" (click)="cancel()">
+          Cancelar
+        </button>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Adicionando…' : 'Adicionar' }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

@@ -1,0 +1,358 @@
+<app-page-header
+  eyebrow="Comercial"
+  title="Estimativa #{{ estimate()?.version ?? '-' }}"
+  description="Precificação comercial, escopo e histórico operacional."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando estimativa..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (estimate(); as estimate) {
+  <section class="estimate-detail">
+    <header class="estimate-hero">
+      <div>
+        <div class="estimate-hero__meta">
+          <span>{{ code(estimate) }}</span>
+          <app-estimate-status-badge [status]="estimate.status" />
+        </div>
+        <h1>Estimativa v{{ estimate.version }}</h1>
+        <p>
+          <!-- O GUID não diz de que negócio isto é, que é a única coisa que o leitor quer ali. -->
+          <a [routerLink]="['/app/opportunities', estimate.opportunityId]">{{
+            opportunityLabel()
+          }}</a>
+          · criado em {{ dateLabel(estimate.createdAt) }}
+        </p>
+      </div>
+
+      <div class="estimate-hero__actions">
+        @if (!isApproved()) {
+          @if (auth.can('estimates.write')) {
+            <a class="ui-button" [routerLink]="['/app/estimates', estimate.id, 'edit']">
+              Editar composição
+            </a>
+          }
+          @if (auth.can('estimates.approve')) {
+            <button
+              class="ui-button ui-button--primary"
+              type="button"
+              [disabled]="actionLoading()"
+              (click)="approveOpen.set(true)"
+            >
+              Aprovar
+            </button>
+          }
+        } @else if (auth.can('proposals.write')) {
+          <!--
+            O passo seguinte do fluxo. A estimativa aprovada é a decisão comercial; a proposta
+            é o documento que sai dela — e não havia, em tela nenhuma, como dar esse passo.
+          -->
+          <button
+            class="ui-button ui-button--primary"
+            type="button"
+            [disabled]="actionLoading()"
+            (click)="createProposal()"
+          >
+            Gerar proposta
+          </button>
+        }
+        @if (auth.can('estimates.write')) {
+          <button
+            class="ui-button"
+            type="button"
+            [disabled]="actionLoading()"
+            (click)="cloneOpen.set(true)"
+          >
+            Clonar
+          </button>
+        }
+        <!--
+          Excluir só para rascunho: a aprovada explica o preço da proposta que saiu dela, e a
+          API recusa. Oferecer o botão para deixar a recusa acontecer depois do clique é
+          prometer o que não se cumpre.
+        -->
+        @if (auth.can('estimates.delete') && !isApproved()) {
+          <button
+            class="ui-button ui-button--danger"
+            type="button"
+            [disabled]="actionLoading()"
+            (click)="deleteOpen.set(true)"
+          >
+            Excluir
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (isApproved()) {
+      <p class="estimate-frozen" role="status">
+        <strong>Estimativa aprovada.</strong> Ela explica o preço da proposta que sai dela, então
+        linhas, valores e ordem não mudam mais. Para montar uma variação, clone: o clone nasce como
+        rascunho na próxima versão, com os mesmos valores/hora congelados.
+      </p>
+    }
+
+    <div class="estimate-layout">
+      <main class="estimate-main">
+        <section class="estimate-panel estimate-panel--lines">
+          <div class="estimate-panel__header">
+            <h2>Linhas do orçamento</h2>
+            @if (auth.can('estimates.write') && estimate.status === 'Draft') {
+              <a [routerLink]="['/app/estimates', estimate.id, 'edit']">+ Adicionar linha</a>
+            }
+          </div>
+
+          @if (estimate.lines?.length) {
+            @if (canReorder()) {
+              <p class="estimate-lines__hint">
+                Arraste pela alça ou use os botões para mudar a ordem. A sequência vai junto para a
+                proposta e para o PDF; reordenar não muda horas, valores nem totais.
+              </p>
+            }
+
+            <div class="estimate-lines" [class.estimate-lines--reordering]="reordering()">
+              <div class="estimate-lines__head">
+                @if (canReorder()) {
+                  <span class="estimate-lines__head-order">#</span>
+                }
+                <span>Serviço · Papel</span>
+                <span>Horas</span>
+                <span>Taxa/h</span>
+                <span>Subtotal</span>
+              </div>
+              @for (line of estimate.lines; track line.id; let index = $index) {
+                <article
+                  class="estimate-line"
+                  [class.estimate-line--reorderable]="canReorder()"
+                  [class.estimate-line--dragging]="draggingLineId() === line.id"
+                  [attr.draggable]="canReorder() ? 'true' : null"
+                  (dragstart)="startDrag($event, line)"
+                  (dragover)="dragOver($event, line)"
+                  (drop)="drop($event, line)"
+                  (dragend)="endDrag()"
+                >
+                  @if (canReorder()) {
+                    <!--
+                      Arrastar é a interação rápida, não a única: sem os botões a ordem do
+                      orçamento ficaria inacessível para quem não usa mouse.
+                    -->
+                    <div class="estimate-line__handle">
+                      <span class="estimate-line__position" aria-hidden="true">{{
+                        index + 1
+                      }}</span>
+                      <span class="estimate-line__grip" aria-hidden="true">⠿</span>
+                      <span class="estimate-line__move">
+                        <button
+                          type="button"
+                          class="ui-button ui-button--ghost"
+                          [disabled]="index === 0 || reordering()"
+                          [attr.aria-label]="'Mover para o início: ' + lineLabel(line)"
+                          (click)="move(line, 'top')"
+                        >
+                          ⤒
+                        </button>
+                        <button
+                          type="button"
+                          class="ui-button ui-button--ghost"
+                          [disabled]="index === 0 || reordering()"
+                          [attr.aria-label]="'Mover para cima: ' + lineLabel(line)"
+                          (click)="move(line, 'up')"
+                        >
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          class="ui-button ui-button--ghost"
+                          [disabled]="index === (estimate.lines?.length ?? 0) - 1 || reordering()"
+                          [attr.aria-label]="'Mover para baixo: ' + lineLabel(line)"
+                          (click)="move(line, 'down')"
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          class="ui-button ui-button--ghost"
+                          [disabled]="index === (estimate.lines?.length ?? 0) - 1 || reordering()"
+                          [attr.aria-label]="'Mover para o fim: ' + lineLabel(line)"
+                          (click)="move(line, 'bottom')"
+                        >
+                          ⤓
+                        </button>
+                      </span>
+                    </div>
+                  }
+                  <div>
+                    <strong>{{
+                      line.description || line.laborRoleName || 'Linha de serviço'
+                    }}</strong>
+                    <span>{{ line.laborRoleName || 'Papel não informado' }}</span>
+                  </div>
+                  <span>{{ line.hours ?? 0 }}</span>
+                  <span>{{ line.hourlyRateSnapshot ?? 0 | money: estimate.currency }}</span>
+                  <strong>{{ line.lineTotal ?? 0 | money: estimate.currency }}</strong>
+                </article>
+              }
+            </div>
+
+            <!-- Discreto de propósito: salvar a ordem não é um evento, é a ação terminando. -->
+            <p class="estimate-lines__status" role="status" aria-live="polite">
+              {{ reordering() ? 'Salvando a ordem...' : '' }}
+            </p>
+
+            <div class="estimate-total">
+              <!-- O total é o da API. Somar de novo aqui seria uma segunda chance de discordar. -->
+              <span>{{ totalHours(estimate) }}h no total</span>
+              <strong>{{
+                estimate.finalPrice ?? estimate.totalPrice ?? 0 | money: estimate.currency
+              }}</strong>
+            </div>
+          } @else {
+            <div class="soft-empty">Estimativa sem linhas.</div>
+          }
+        </section>
+
+        <section class="estimate-panel estimate-panel--conditions">
+          <h2>Condições comerciais</h2>
+          <div class="conditions-grid">
+            <div>
+              <span>Validade</span>
+              <strong>{{ dateLabel(estimate.validUntil) }}</strong>
+            </div>
+            <div>
+              <span>Moeda</span>
+              <strong>{{ estimate.currency }}</strong>
+            </div>
+          </div>
+        </section>
+
+        <!--
+          Premissas, fora de escopo e notas ficam recolhidos: são o que se lê ao revisar o
+          documento inteiro, não ao responder "quanto custa". Os contadores que ficavam acima
+          eram ruído puro — o número de itens de uma lista, ao lado da lista.
+        -->
+        <details class="estimate-panel estimate-disclosure">
+          <summary>
+            Escopo e observações
+            <span>{{ scopeSummary(estimate) }}</span>
+          </summary>
+
+          <div class="two-columns">
+            <div>
+              <h3>Premissas</h3>
+              @for (item of estimate.assumptions ?? []; track item.id) {
+                <p class="pill-row">{{ item.text }}</p>
+              } @empty {
+                <div class="soft-empty">Sem premissas registradas.</div>
+              }
+            </div>
+            <div>
+              <h3>Fora de escopo</h3>
+              @for (item of estimate.outOfScope ?? []; track item.id) {
+                <p class="pill-row">{{ item.text }}</p>
+              } @empty {
+                <div class="soft-empty">Sem itens fora de escopo.</div>
+              }
+            </div>
+          </div>
+
+          @if (estimate.notes) {
+            <div class="estimate-disclosure__notes">
+              <h3>Notas comerciais</h3>
+              <p>{{ estimate.notes }}</p>
+            </div>
+          }
+        </details>
+
+        <div class="entity-context">
+          <app-entity-timeline-panel [context]="context()" />
+          <app-entity-notes-panel [context]="context()" />
+          <app-entity-attachments-panel [context]="context()" />
+        </div>
+      </main>
+
+      <aside class="estimate-side">
+        <app-pricing-summary [estimate]="estimate" />
+
+        <section class="estimate-panel estimate-identification">
+          <h2>Identificação</h2>
+          <dl>
+            <div>
+              <dt>Oportunidade</dt>
+              <dd>
+                <a [routerLink]="['/app/opportunities', estimate.opportunityId]">
+                  {{ opportunityLabel() }}
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt>Status</dt>
+              <dd><app-estimate-status-badge [status]="estimate.status" /></dd>
+            </div>
+            <div>
+              <dt>Responsável</dt>
+              <dd>
+                <app-owner-avatar
+                  [ownerId]="ownerId()"
+                  [label]="ownerLabel()"
+                  [email]="ownerEmail()"
+                  [roles]="ownerRoles()"
+                />
+              </dd>
+            </div>
+            <div>
+              <dt>Criado em</dt>
+              <dd>{{ dateLabel(estimate.createdAt) }}</dd>
+            </div>
+            <div>
+              <dt>Atualizado em</dt>
+              <dd>{{ dateTimeLabel(estimate.updatedAt || estimate.createdAt) }}</dd>
+            </div>
+            <div>
+              <dt>Última versão</dt>
+              <dd>v{{ estimate.version }}</dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <app-confirm-dialog
+    [open]="approveOpen()"
+    title="Aprovar estimativa?"
+    message="Aprovar congela a composição."
+    [impact]="[
+      'Linhas, valores e ordem param de mudar: é isto que a proposta vai citar.',
+      'Para montar uma variação depois, clone — a aprovada continua como está.',
+      'A versão carregada nesta tela é conferida: se alguém editou o rascunho, a aprovação é recusada.',
+    ]"
+    confirmText="Aprovar"
+    (confirmed)="approve()"
+    (cancelled)="approveOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="cloneOpen()"
+    title="Clonar estimativa?"
+    message="O clone nasce como rascunho na próxima versão desta oportunidade."
+    [impact]="[
+      'Linhas, premissas e valores/hora vêm congelados da origem — o clone não reconsulta a tabela de preços.',
+      'Versão de estimativa é composição alternativa do mesmo negócio; não é a versão da proposta.',
+      'A estimativa de origem não muda.',
+    ]"
+    confirmText="Clonar"
+    (confirmed)="clone()"
+    (cancelled)="cloneOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    title="Excluir estimativa"
+    message="A estimativa sairá das listas, mas permanecerá preservada no banco para auditoria."
+    confirmText="Excluir"
+    tone="danger"
+    (cancelled)="deleteOpen.set(false)"
+    (confirmed)="deleteEstimate()"
+  />
+}

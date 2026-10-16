@@ -1,0 +1,175 @@
+﻿<section class="opportunity-form-page">
+  <app-page-header
+    eyebrow="Oportunidades"
+    [title]="isEdit ? 'Editar oportunidade' : 'Criar oportunidade'"
+    description="Organize pipeline, responsável, valor esperado e previsão de fechamento."
+  ></app-page-header>
+  @if (loading()) {
+    <app-loading-state message="Carregando oportunidade"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <form class="opportunity-form" [formGroup]="form" (ngSubmit)="save()">
+      <app-form-error-summary [errors]="formErrors()"></app-form-error-summary>
+
+      <!-- Abas do mesmo formulário: o FormGroup continua vivo entre elas, então alternar não
+           perde o que já foi digitado. -->
+      <app-entity-tabs
+        [tabs]="sections"
+        [active]="activeSection()"
+        ariaLabel="Seções da oportunidade"
+        (activeChange)="selectSection($event)"
+      ></app-entity-tabs>
+
+      @if (activeSection() === 'context') {
+        <section class="opportunity-form__section">
+          <header>
+            <span>Contexto</span>
+            <h2>Identificação e pipeline</h2>
+            <p>Defina o cliente, a etapa comercial e quem conduz a oportunidade.</p>
+          </header>
+          <div class="opportunity-form__grid">
+            <app-text-field
+              controlId="opportunity-title"
+              label="Título"
+              [error]="fieldError('title')"
+              formControlName="title"
+            />
+            <app-company-select
+              id="opportunity-company"
+              label="Empresa"
+              emptyLabel="Selecione a empresa"
+              formControlName="companyId"
+            ></app-company-select>
+            <app-contact-select
+              id="opportunity-contact"
+              label="Contato principal"
+              emptyLabel="Sem contato principal"
+              [companyId]="form.controls.companyId.value"
+              formControlName="primaryContactId"
+            ></app-contact-select>
+            <app-opportunity-stage-select
+              id="opportunity-stage"
+              label="Etapa"
+              emptyLabel="Selecione a etapa"
+              formControlName="stageId"
+            ></app-opportunity-stage-select>
+            <app-owner-select
+              id="opportunity-owner"
+              label="Responsável"
+              emptyLabel="Sem responsável"
+              hint="Responsável comercial pela oportunidade."
+              formControlName="ownerUserId"
+            ></app-owner-select>
+            <app-opportunity-category-select
+              id="opportunity-category"
+              label="Categoria"
+              emptyLabel="Sem categoria"
+              formControlName="categoryId"
+            ></app-opportunity-category-select>
+          </div>
+        </section>
+      }
+
+      @if (activeSection() === 'people') {
+        <section class="opportunity-form__section">
+          @if (isEdit && id) {
+            <app-opportunity-stakeholders-editor
+              [opportunityId]="id"
+              [companyId]="form.controls.companyId.value"
+              [editable]="editableOpportunity()"
+            ></app-opportunity-stakeholders-editor>
+          } @else {
+            <header>
+              <span>Envolvidos</span>
+              <h2>Quem participa do negócio</h2>
+              <p>
+                Disponível depois de salvar: as pessoas são vinculadas ao negócio, e ele precisa
+                existir para recebê-las. O contato principal escolhido em Contexto já entra como
+                interlocutor.
+              </p>
+            </header>
+          }
+        </section>
+      }
+
+      @if (activeSection() === 'value') {
+        <section class="opportunity-form__section">
+          @if (isEdit && id) {
+            <app-opportunity-terms-editor
+              [opportunityId]="id"
+              [editable]="editableOpportunity()"
+            ></app-opportunity-terms-editor>
+          } @else {
+            <header>
+              <span>Composição de valor</span>
+              <h2>Setup, mensalidade, piloto</h2>
+              <p>
+                Disponível depois de salvar: os termos pertencem ao negócio, e ele precisa existir
+                para recebê-los. Enquanto isso, o valor esperado em "Pipeline e fechamento" já
+                registra a expectativa.
+              </p>
+            </header>
+          }
+        </section>
+      }
+
+      @if (activeSection() === 'pipeline') {
+        <section class="opportunity-form__section">
+          <header>
+            <span>Previsão</span>
+            <h2>Valor e fechamento</h2>
+            <p>Registre a expectativa financeira, recorrência, probabilidade e prazo.</p>
+          </header>
+          <div class="opportunity-form__grid opportunity-form__grid--commercial">
+            <app-form-field controlId="expected-value" label="Valor esperado">
+              <app-money-input
+                id="expected-value"
+                formControlName="expectedValue"
+                currency="BRL"
+                ariaLabel="Valor esperado"
+              />
+            </app-form-field>
+            <app-select-field
+              controlId="revenue-recurrence"
+              label="Recorrência do valor"
+              [emptyLabel]="null"
+              [options]="recurrenceOptions"
+              formControlName="revenueRecurrence"
+            />
+            <app-form-field
+              controlId="probability"
+              label="Probabilidade (%)"
+              [error]="fieldError('probability')"
+            >
+              <div class="opportunity-form__percent-control">
+                <input
+                  id="probability"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="1"
+                  formControlName="probability"
+                  (input)="clampProbability()"
+                />
+                <span>%</span>
+              </div>
+            </app-form-field>
+            <app-date-field
+              controlId="close-date"
+              label="Fechamento previsto"
+              formControlName="expectedCloseDate"
+            />
+          </div>
+        </section>
+      }
+
+      <footer>
+        <a class="ui-button ui-button--secondary" routerLink="/app/opportunities">Cancelar</a
+        ><button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar oportunidade' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

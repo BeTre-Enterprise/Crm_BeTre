@@ -1,0 +1,29 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="quick-form">
+  <app-form-error-summary [errors]="formErrors()" />
+
+  <app-text-field
+    controlId="quick-company-name"
+    formControlName="name"
+    label="Nome"
+    [required]="true"
+    placeholder="Razão social ou nome conhecido"
+  />
+
+  <app-text-field
+    controlId="quick-company-cnpj"
+    formControlName="cnpj"
+    label="CNPJ"
+    inputMode="numeric"
+    hint="Opcional, mas é o que evita cadastrar a mesma empresa duas vezes."
+  />
+
+  <app-owner-select id="quick-company-owner" formControlName="ownerUserId" />
+
+  <app-duplicate-alert entityType="Company" [result]="duplicates()" />
+
+  <div class="quick-form__actions">
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+      {{ saving() ? 'Criando…' : 'Criar empresa' }}
+    </button>
+  </div>
+</form>

@@ -1,0 +1,402 @@
+:host {
+  display: block;
+}
+
+.activities-list {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.activities-list__header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.activities-weekbar__copy span {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.activities-weekbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.activities-weekbar__actions {
+  display: flex;
+  align-items: center;
+}
+
+.activities-week {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.activities-week__grid {
+  display: grid;
+  min-width: 980px;
+  grid-template-columns: 4rem repeat(7, minmax(8rem, 1fr));
+}
+
+.activities-week__time-heading,
+.activities-week__day-heading,
+.activities-week__time,
+.activities-week__slot {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.activities-week__day-heading {
+  display: grid;
+  min-height: 4rem;
+  place-items: center;
+  background: var(--color-surface-elev);
+}
+
+.activities-week__day-heading span {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.activities-week__day-heading strong {
+  color: var(--color-text-strong);
+  font-size: 1.1rem;
+}
+
+.activities-week__time {
+  display: grid;
+  min-height: 3.45rem;
+  place-items: start center;
+  color: var(--color-text-muted);
+  padding-top: 0.45rem;
+  font-size: 0.76rem;
+}
+
+.activities-week__slot {
+  display: grid;
+  min-height: 3.45rem;
+  align-content: start;
+  gap: 0.25rem;
+  padding: 0.35rem;
+}
+
+.activities-week__slot--clickable {
+  cursor: pointer;
+}
+
+.activities-week__slot--clickable:hover {
+  background: color-mix(in srgb, var(--color-brand) 7%, transparent);
+}
+
+.activities-week__event {
+  display: grid;
+  gap: 0.1rem;
+  border-left: 2px solid var(--color-brand);
+  border-radius: var(--radius-sm);
+  background: var(--color-brand-haze);
+  padding: 0.35rem 0.45rem;
+  text-decoration: none;
+}
+
+.activities-week__event[data-tone='meeting'],
+.activities-week__event[data-tone='call'] {
+  border-left-color: var(--status-positive-fg);
+  background: var(--color-success-haze);
+}
+
+.activities-week__event[data-tone='overdue'] {
+  border-left-color: var(--color-danger-text);
+  background: var(--color-danger-haze);
+}
+
+.activities-week__event span {
+  color: var(--color-brand-strong);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.activities-week__event strong {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.74rem;
+}
+
+.activities-alert {
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-haze);
+  color: var(--status-attention-fg);
+  padding: var(--space-3) var(--space-4);
+  font-weight: 760;
+}
+
+.activities-list__activity-cell {
+  display: flex;
+  min-width: 16rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.activities-list__activity-copy {
+  min-width: 0;
+}
+
+.activities-list__activity-copy strong,
+.activities-list__activity-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.activities-list__activity-copy strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.activities-list__activity-copy span,
+.activities-list__date-cell span {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.activities-list__text-cell {
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.activities-list__date-cell {
+  white-space: nowrap;
+}
+
+.activities-list__date-cell strong {
+  display: block;
+  color: var(--color-text-strong);
+  font-size: 0.82rem;
+}
+
+.activities-list__action-cell {
+  display: flex;
+  height: inherit;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  text-align: right;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.activities-list__action-heading {
+  text-align: right;
+}
+
+:host ::ng-deep .activities-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .activities-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table table {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table thead th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-weight: 760;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table td {
+  height: 3.45rem;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table tbody tr,
+:host ::ng-deep .activities-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+:host ::ng-deep .activities-list .data-table-shell__table tbody tr:hover {
+  z-index: 20;
+}
+
+:host ::ng-deep .activities-list .activities-list__owner-cell:hover {
+  z-index: 50;
+}
+
+@media (max-width: 980px) {
+  .activities-list__header-actions {
+    justify-content: stretch;
+    padding-top: 0;
+  }
+
+  .activities-list__header-actions > * {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .activities-list__header-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activities-list__header-actions .ui-button {
+    min-height: 3rem;
+    line-height: 1.15;
+  }
+
+  .activities-weekbar {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .activities-weekbar__actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .activities-weekbar__actions .ui-button {
+    min-width: 0;
+    padding-inline: var(--space-2);
+  }
+}
+
+.activities-list__tabs {
+  display: block;
+}
+
+.activities-list__view-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+/*
+ * A prioridade precisa ser legivel sem cor: a marca textual carrega o significado, e a cor
+ * apenas reforca o que o texto ja diz.
+ */
+.activities-list__priority {
+  display: inline-block;
+  margin-right: var(--space-1);
+  color: var(--color-text-muted);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+.activities-list__priority[data-priority='High'] {
+  color: var(--color-warning-text);
+}
+
+.activities-list__priority[data-priority='Urgent'] {
+  color: var(--color-danger-text);
+}
+
+.activities-list__overdue {
+  color: var(--color-danger-text);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.activities-list__recurrence {
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}
+
+.activities-week-compact {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.activities-week-compact__day header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-2);
+}
+
+.activities-week-compact__day header span {
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.activities-week-compact__day ul {
+  display: grid;
+  margin: 0;
+  padding: var(--space-2) 0 0;
+  gap: var(--space-2);
+  list-style: none;
+}
+
+.activities-week-compact__item {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: inherit;
+  padding: var(--space-2) var(--space-3);
+  text-decoration: none;
+}
+
+.activities-week-compact__time {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.activities-week-compact__copy {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.activities-week-compact__copy small {
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}

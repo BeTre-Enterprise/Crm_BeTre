@@ -1,0 +1,66 @@
+<div class="lead-actions">
+  @if (!isTerminal()) {
+    <button
+      type="button"
+      class="ui-button ui-button--primary"
+      (click)="convert.emit()"
+      *appCan="'leads.qualify'"
+    >
+      Converter
+    </button>
+  }
+
+  <!-- Registrar atividade é o que mantém o lead andando, e era a ação que obrigava a sair
+       da tela, procurar o lead de novo no formulário e voltar. -->
+  <a
+    class="ui-button ui-button--secondary"
+    [routerLink]="['/app/activities/new']"
+    [queryParams]="{ leadId: leadId() }"
+    *appCan="'activities.write'"
+  >
+    Registrar atividade
+  </a>
+
+  @if (!isTerminal()) {
+    <a
+      class="ui-button ui-button--secondary"
+      [routerLink]="['/app/leads', leadId(), 'edit']"
+      *appCan="'leads.write'"
+    >
+      Editar
+    </a>
+  }
+
+  <button
+    type="button"
+    class="ui-button ui-button--secondary"
+    (click)="assign.emit()"
+    *appCan="'leads.assign'"
+  >
+    Atribuir
+  </button>
+
+  @if (!isTerminal()) {
+    <button
+      type="button"
+      class="ui-button ui-button--secondary"
+      (click)="processed.emit()"
+      *appCan="'leads.write'"
+    >
+      Processado
+    </button>
+
+    <button
+      type="button"
+      class="ui-button ui-button--danger"
+      (click)="discard.emit()"
+      *appCan="'leads.write'"
+    >
+      Descartar
+    </button>
+  }
+</div>
+
+@if (terminalNote(); as note) {
+  <p class="lead-actions__terminal">{{ note }}</p>
+}

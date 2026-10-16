@@ -1,0 +1,78 @@
+@use 'overlay';
+
+.catalog-form__scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  background: var(--color-overlay);
+}
+
+/* Painel lateral no desktop; folha de baixo para cima no celular, onde uma coluna
+   estreita grudada na borda direita não sobra espaço para o formulário. */
+.catalog-form {
+  @include overlay.panel(0);
+
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: var(--z-modal);
+  display: flex;
+  width: min(26rem, 100%);
+  flex-direction: column;
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+
+  form {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+}
+
+.catalog-form__header {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+
+  h2 {
+    margin: 0;
+    font-size: var(--font-size-lg);
+  }
+}
+
+.catalog-form__eyebrow {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.catalog-form__body {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  overflow-y: auto;
+}
+
+.catalog-form__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+@media (max-width: 40rem) {
+  .catalog-form {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 92dvh;
+    border-left: 0;
+    border-top: 1px solid var(--color-border);
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+}

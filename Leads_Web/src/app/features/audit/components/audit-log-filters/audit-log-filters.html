@@ -1,0 +1,30 @@
+<form class="audit-filters" [formGroup]="form" (ngSubmit)="submit()">
+  <app-filter-bar (submitted)="submit()" (cleared)="clear()">
+    <app-date-field controlId="audit-from" label="De" formControlName="from" />
+    <app-date-field controlId="audit-to" label="Até" formControlName="to" />
+    <app-text-field
+      controlId="audit-actor"
+      label="Ator"
+      placeholder="ID do usuário"
+      formControlName="actorUserId"
+    />
+    <app-text-field
+      controlId="audit-entity-type"
+      label="Entidade"
+      placeholder="Ex.: Company, Lead, User"
+      formControlName="entityType"
+    />
+    <app-text-field
+      controlId="audit-entity-id"
+      label="ID da entidade"
+      placeholder="ID do registro relacionado"
+      formControlName="entityId"
+    />
+    <app-text-field
+      controlId="audit-action"
+      label="Ação"
+      placeholder="Ex.: Login, Update, Reorder"
+      formControlName="action"
+    />
+  </app-filter-bar>
+</form>

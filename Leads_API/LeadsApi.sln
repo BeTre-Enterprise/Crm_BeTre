@@ -1,0 +1,67 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{FB368DA3-0E75-4202-938E-6FE8B098133D}"
+	ProjectSection(SolutionItems) = preProject
+		Dockerfile = src\BeTre.Leads.Web\Dockerfile
+	EndProjectSection
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeTre.Leads.Domain", "src\BeTre.Leads.Domain\BeTre.Leads.Domain.csproj", "{021BA800-2875-4E56-BF12-757BE23F22A1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeTre.Leads.Application", "src\BeTre.Leads.Application\BeTre.Leads.Application.csproj", "{E4027ADD-D7F8-4EC6-B06C-D9704AF63852}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeTre.Leads.Infrastructure", "src\BeTre.Leads.Infrastructure\BeTre.Leads.Infrastructure.csproj", "{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeTre.Leads.Web", "src\BeTre.Leads.Web\BeTre.Leads.Web.csproj", "{57991C6E-03F9-4C20-8F66-4F9D8E798F98}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{F71BE277-0D38-423D-9C3F-1ACF1F624521}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BeTre.Leads.Tests", "tests\BeTre.Leads.Tests\BeTre.Leads.Tests.csproj", "{9A7C2433-56C2-4829-A101-8614EAFCD5CF}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Itens de Solução", "Itens de Solução", "{40CAE7E3-28CC-4100-9CEF-A74CFCDBC671}"
+	ProjectSection(SolutionItems) = preProject
+		.gitignore = .gitignore
+		docs\README.md = docs\README.md
+		docs\architecture\README.md = docs\architecture\README.md
+	EndProjectSection
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{021BA800-2875-4E56-BF12-757BE23F22A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{021BA800-2875-4E56-BF12-757BE23F22A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{021BA800-2875-4E56-BF12-757BE23F22A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{021BA800-2875-4E56-BF12-757BE23F22A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E4027ADD-D7F8-4EC6-B06C-D9704AF63852}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E4027ADD-D7F8-4EC6-B06C-D9704AF63852}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E4027ADD-D7F8-4EC6-B06C-D9704AF63852}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E4027ADD-D7F8-4EC6-B06C-D9704AF63852}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{57991C6E-03F9-4C20-8F66-4F9D8E798F98}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{57991C6E-03F9-4C20-8F66-4F9D8E798F98}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{57991C6E-03F9-4C20-8F66-4F9D8E798F98}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{57991C6E-03F9-4C20-8F66-4F9D8E798F98}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9A7C2433-56C2-4829-A101-8614EAFCD5CF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9A7C2433-56C2-4829-A101-8614EAFCD5CF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9A7C2433-56C2-4829-A101-8614EAFCD5CF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9A7C2433-56C2-4829-A101-8614EAFCD5CF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{021BA800-2875-4E56-BF12-757BE23F22A1} = {FB368DA3-0E75-4202-938E-6FE8B098133D}
+		{E4027ADD-D7F8-4EC6-B06C-D9704AF63852} = {FB368DA3-0E75-4202-938E-6FE8B098133D}
+		{1AB3E26C-9068-4339-BAD7-426AD7DDE0A9} = {FB368DA3-0E75-4202-938E-6FE8B098133D}
+		{57991C6E-03F9-4C20-8F66-4F9D8E798F98} = {FB368DA3-0E75-4202-938E-6FE8B098133D}
+		{9A7C2433-56C2-4829-A101-8614EAFCD5CF} = {F71BE277-0D38-423D-9C3F-1ACF1F624521}
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,118 @@
+﻿<section class="contact-form-page">
+  <app-page-header
+    eyebrow="Contatos"
+    [title]="isEdit ? 'Editar contato comercial' : 'Criar contato comercial'"
+    description="Vincule pessoas às empresas para facilitar follow-ups, oportunidades e relacionamento consultivo."
+  ></app-page-header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando contato"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <form class="contact-form" [formGroup]="form" (ngSubmit)="save()">
+      <app-form-error-summary [errors]="formErrors()"></app-form-error-summary>
+
+      <app-duplicate-alert
+        entityType="Contact"
+        [result]="duplicates()"
+        [checking]="checkingDuplicates()"
+      />
+
+      <section class="contact-form__panel">
+        <header class="contact-form__header">
+          <span>Identificação</span>
+          <h2>Dados do contato</h2>
+          <p>Vincule a pessoa à conta e registre os canais de relacionamento.</p>
+        </header>
+        <div class="contact-form__grid">
+          <app-company-select
+            id="contact-company"
+            label="Empresa"
+            emptyLabel="Selecione a empresa"
+            formControlName="companyId"
+          ></app-company-select>
+          <app-text-field
+            controlId="contact-name"
+            label="Nome"
+            formControlName="name"
+            autocomplete="name"
+          />
+          <app-text-field
+            controlId="contact-title"
+            label="Cargo / papel"
+            formControlName="title"
+            placeholder="Ex.: Diretora de Operações"
+            autocomplete="organization-title"
+          />
+          <app-text-field
+            controlId="contact-email"
+            label="E-mail"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+          />
+          <app-textarea-field
+            controlId="contact-additional-emails"
+            label="E-mails secundários"
+            formControlName="additionalEmails"
+            [rows]="2"
+            placeholder="financeiro@empresa.com, compras@empresa.com"
+            hint="Separe por vírgula, ponto e vírgula ou nova linha."
+          />
+          <app-text-field
+            controlId="contact-phone"
+            label="Telefone"
+            type="tel"
+            inputMode="tel"
+            [maxLength]="15"
+            formControlName="phone"
+            autocomplete="tel"
+          />
+          <app-text-field
+            controlId="contact-whatsapp"
+            label="WhatsApp"
+            type="tel"
+            inputMode="tel"
+            [maxLength]="15"
+            formControlName="whatsApp"
+          />
+          <app-owner-select
+            id="contact-owner"
+            label="Responsável"
+            emptyLabel="Sem responsável"
+            hint="Responsável comercial pelo contato."
+            formControlName="ownerUserId"
+          ></app-owner-select>
+        </div>
+
+        <app-checkbox-field
+          controlId="contact-primary"
+          label="Contato principal da empresa"
+          hint="Use como referência padrão nos fluxos comerciais."
+          formControlName="isPrimary"
+        />
+      </section>
+
+      <section class="contact-form__panel">
+        <header class="contact-form__header">
+          <span>Relacionamento</span>
+          <h2>Contexto comercial</h2>
+        </header>
+        <app-textarea-field
+          controlId="contact-notes"
+          label="Notas do contato"
+          formControlName="notes"
+          [rows]="4"
+        />
+      </section>
+
+      <footer>
+        <a class="ui-button ui-button--secondary" routerLink="/app/contacts">Cancelar</a>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar contato' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

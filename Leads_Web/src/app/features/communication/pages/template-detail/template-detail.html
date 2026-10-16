@@ -1,0 +1,198 @@
+@if (loading()) {
+  <app-loading-state message="Carregando template"></app-loading-state>
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()"></app-error-state>
+} @else if (template(); as template) {
+  <app-page-header
+    eyebrow="Template de comunicação"
+    [title]="template.name"
+    [description]="
+      categoryLabel[template.category] +
+      ' · ' +
+      channelLabel[template.channel] +
+      ' · ' +
+      purposeLabel[template.purpose]
+    "
+  >
+    <app-status-pill
+      actions
+      [label]="template.isActive ? 'Ativo' : 'Inativo'"
+      [tone]="template.isActive ? 'success' : 'muted'"
+    />
+
+    <a actions class="ui-button ui-button--secondary" routerLink="/app/communication/templates">
+      Voltar
+    </a>
+
+    @if (template.isActive) {
+      <app-action-button
+        actions
+        *appCan="'communication-templates.write'"
+        label="Tirar de circulação"
+        tone="neutral"
+        [disabled]="saving()"
+        (pressed)="deactivate()"
+      />
+    } @else {
+      <app-action-button
+        actions
+        *appCan="'communication-templates.write'"
+        label="Ativar"
+        tone="brand"
+        [disabled]="saving()"
+        (pressed)="activate()"
+      />
+    }
+  </app-page-header>
+
+  <div class="template-detail__grid">
+    <section class="template-detail__panel">
+      <header>
+        <h2>Conteúdo</h2>
+        <p>
+          Salvar cria uma <strong>revisão nova</strong>. A anterior fica registrada nos envios que a
+          usaram, e por isso "o que a gente mandou em maio" não muda quando o texto é corrigido.
+        </p>
+      </header>
+
+      @if (auth.can('communication-templates.write')) {
+        <form [formGroup]="revisionForm" (submit)="saveRevision(); $event.preventDefault()">
+          @if (isEmail()) {
+            <app-text-field
+              controlId="revision-subject"
+              label="Assunto"
+              formControlName="subject"
+              [maxLength]="200"
+            />
+          }
+
+          <app-textarea-field
+            controlId="revision-body"
+            label="Corpo"
+            formControlName="body"
+            [rows]="8"
+          />
+
+          <app-textarea-field
+            controlId="revision-variables"
+            label="Variáveis permitidas"
+            formControlName="variables"
+            [rows]="3"
+            hint="Uma por linha. Toda variável usada no texto precisa estar aqui."
+          />
+
+          @if (formError()) {
+            <app-form-error-summary title="Não foi possível salvar" [errors]="[formError()]" />
+          }
+
+          <footer>
+            <app-action-button
+              label="Salvar como nova revisão"
+              tone="brand"
+              type="submit"
+              [disabled]="saving()"
+            />
+          </footer>
+        </form>
+      } @else {
+        <p class="template-detail__readonly">
+          Editar template não faz parte do seu acesso. O conteúdo abaixo é a revisão vigente.
+        </p>
+        <pre class="template-detail__body">{{ template.currentRevision?.body }}</pre>
+      }
+
+      @if (unsupportedVariables().length) {
+        <p class="template-detail__warning" role="alert">
+          A automação não sabe preencher
+          @for (name of unsupportedVariables(); track name) {
+            <code>{{ name }}</code>
+          }
+          — enquanto esta variável estiver no texto, a regra de automação não pode ser ligada.
+        </p>
+      }
+    </section>
+
+    <section class="template-detail__panel">
+      <header>
+        <h2>Preview</h2>
+        <p>
+          <strong>Não é um envio.</strong> Nada sai daqui, e nenhum dado de contato real é lido: os
+          valores abaixo são fictícios e vão apenas neste pedido.
+        </p>
+      </header>
+
+      @if (!declaredVariables().length) {
+        <p class="template-detail__hint">Este template não usa variáveis.</p>
+      } @else {
+        <div class="template-detail__preview-values">
+          @for (name of declaredVariables(); track name) {
+            <label>
+              <span>{{ name }}</span>
+              <input
+                type="text"
+                [value]="previewValues()[name] ?? ''"
+                (input)="setPreviewValue(name, $any($event.target).value)"
+              />
+            </label>
+          }
+        </div>
+      }
+
+      <app-action-button
+        label="Gerar preview"
+        tone="neutral"
+        [disabled]="previewing()"
+        (pressed)="runPreview()"
+      />
+
+      @if (preview(); as result) {
+        @if (result.rendered) {
+          <article class="template-detail__preview">
+            @if (result.subject) {
+              <h3>{{ result.subject }}</h3>
+            }
+            <pre>{{ result.body }}</pre>
+          </article>
+        } @else {
+          <p class="template-detail__warning" role="alert">
+            {{ renderFailureLabel[result.failure] }}:
+            @for (name of result.offending; track name) {
+              <code>{{ name }}</code>
+            }
+          </p>
+          <p class="template-detail__hint">
+            Uma variável sem valor bloqueia o envio de propósito. Trocar por vazio produziria "Feliz
+            aniversário, !" na caixa de entrada de um cliente.
+          </p>
+        }
+      }
+    </section>
+  </div>
+
+  <button
+    type="button"
+    class="template-detail__disclosure"
+    [attr.aria-expanded]="historyOpen()"
+    aria-controls="template-revisions"
+    (click)="toggleHistory()"
+  >
+    {{ historyOpen() ? 'Ocultar revisões' : 'Ver revisões anteriores' }}
+  </button>
+
+  @if (historyOpen()) {
+    <ul id="template-revisions" class="template-detail__revisions">
+      @for (revision of revisions(); track revision.id) {
+        <li>
+          <header>
+            <strong>Revisão {{ revision.number }}</strong>
+            <span>{{ revision.createdAt | dateTime }}</span>
+          </header>
+          @if (revision.subject) {
+            <p class="template-detail__revision-subject">{{ revision.subject }}</p>
+          }
+          <pre>{{ revision.body }}</pre>
+        </li>
+      }
+    </ul>
+  }
+}

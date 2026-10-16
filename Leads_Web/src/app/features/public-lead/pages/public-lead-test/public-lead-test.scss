@@ -1,0 +1,129 @@
+﻿.public-lead-test {
+  min-height: 100vh;
+  padding: 3rem clamp(1rem, 4vw, 4rem);
+  background:
+    radial-gradient(circle at top left, var(--color-brand-haze-strong), transparent 28rem),
+    var(--color-background);
+  color: var(--color-text);
+}
+
+.public-lead-test__intro,
+.public-lead-test__form {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+}
+
+.public-lead-test__intro {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.public-lead-test__intro span {
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.public-lead-test__intro h1,
+.public-lead-test__intro p {
+  margin: 0;
+}
+
+.public-lead-test__intro p,
+.public-lead-test__intro small,
+.public-lead-test__technical h2 {
+  color: var(--color-text-muted);
+}
+
+.public-lead-test__form {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.public-lead-test__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.public-lead-test label {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.public-lead-test label span {
+  font-weight: 700;
+}
+
+.public-lead-test input,
+.public-lead-test textarea {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem;
+  background: var(--color-surface);
+  font: inherit;
+}
+
+.public-lead-test textarea {
+  resize: vertical;
+}
+
+.public-lead-test small {
+  color: var(--color-danger);
+}
+
+.public-lead-test__success {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem;
+  background: var(--color-brand-haze);
+}
+
+.public-lead-test__technical {
+  display: grid;
+  gap: 1rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 1rem;
+}
+
+.public-lead-test__technical h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.public-lead-test__wide {
+  grid-column: 1 / -1;
+}
+
+.public-lead-test__consent {
+  display: flex !important;
+  align-items: center;
+}
+
+.public-lead-test__consent input {
+  width: auto;
+}
+
+.public-lead-test footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 900px) {
+  .public-lead-test__grid {
+    grid-template-columns: 1fr;
+  }
+}

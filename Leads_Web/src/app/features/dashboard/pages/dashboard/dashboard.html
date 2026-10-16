@@ -1,0 +1,210 @@
+<div class="dashboard">
+  <!--
+    O `h1` era a saudação ("Bom te ver, Allan"), que não nomeia a página em lugar nenhum — nem
+    para quem chega pelo histórico, nem para quem navega por heading em leitor de tela. O título
+    passa a nomear a página e a saudação continua, na descrição, onde ela sempre pertenceu.
+  -->
+  <app-page-header title="Painel comercial" eyebrow="CRM">
+    <span description>
+      Bom te ver, {{ firstName() }}. O que <em>você</em> precisa fazer agora está em
+      <a routerLink="/app/my-work">Minha operação</a>.
+    </span>
+  </app-page-header>
+
+  <section class="dashboard__filters" aria-label="Recorte da leitura">
+    <form [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+      <app-filter-bar
+        [formGroup]="filtersForm"
+        (submitted)="applyFilters()"
+        (cleared)="clearFilters()"
+      >
+        <app-date-field controlId="d-from" label="De" formControlName="from" />
+        <app-date-field controlId="d-to" label="Até" formControlName="to" />
+        @if (auth.can('users.read')) {
+          <app-owner-select id="d-owner" formControlName="ownerId" label="Responsável" />
+        }
+      </app-filter-bar>
+    </form>
+
+    @if (timeZoneId()) {
+      <!-- O fuso da leitura é dito, não suposto: "este mês" é fronteira de calendário. -->
+      <p class="dashboard__timezone">Período lido no fuso {{ timeZoneId() }}.</p>
+    }
+  </section>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando indicadores"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (isEmpty()) {
+    <app-empty-state
+      title="Nenhum negócio no recorte"
+      message="Não há negócios abertos nem fechamentos no período escolhido. Ajuste os filtros ou comece pelo funil."
+    ></app-empty-state>
+  } @else {
+    <div class="dashboard__headline">
+      @for (metric of headline(); track metric.label) {
+        <app-metric-card
+          [label]="metric.label"
+          [value]="metric.value"
+          [support]="metric.support"
+          [definition]="metric.definition"
+          [tone]="metric.tone"
+          [route]="metric.route"
+        />
+      }
+    </div>
+
+    @if (insights().length > 0) {
+      <section class="dashboard__insights" aria-labelledby="insights-title">
+        <h2 id="insights-title">O que está travando</h2>
+
+        <div class="dashboard__insight-list">
+          @for (insight of insights(); track insight.label) {
+            <a
+              class="dashboard__insight"
+              [routerLink]="insight.route"
+              [queryParams]="insight.queryParams"
+            >
+              <strong>{{ countLabel(insight.count) }}</strong>
+              <span>{{ insight.label }}</span>
+              <small>{{ insight.detail }}</small>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="dashboard__funnel" aria-labelledby="funnel-title">
+      <header>
+        <h2 id="funnel-title">Funil por etapa</h2>
+        <a routerLink="/app/opportunities/board">Abrir o pipeline</a>
+      </header>
+
+      @if (bottleneck(); as slow) {
+        <!--
+          O gargalo só aparece com amostra: apontar a etapa mais lenta entre duas passagens
+          transformaria acaso em diagnóstico.
+        -->
+        <p class="dashboard__bottleneck">
+          Onde os negócios mais demoram: <strong>{{ slow.stageName }}</strong
+          >, mediana de {{ stageTime(slow) }}.
+        </p>
+      }
+
+      <!--
+        A coluna "Abertos" ganhou a barra proporcional que faltava. Esta era a única tela do
+        produto sem nenhuma leitura de relance — quatro colunas de números onde a pergunta real
+        ("onde o funil engorda?") exigia comparar valores de cabeça, linha a linha.
+
+        A barra é o `app-meter`, o mesmo medidor da probabilidade nas oportunidades: a trilha é
+        decorativa e o percentual continua em texto ao lado, então nenhuma informação passa a
+        depender de enxergar a barra. Nenhuma coluna foi removida.
+      -->
+      <table class="dashboard__stage-table">
+        <caption class="ui-sr-only">
+          Negócios abertos, participação no funil e tempo mediano por etapa
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Etapa</th>
+            <th scope="col">Abertos</th>
+            <th scope="col">Participação</th>
+            <th scope="col">Valor</th>
+            <th scope="col">Tempo mediano</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (stage of stages(); track stage.stageId) {
+            <tr>
+              <th scope="row">{{ stage.stageName }}</th>
+              <td>{{ countLabel(stage.openCount) }}</td>
+              <td class="dashboard__stage-share">
+                <app-meter
+                  width="full"
+                  [percent]="stageShare(stage)"
+                  [label]="'Participação de ' + stage.stageName + ' no funil'"
+                />
+              </td>
+              <td>{{ money(stage.openValue) }}</td>
+              <td>{{ stageTime(stage) }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <!--
+      Divulgação progressiva: o detalhe analítico não compete com os quatro números do topo,
+      e continua a um clique de quem foi atrás dele.
+    -->
+    <details class="dashboard__details">
+      <summary>Detalhe analítico</summary>
+
+      <div class="dashboard__detail-grid">
+        <section aria-labelledby="recurring-title">
+          <h3 id="recurring-title">Receita recorrente</h3>
+          @if (recurring(); as revenue) {
+            <dl class="dashboard__pairs">
+              <dt>MRR</dt>
+              <dd>{{ revenue.mrr }}</dd>
+              <dt>ARR</dt>
+              <dd>{{ revenue.arr }}</dd>
+              <dt>TCV</dt>
+              <dd>{{ revenue.tcv ?? 'Indeterminado' }}</dd>
+            </dl>
+
+            @if (revenue.indeterminate > 0) {
+              <p class="dashboard__note">
+                {{ countLabel(revenue.indeterminate) }} negócio(s) com prazo indeterminado ficam
+                fora do TCV. Somar um horizonte arbitrário inventaria receita que ninguém contratou.
+              </p>
+            }
+          }
+        </section>
+
+        <section aria-labelledby="source-title">
+          <h3 id="source-title">Funil por origem</h3>
+          @if (bySource().length === 0) {
+            <p class="dashboard__note">Sem negócios abertos no recorte.</p>
+          } @else {
+            <dl class="dashboard__pairs">
+              @for (slice of bySource(); track slice.label) {
+                <dt>{{ slice.label }}</dt>
+                <dd>{{ countLabel(slice.count) }} · {{ money(slice.value) }}</dd>
+              }
+            </dl>
+          }
+        </section>
+
+        <section aria-labelledby="owner-title">
+          <h3 id="owner-title">Funil por responsável</h3>
+          @if (byOwner().length === 0) {
+            <p class="dashboard__note">Sem negócios abertos no recorte.</p>
+          } @else {
+            <dl class="dashboard__pairs">
+              @for (slice of byOwner(); track slice.label) {
+                <dt>{{ slice.label }}</dt>
+                <dd>{{ countLabel(slice.count) }} · {{ money(slice.value) }}</dd>
+              }
+            </dl>
+          }
+        </section>
+
+        <section aria-labelledby="loss-title">
+          <h3 id="loss-title">Motivos de perda</h3>
+          @if (lossReasons().length === 0) {
+            <p class="dashboard__note">Nenhum negócio perdido no período.</p>
+          } @else {
+            <dl class="dashboard__pairs">
+              @for (slice of lossReasons(); track slice.label) {
+                <dt>{{ slice.label }}</dt>
+                <dd>{{ countLabel(slice.count) }}</dd>
+              }
+            </dl>
+          }
+        </section>
+      </div>
+    </details>
+  }
+</div>

@@ -1,0 +1,28 @@
+﻿@use 'overlay';
+
+.opportunity-dialog {
+  @include overlay.scrim(var(--space-4));
+}
+.opportunity-dialog__panel {
+  @include overlay.panel(var(--space-4));
+
+  display: grid;
+  gap: var(--space-4);
+  width: min(34rem, 100%);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  padding: var(--space-5);
+}
+.opportunity-dialog h2,
+.opportunity-dialog p {
+  margin: 0;
+}
+.opportunity-dialog p {
+  color: var(--color-text-muted);
+}
+.opportunity-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}

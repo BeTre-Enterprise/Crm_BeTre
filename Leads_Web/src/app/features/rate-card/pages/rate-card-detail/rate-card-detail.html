@@ -1,0 +1,127 @@
+<app-page-header
+  eyebrow="Tabela de preços"
+  title="Detalhe do preço"
+  description="Quanto a hora de um papel custou em um período. É o que explica o valor de cada estimativa."
+/>
+
+@if (loading()) {
+  <div class="detail-card">Carregando preço...</div>
+} @else if (rate(); as rate) {
+  <section class="rate-hero">
+    <div>
+      <!--
+        O rótulo era "Valor vigente" para qualquer faixa, inclusive a que parou de valer em
+        outro ano. A frase agora descreve o período real.
+      -->
+      <span>Preço por hora</span>
+      <h1>{{ rate.laborRoleName || 'Papel técnico' }}</h1>
+      <p>{{ periodSummary() }}</p>
+      @if (rate.notes) {
+        <p class="rate-hero__notes">{{ rate.notes }}</p>
+      }
+    </div>
+    <div class="rate-hero__actions">
+      <app-rate-card-status-badge [status]="status(rate)" />
+      @if (auth.can('catalog.write')) {
+        @if (isScheduled()) {
+          <!--
+            Só o reajuste agendado aceita edição: depois de entrar em vigor, valor, moeda,
+            papel e início ficam congelados, porque a faixa explica estimativas já montadas.
+          -->
+          <a
+            class="ui-button ui-button--secondary"
+            [routerLink]="['/app/rate-card', rate.id, 'edit']"
+          >
+            Editar
+          </a>
+        }
+        @if (isCurrent()) {
+          <button
+            class="ui-button ui-button--secondary"
+            type="button"
+            [disabled]="working()"
+            (click)="closeOpen.set(true)"
+          >
+            Encerrar vigência
+          </button>
+        }
+      }
+      @if (auth.can('catalog.delete') && isScheduled()) {
+        <button
+          class="ui-button ui-button--danger"
+          type="button"
+          [disabled]="working()"
+          (click)="deleteOpen.set(true)"
+        >
+          Excluir
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (isCurrent()) {
+    <p class="rate-note" role="status">
+      Para reajustar: encerre esta vigência e cadastre uma faixa nova com o valor novo. Trocar o
+      valor aqui apagaria a origem do número que as estimativas deste período já aplicaram.
+    </p>
+  } @else if (!isScheduled()) {
+    <p class="rate-note" role="status">
+      Período encerrado. Ele continua na tabela porque é o que responde por quanto custou a hora nas
+      estimativas montadas enquanto valia.
+    </p>
+  }
+
+  <section class="detail-grid">
+    <article class="detail-card detail-card--value">
+      <span>Valor hora</span>
+      <app-money-value [value]="rate.hourlyRate" [currency]="rate.currency" />
+    </article>
+    <article class="detail-card">
+      <span>Vigente de</span>
+      <strong>{{ rate.validFrom | dateValue }}</strong>
+    </article>
+    <article class="detail-card">
+      <span>Vigente até</span>
+      <strong>{{ rate.validTo ? (rate.validTo | dateValue) : 'Sem data de término' }}</strong>
+    </article>
+    <article class="detail-card">
+      <span>Criado em</span>
+      <strong>{{ rate.createdAt | dateTime }}</strong>
+    </article>
+  </section>
+
+  <app-action-button
+    label="Abrir papel relacionado"
+    [link]="['/app/labor-roles', rate.laborRoleId]"
+  />
+
+  <app-confirm-dialog
+    [open]="closeOpen()"
+    title="Encerrar vigência?"
+    message="Este preço para de valer a partir de hoje."
+    [impact]="[
+      'As estimativas montadas enquanto ele valia continuam com o valor que aplicaram.',
+      'Cadastre a faixa nova para que o papel volte a ter preço vigente.',
+      'Encerrar não apaga nada: a faixa continua respondendo pelo período dela.',
+    ]"
+    confirmText="Encerrar"
+    (confirmed)="closeValidity()"
+    (cancelled)="closeOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    title="Excluir reajuste agendado?"
+    message="Este preço ainda não entrou em vigor, então nenhuma estimativa depende dele."
+    [impact]="[
+      'A faixa sai da tabela e não pode ser recuperada pela tela.',
+      'Só reajustes agendados podem ser excluídos; depois de valer, o caminho é encerrar.',
+    ]"
+    confirmText="Excluir"
+    tone="danger"
+    (confirmed)="deleteRate()"
+    (cancelled)="deleteOpen.set(false)"
+  />
+} @else {
+  <div class="detail-card" role="alert">{{ errorMessage() || 'Preço não encontrado.' }}</div>
+}

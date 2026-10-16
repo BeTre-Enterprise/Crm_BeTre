@@ -1,0 +1,27 @@
+<app-form-field
+  [label]="label()"
+  [controlId]="controlId()"
+  [hint]="hint()"
+  [error]="errorMessage"
+  [required]="isRequired"
+>
+  <input
+    [id]="controlId()"
+    [type]="type()"
+    [value]="value() ?? ''"
+    [disabled]="disabled()"
+    [readOnly]="readOnly()"
+    [placeholder]="placeholder()"
+    [attr.inputmode]="inputMode()"
+    [attr.maxlength]="maxLength()"
+    [attr.step]="step()"
+    [attr.min]="min()"
+    [attr.max]="max()"
+    [attr.autocomplete]="autocomplete()"
+    [attr.aria-invalid]="errorMessage ? 'true' : null"
+    [attr.aria-describedby]="errorMessage ? controlId() + '-error' : hint() ? controlId() + '-hint' : null"
+    [attr.aria-required]="isRequired ? 'true' : null"
+    (input)="emit($any($event.target).value)"
+    (blur)="touch()"
+  />
+</app-form-field>

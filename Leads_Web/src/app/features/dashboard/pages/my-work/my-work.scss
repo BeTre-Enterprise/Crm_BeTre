@@ -1,0 +1,282 @@
+.my-work-page {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+.my-work-page__header {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 90% 10%, var(--color-brand-haze-strong), transparent 24rem),
+    var(--color-surface);
+  padding: var(--space-5);
+}
+
+.my-work-page__header h1,
+.my-work-page__header p,
+.my-work-page__panel h2,
+.my-work-page__panel p {
+  margin: 0;
+}
+
+.my-work-page__header h1 {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 2vw, 2rem);
+  line-height: 1.1;
+}
+
+.my-work-page__header p {
+  max-width: 60ch;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.my-work-page__header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.my-work-page__updated {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  grid-column: 1 / -1;
+}
+
+.my-work-page__updated span {
+  color: var(--color-text-faint);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.my-work-page__primary-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.my-work-page__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.36fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.my-work-page__main {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.my-work-page__panel {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+
+.my-work-page__panel header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.my-work-page__panel h2 {
+  color: var(--color-text-strong);
+  font-size: 1rem;
+}
+
+.my-work-page__panel p {
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.my-work-page__kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.my-work-page__shortcuts nav {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.my-work-page__shortcuts a {
+  display: grid;
+  gap: 0.2rem;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  padding: var(--space-3);
+  text-decoration: none;
+  transition:
+    border-color 0.12s ease,
+    background 0.12s ease;
+}
+
+.my-work-page__shortcuts a:hover {
+  border-color: var(--color-brand-border-strong);
+  background: var(--color-surface-elev-2);
+}
+
+:host ::ng-deep .my-work-page > .filter-bar {
+  box-shadow: none;
+}
+
+.my-work-page__shortcuts strong {
+  color: var(--color-text-strong);
+}
+
+.my-work-page__shortcuts span {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 1320px) {
+  .my-work-page__primary-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .my-work-page__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .my-work-page__header,
+  .my-work-page__primary-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .my-work-page__header-actions {
+    justify-content: stretch;
+  }
+
+  .my-work-page__header-actions .ui-button {
+    flex: 1 1 0;
+  }
+
+  .my-work-page__updated {
+    flex-wrap: wrap;
+  }
+}
+
+/*
+ * A fila e a primeira dobra. O bloco de KPIs continua existindo, mas abaixo dela: quem abre
+ * esta tela esta perguntando "o que eu faco agora", e um contador nao responde isso.
+ */
+.my-work-page__queue {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.my-work-page__queue-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.my-work-page__queue-header h2 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 1.05rem;
+}
+
+.my-work-page__queue-header p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.84rem;
+}
+
+.my-work-page__queue-total {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.78rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.my-work-page__queue-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.my-work-page__chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 999px;
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  cursor: pointer;
+  padding: 0 var(--space-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.my-work-page__chip span {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.my-work-page__chip--active {
+  border-color: var(--color-brand);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.my-work-page__chip--active span {
+  color: inherit;
+}
+
+/* Estado sem pendencias compacto: uma frase e dois caminhos, nao uma celebracao do vazio. */
+/* A caixa em si agora vem do `app-empty-state`; aqui sobra apenas o arranjo dos dois links. */
+.my-work-page__queue-clear-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.my-work-page__queue-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+@media (max-width: 760px) {
+  .my-work-page__queue-header {
+    flex-direction: column;
+  }
+
+  .my-work-page__queue-clear div,
+  .my-work-page__queue-clear div .ui-button {
+    width: 100%;
+  }
+}

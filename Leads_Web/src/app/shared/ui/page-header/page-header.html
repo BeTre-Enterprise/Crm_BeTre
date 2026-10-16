@@ -1,0 +1,33 @@
+<header class="page-header" data-tour="page-header">
+  <div>
+    @if (eyebrow) {
+      <p>{{ eyebrow }}</p>
+    }
+    <h1>{{ title }}</h1>
+    @if (description) {
+      <span>{{ description }}</span>
+    }
+    <!--
+      Descrição com marcação: Pipeline destaca a palavra "Mover" e o Painel leva um link para
+      "Minha operação". `description` é `@Input` de texto puro e não comporta nenhum dos dois —
+      era por isso que essas duas páginas reescreviam o cabeçalho inteiro. As duas formas
+      convivem: quem só tem texto continua passando o input.
+    -->
+    <span class="page-header__description">
+      <ng-content select="[description]" />
+    </span>
+    <!--
+      Metadado da página: "atualizado em", origem do recorte, aviso de fuso. Era conteúdo que
+      só existia em Minha operação, e por não haver lugar para ele no componente a página
+      inteira reescrevia o próprio cabeçalho. Slot opcional — quem não passa nada não paga
+      nada, porque `.page-header__meta:empty` não ocupa espaço.
+    -->
+    <div class="page-header__meta">
+      <ng-content select="[meta]" />
+    </div>
+  </div>
+
+  <div class="page-header__actions" data-tour="page-actions">
+    <ng-content select="[actions]" />
+  </div>
+</header>

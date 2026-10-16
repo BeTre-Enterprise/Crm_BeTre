@@ -1,0 +1,167 @@
+<main class="login" aria-labelledby="login-title">
+  <section class="login__form-side">
+    <div class="login__form-wrap">
+      <div class="login__brand">
+        <img [src]="brandAssets.logo" alt="BeTre" width="36" height="36" />
+        <div>
+          <strong>{{ branding.productName }}</strong>
+          <p>Workspace comercial</p>
+        </div>
+      </div>
+
+      <div class="login__heading">
+        <h1 id="login-title">
+          {{
+            panel() === 'login'
+              ? 'Entrar na plataforma'
+              : panel() === 'forgot'
+                ? 'Redefinir senha'
+                : 'Solicitar acesso'
+          }}
+        </h1>
+        <p>
+          {{
+            panel() === 'login'
+              ? 'Acesse sua rotina comercial com sua conta BeTre.'
+              : panel() === 'forgot'
+                ? 'Enviaremos um link seguro para o e-mail cadastrado.'
+                : 'Informe seus dados para o time responsável liberar seu acesso.'
+          }}
+        </p>
+      </div>
+
+      @if (sessionMessage()) {
+        <p class="login__notice" role="status">{{ sessionMessage() }}</p>
+      }
+      @if (errorMessage()) {
+        <p class="login__error" role="alert">{{ errorMessage() }}</p>
+      }
+      @if (successMessage()) {
+        <p class="login__notice" role="status">{{ successMessage() }}</p>
+      }
+
+      @if (panel() === 'login') {
+        <form class="login__fields" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="login__field">
+            <label for="login-email">E-mail</label>
+            <input
+              id="login-email"
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              placeholder="seu@email.com"
+            />
+            @if (apiError('email')) {
+              <small>{{ apiError('email') }}</small>
+            } @else if (form.controls.email.touched && form.controls.email.invalid) {
+              <small>Informe um e-mail válido.</small>
+            }
+          </div>
+
+          <!-- `label for`, e não `label` envolvendo tudo: o rótulo estava associado ao campo
+               **e** ao botão de mostrar a senha, porque os dois estavam dentro dele. Para
+               quem usa leitor de tela, o botão era anunciado como se fosse o campo. -->
+          <div class="login__field">
+            <label for="login-password">Senha</label>
+            <span class="login__password-control">
+              <input
+                id="login-password"
+                [type]="showPassword() ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="••••••••"
+              />
+              <button
+                type="button"
+                class="login__password-toggle"
+                [attr.aria-label]="showPassword() ? 'Ocultar senha' : 'Mostrar senha'"
+                (click)="showPassword.update((value) => !value)"
+              >
+                {{ showPassword() ? 'Ocultar' : 'Ver' }}
+              </button>
+            </span>
+            @if (apiError('password')) {
+              <small>{{ apiError('password') }}</small>
+            } @else if (form.controls.password.touched && form.controls.password.invalid) {
+              <small>Informe sua senha.</small>
+            }
+          </div>
+
+          <button type="submit" class="login__submit" [disabled]="isSubmitting()">
+            {{ isSubmitting() ? 'Entrando...' : 'Entrar' }}
+          </button>
+
+          <div class="login__secondary-actions">
+            <button type="button" (click)="openPanel('forgot')">Esqueci minha senha</button>
+            <button type="button" (click)="openPanel('access')">Solicitar acesso</button>
+          </div>
+        </form>
+      } @else if (panel() === 'forgot') {
+        <form class="login__fields" [formGroup]="forgotForm" (ngSubmit)="submitForgotPassword()">
+          <label class="login__field">
+            <span>E-mail</span>
+            <input type="email" formControlName="email" autocomplete="email" />
+            @if (forgotForm.controls.email.touched && forgotForm.controls.email.invalid) {
+              <small>Informe um e-mail válido.</small>
+            }
+          </label>
+          <button type="submit" class="login__submit" [disabled]="auxiliarySubmitting()">
+            {{ auxiliarySubmitting() ? 'Enviando...' : 'Enviar link' }}
+          </button>
+          <button type="button" class="login__back" (click)="openPanel('login')">
+            Voltar ao login
+          </button>
+        </form>
+      } @else {
+        <form class="login__fields" [formGroup]="accessForm" (ngSubmit)="submitAccessRequest()">
+          <label class="login__field">
+            <span>Nome</span>
+            <input formControlName="name" autocomplete="name" />
+          </label>
+          <label class="login__field">
+            <span>E-mail</span>
+            <input type="email" formControlName="email" autocomplete="email" />
+          </label>
+          <label class="login__field">
+            <span>Empresa</span>
+            <input formControlName="company" autocomplete="organization" />
+          </label>
+          <label class="login__field">
+            <span>Mensagem</span>
+            <textarea formControlName="message" rows="3"></textarea>
+          </label>
+          <button type="submit" class="login__submit" [disabled]="auxiliarySubmitting()">
+            {{ auxiliarySubmitting() ? 'Enviando...' : 'Enviar solicitação' }}
+          </button>
+          <button type="button" class="login__back" (click)="openPanel('login')">
+            Voltar ao login
+          </button>
+        </form>
+      }
+
+      <p class="login__sales">
+        Precisa conhecer o CRM?
+        <a [href]="salesMailto">
+          Fale com o time de vendas
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="login__hero" aria-hidden="true">
+    <img class="login__hero-logo" [src]="brandAssets.logo" alt="" />
+    <div class="login__hero-content">
+      <span class="login__tag">#quemanalisacresce</span>
+      <h2 class="login__hero-title">Decisões com coragem.<br />Operação com clareza.</h2>
+      <p class="login__hero-sub">
+        O CRM que acompanha cada etapa da sua jornada comercial — do lead ao contrato fechado.
+      </p>
+      <ul class="login__features">
+        <li>◆ Pipeline visual com Kanban</li>
+        <li>◆ Triagem e qualificação de leads</li>
+        <li>◆ Propostas e estimativas integradas</li>
+        <li>◆ Analytics em tempo real</li>
+      </ul>
+    </div>
+  </section>
+</main>

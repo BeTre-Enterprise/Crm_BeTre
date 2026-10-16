@@ -1,0 +1,114 @@
+/*
+ * Camada 3 — Tokens de componente
+ * ---------------------------------------------------------------------------
+ * Valores que pertencem a um componente ou família de componentes específica.
+ * Sempre derivados da camada semântica, nunca de hex cru.
+ *
+ * Um token só sobe para cá quando mais de um arquivo precisa dele. Valor usado
+ * em um único bloco continua no `.scss` do componente.
+ */
+
+:root {
+  /* === Controles === */
+  --control-height-sm: 1.75rem; /* 28px */
+  --control-height-md: 2rem; /* 32px */
+  --control-height-lg: 2.5rem; /* 40px */
+  /* Alvo mínimo de toque recomendado; usado nos breakpoints móveis. */
+  --control-touch-target: 2.75rem; /* 44px */
+  --row-height: 2.25rem; /* 36px */
+  --field-label-min-height: 0.875rem;
+  --field-feedback-min-height: 1rem;
+}
+
+@mixin dark-component-tokens {
+  /* === Navegação lateral ===
+     No escuro, a barra é mais profunda que a página, para separar sem borda. */
+  --color-sidebar-bg: #0f0e12;
+  --color-sidebar-fg: var(--color-text);
+  --color-sidebar-fg-muted: #91889d;
+  --color-sidebar-hover: var(--color-surface-hover);
+  --color-sidebar-active-bg: var(--color-brand-haze);
+  --color-sidebar-active-fg: var(--color-brand-strong);
+  --color-sidebar-border: #1c1a22;
+
+  /* === Presença da marca em superfícies amplas === */
+  --brand-presence-subtle: rgb(141 114 201 / 8%);
+  --brand-presence-medium: rgb(141 114 201 / 16%);
+  --brand-mark-opacity: 0.12;
+
+  /* === Avatares de entidade ===
+     Cada tipo de registro tem um traço próprio, para o usuário reconhecer o tipo
+     antes de ler o texto. */
+  --avatar-company-fg: var(--brand-violet-200);
+  --avatar-contact-fg: #7ce8c7;
+  --avatar-lead-fg: var(--brand-blue-300);
+  --avatar-opportunity-fg: var(--brand-amber-300);
+  --avatar-user-fg: #d1cadf;
+  --avatar-danger-fg: var(--brand-red-300);
+
+  /* === Pílulas de status === */
+  --status-neutral-fg: #aaa3b4;
+  --status-positive-fg: #61d7b5;
+  --status-negative-fg: #f87171;
+  --status-info-fg: #60a5fa;
+  --status-attention-fg: #ff9a9a;
+
+  --status-neutral-bg: rgb(132 126 142 / 14%);
+  --status-positive-bg: rgb(78 201 166 / 14%);
+  --status-negative-bg: rgb(239 68 68 / 14%);
+  --status-info-bg: rgb(59 130 246 / 14%);
+  --status-attention-bg: rgb(245 158 11 / 14%);
+}
+
+@mixin light-component-tokens {
+  /* === Navegação lateral ===
+     No claro, a barra é branca e se separa da página pela borda, não pela
+     profundidade — inverter para uma barra escura criaria um bloco pesado que
+     não corresponde ao papel dela. */
+  --color-sidebar-bg: var(--brand-white);
+  --color-sidebar-fg: var(--color-text);
+  --color-sidebar-fg-muted: var(--color-text-muted);
+  --color-sidebar-hover: var(--color-surface-hover);
+  --color-sidebar-active-bg: var(--color-brand-haze);
+  --color-sidebar-active-fg: var(--color-brand-text);
+  --color-sidebar-border: var(--color-border);
+
+  --brand-presence-subtle: rgb(103 81 150 / 5%);
+  --brand-presence-medium: rgb(103 81 150 / 10%);
+  --brand-mark-opacity: 0.08;
+
+  --avatar-company-fg: var(--brand-violet-700);
+  --avatar-contact-fg: var(--brand-green-700);
+  --avatar-lead-fg: var(--brand-blue-700);
+  --avatar-opportunity-fg: var(--brand-amber-700);
+  --avatar-user-fg: var(--brand-slate-600);
+  --avatar-danger-fg: var(--brand-red-700);
+
+  --status-neutral-fg: var(--brand-slate-600);
+  --status-positive-fg: var(--brand-green-700);
+  --status-negative-fg: var(--brand-red-700);
+  --status-info-fg: var(--brand-blue-700);
+  --status-attention-fg: var(--brand-red-600);
+
+  /* No claro, a faixa precisa de mais opacidade para se destacar do papel. */
+  --status-neutral-bg: rgb(92 85 112 / 10%);
+  --status-positive-bg: var(--brand-green-100);
+  --status-negative-bg: var(--brand-red-100);
+  --status-info-bg: var(--brand-blue-100);
+  --status-attention-bg: var(--brand-amber-100);
+}
+
+:root,
+:root[data-theme='dark'] {
+  @include dark-component-tokens;
+}
+
+:root[data-theme='light'] {
+  @include light-component-tokens;
+}
+
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    @include light-component-tokens;
+  }
+}

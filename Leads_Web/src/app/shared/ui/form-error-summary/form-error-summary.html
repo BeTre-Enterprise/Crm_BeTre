@@ -1,0 +1,10 @@
+@if (errors?.length) {
+  <section class="form-error-summary" role="alert" aria-live="polite">
+    <strong>{{ title }}</strong>
+    <ul>
+      @for (error of errors; track error) {
+        <li>{{ error }}</li>
+      }
+    </ul>
+  </section>
+}

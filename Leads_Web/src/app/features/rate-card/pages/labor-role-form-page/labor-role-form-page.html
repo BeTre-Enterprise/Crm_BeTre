@@ -1,0 +1,19 @@
+<app-page-header
+  eyebrow="Perfil de trabalho"
+  [title]="editing ? 'Editar papel' : 'Novo papel'"
+  description="Mantenha papéis claros para que a tabela de preços e as estimativas sejam previsíveis."
+/>
+
+@if (loading()) {
+  <div class="form-shell">Carregando perfil de trabalho...</div>
+} @else {
+  <div class="form-shell">
+    <app-labor-role-form
+      [role]="role()"
+      [saving]="saving()"
+      [apiErrors]="apiErrors()"
+      (submitted)="save($event)"
+      (cancelled)="cancel()"
+    />
+  </div>
+}

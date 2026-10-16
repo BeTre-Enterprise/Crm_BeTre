@@ -1,0 +1,201 @@
+/*
+  A página pública não usa o shell do CRM: quem a abre é o cliente, e não há navegação,
+  busca nem menu que faça sentido para ele. O que sobra é o documento e a decisão.
+*/
+.public-proposal {
+  display: grid;
+  justify-items: center;
+  min-height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-surface-muted);
+}
+
+.public-card {
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 62rem;
+  align-content: start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.public-card--centered {
+  max-width: 34rem;
+  justify-items: center;
+  text-align: center;
+  align-content: center;
+  min-height: 18rem;
+}
+
+.public-card__meta {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.public-header__brand {
+  margin: 0;
+  color: var(--color-brand-text);
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.public-header h1 {
+  margin: 0.3rem 0 0;
+  font-size: 1.9rem;
+}
+
+.public-header__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.public-header__facts dt {
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.public-header__facts dd {
+  margin: 0.2rem 0 0;
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+/* Vencida, respondida ou retirada: o aviso vem antes do documento, não depois. */
+.public-notice {
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-left: 4px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  background: var(--color-surface-elev);
+  font-weight: 600;
+}
+
+.public-section h2,
+.public-total h2,
+.public-decision h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.public-section__hint,
+.public-section__note {
+  margin: 0.4rem 0 0;
+  max-width: 70ch;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+/*
+  A tabela rola dentro do próprio contêiner quando não cabe — e só ela. A página nunca rola
+  para o lado: num celular isso esconderia metade do documento sem avisar.
+*/
+.public-table-scroll {
+  margin-top: var(--space-3);
+  overflow-x: auto;
+}
+
+.public-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 34rem;
+}
+
+.public-table th,
+.public-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--space-3);
+  text-align: left;
+  vertical-align: top;
+}
+
+.public-table th {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.public-table .right {
+  text-align: right;
+}
+
+.public-table__description,
+.public-table__consideration {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.public-table__consideration {
+  font-style: italic;
+}
+
+.public-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-top: 2px solid var(--color-brand);
+  padding-top: var(--space-4);
+}
+
+.public-total strong {
+  color: var(--color-text-strong);
+  font-size: 1.6rem;
+}
+
+.public-decision {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface-elev);
+}
+
+.public-decision__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: var(--space-3);
+}
+
+.public-decision__error {
+  margin: 0;
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.public-decision__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .public-proposal {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .public-card {
+    padding: var(--space-4);
+  }
+
+  .public-decision__actions .ui-button {
+    flex: 1 1 100%;
+  }
+}

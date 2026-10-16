@@ -1,0 +1,126 @@
+<app-page-header
+  eyebrow="Estimativas"
+  [title]="isEdit ? 'Editar estimativa' : 'Nova estimativa'"
+  description="Informe contexto, escopo, premissas e composição por papel. O cálculo final vem da API."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando estimativa..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  <form class="estimate-form" [formGroup]="form" (ngSubmit)="save()">
+    <main class="estimate-form__main">
+      <app-form-error-summary [errors]="formErrors()" />
+
+      <section class="panel">
+        <div class="panel__header">
+          <span>Contexto</span>
+          <h2>Dados comerciais</h2>
+        </div>
+        <app-opportunity-select
+          formControlName="opportunityId"
+          label="Oportunidade"
+          [error]="fieldError('opportunityId')"
+        />
+        <app-date-field
+          controlId="valid-until"
+          label="Validade"
+          formControlName="validUntil"
+        />
+        <app-textarea-field
+          controlId="notes"
+          label="Notas comerciais"
+          [rows]="4"
+          placeholder="Contexto comercial, restrições ou observações para esta estimativa."
+          formControlName="notes"
+        />
+      </section>
+
+      <section class="panel panel-grid">
+        <header class="panel__header panel__header--full">
+          <span>Precificação</span>
+          <h2>Condições comerciais</h2>
+        </header>
+        <app-form-field controlId="currency" label="Moeda">
+          <app-currency-select id="currency" formControlName="currency" />
+        </app-form-field>
+        <!--
+          A unidade escrita, porque ela era adivinhada. Havia uma conversão que dividia por
+          100 os valores acima de 1: quem digitasse 20 querendo vinte por cento mandava 0,2,
+          e a estimativa saía com um centésimo da margem pretendida.
+        -->
+        <app-text-field
+          controlId="markup"
+          label="Markup (%)"
+          type="number"
+          [min]="0"
+          [max]="1000"
+          step="0.5"
+          hint="Em pontos percentuais: 20 são vinte por cento sobre o custo."
+          formControlName="markupPercent"
+        />
+        <app-form-field controlId="discount" label="Desconto (-)">
+          <app-money-input
+            id="discount"
+            sign="-"
+            [currency]="form.controls.currency.value"
+            formControlName="discountAmount"
+            ariaLabel="Desconto"
+          />
+        </app-form-field>
+        <app-form-field controlId="adjustment" label="Ajuste (+)">
+          <app-money-input
+            id="adjustment"
+            sign="+"
+            [currency]="form.controls.currency.value"
+            formControlName="adjustmentAmount"
+            ariaLabel="Ajuste"
+          />
+        </app-form-field>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <span>Composição</span>
+          <h2>Equipe e esforço</h2>
+        </div>
+        <app-estimate-lines-editor [lines]="lines" [laborRoles]="laborRoles()" />
+        @if (rateCardMessage()) {
+          <div class="rate-card-issue">
+            <span>{{ rateCardMessage() }}</span>
+            <a class="ui-button ui-button--secondary" routerLink="/app/rate-card/new">
+              Cadastrar preço
+            </a>
+          </div>
+        }
+      </section>
+
+      <section class="panel two-columns">
+        <app-estimate-text-list-editor
+          title="Premissas"
+          eyebrow="Premissas"
+          emptyMessage="Sem premissas."
+          [items]="assumptions"
+        />
+        <app-estimate-text-list-editor
+          title="Fora de escopo"
+          eyebrow="Fora de escopo"
+          emptyMessage="Sem itens fora de escopo."
+          [items]="outOfScope"
+        />
+      </section>
+
+      <div class="form-actions">
+        <a class="ui-button ui-button--secondary" routerLink="/app/estimates">Cancelar</a>
+        <button class="ui-button ui-button--primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar estimativa' }}
+        </button>
+      </div>
+    </main>
+
+    <aside class="estimate-form__aside">
+      <app-pricing-summary [estimate]="estimate()" />
+    </aside>
+  </form>
+}

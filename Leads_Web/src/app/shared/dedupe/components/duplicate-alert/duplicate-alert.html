@@ -1,0 +1,56 @@
+@if (checking()) {
+  <p class="duplicate-alert__checking" role="status">Procurando registros parecidos...</p>
+} @else if (visible()) {
+  <section
+    class="duplicate-alert"
+    [class.duplicate-alert--blocked]="blocked()"
+    role="alert"
+    aria-live="polite"
+  >
+    <header>
+      <strong>{{ headline() }}</strong>
+      <p>{{ explanation() }}</p>
+    </header>
+
+    <ul class="duplicate-alert__list">
+      @for (candidate of candidates(); track candidate.id) {
+        <li class="duplicate-alert__item" [attr.data-tone]="toneOf(candidate)">
+          <div>
+            <strong>{{ title(candidate) }}</strong>
+            <span class="duplicate-alert__confidence">{{ confidence(candidate) }}</span>
+            <!-- Os sinais são a prova. Sem eles o aviso é uma acusação sem fundamento, e a
+                 pessoa aprende a fechá-lo sem ler. -->
+            <ul class="duplicate-alert__signals">
+              @for (signal of signals(candidate); track signal) {
+                <li>{{ signal }}</li>
+              }
+            </ul>
+          </div>
+
+          <div class="duplicate-alert__actions">
+            <!-- Abre em outra aba: perder o formulário preenchido para conferir um candidato
+                 é o motivo pelo qual as pessoas param de conferir. -->
+            <a
+              class="ui-button ui-button--secondary"
+              [routerLink]="routeOf(candidate)"
+              target="_blank"
+              rel="noopener"
+            >
+              Abrir
+            </a>
+
+            @if (!blocked()) {
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                (click)="acknowledged.emit(candidate)"
+              >
+                Não é duplicado
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}

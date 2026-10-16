@@ -1,0 +1,215 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.listbox {
+  position: relative;
+  min-width: 0;
+}
+
+/**
+ * O gatilho veste o mesmo controle dos demais campos: `.ui-field .listbox__trigger` está no
+ * grupo global de `input, select, textarea` em `styles.scss`, então borda, altura, foco e
+ * desabilitado vêm de um lugar só. Aqui fica apenas o que é do gatilho.
+ */
+.listbox__trigger {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.listbox__value {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Placeholder é texto secundário: quem não escolheu nada precisa ver que não escolheu. */
+.listbox__value--empty {
+  color: var(--color-text-muted);
+}
+
+.listbox__caret {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--color-text-muted);
+  transition: transform var(--motion-fast) var(--motion-ease);
+}
+
+.listbox__trigger[aria-expanded='true'] .listbox__caret {
+  transform: rotate(180deg);
+}
+
+.listbox__trigger:disabled {
+  cursor: not-allowed;
+}
+
+/**
+ * Coordenada de viewport: o campo pode viver dentro de um container com `overflow: auto`,
+ * e ali um menu absoluto seria recortado. A camada sai da escala `--z-*`.
+ */
+.listbox__menu {
+  position: fixed;
+  z-index: var(--z-overlay);
+  display: flex;
+  overflow: hidden;
+  max-width: calc(100vw - 16px);
+  flex-direction: column;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  animation: listbox-in var(--motion-fast) var(--motion-ease-out);
+}
+
+.listbox__menu--above {
+  transform-origin: bottom center;
+}
+
+@keyframes listbox-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listbox__menu {
+    animation: none;
+  }
+
+  .listbox__caret {
+    transition: none;
+  }
+}
+
+.listbox__search {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.listbox__search input {
+  width: 100%;
+  min-height: var(--control-height-sm);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  padding: 0 var(--space-2);
+  outline: none;
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.listbox__search input:focus {
+  border-color: var(--color-brand);
+}
+
+.listbox__options {
+  overflow-y: auto;
+  padding: var(--space-1);
+}
+
+.listbox__option {
+  display: flex;
+  min-height: var(--row-height);
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8125rem;
+}
+
+/* Hover e foco de teclado são o mesmo estado visual: uma opção "ativa" só. */
+.listbox__option--active {
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
+}
+
+/* Selecionado tem marca, não só cor — a regra E3 do Design System. */
+.listbox__option--selected {
+  background: var(--color-brand-haze);
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-medium);
+}
+
+.listbox__option--selected.listbox__option--active {
+  background: var(--color-brand-haze-strong);
+}
+
+.listbox__option--disabled {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.listbox__option--disabled.listbox__option--active {
+  background: transparent;
+}
+
+.listbox__mark {
+  display: inline-flex;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-brand-strong);
+}
+
+.listbox__mark svg {
+  width: 12px;
+  height: 12px;
+}
+
+.listbox__text {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.listbox__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listbox__description {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.listbox__empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  padding: var(--space-3) var(--space-2);
+  font-size: 0.8125rem;
+}
+
+.listbox__sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Toque afrouxa a densidade sem encolher o alvo. */
+@media (pointer: coarse) {
+  .listbox__option {
+    min-height: var(--control-touch-target);
+  }
+}

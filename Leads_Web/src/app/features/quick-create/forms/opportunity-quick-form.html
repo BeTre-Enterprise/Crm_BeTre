@@ -1,0 +1,39 @@
+<form [formGroup]="form" (ngSubmit)="save()" class="quick-form">
+  <app-form-error-summary [errors]="formErrors()" />
+
+  <app-text-field
+    controlId="quick-opportunity-title"
+    formControlName="title"
+    label="Título"
+    [required]="true"
+    placeholder="O que está sendo negociado"
+  />
+
+  @if (companyIsFixed) {
+    <p class="quick-form__context">
+      Vai ficar em <strong>{{ companyName }}</strong
+      >.
+    </p>
+  } @else {
+    <app-company-select id="quick-opportunity-company" formControlName="companyId" />
+  }
+
+  <app-opportunity-stage-select id="quick-opportunity-stage" formControlName="stageId" />
+
+  <div class="quick-form__field">
+    <label for="quick-opportunity-value">Valor esperado</label>
+    <app-money-input
+      id="quick-opportunity-value"
+      formControlName="expectedValue"
+      currency="BRL"
+      ariaLabel="Valor esperado"
+    />
+    <p class="quick-form__hint">Dá para ajustar depois; sem ele o funil nasce sem previsão.</p>
+  </div>
+
+  <div class="quick-form__actions">
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+      {{ saving() ? 'Criando…' : 'Criar oportunidade' }}
+    </button>
+  </div>
+</form>

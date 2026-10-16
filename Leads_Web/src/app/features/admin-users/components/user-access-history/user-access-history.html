@@ -1,0 +1,32 @@
+<section class="access-history">
+  <header>
+    <div>
+      <span>Histórico</span>
+      <h2>Mudanças de acesso</h2>
+    </div>
+    <p>Papéis, status e reemissão de acesso. O registro técnico completo fica na auditoria.</p>
+  </header>
+
+  @if (unavailable()) {
+    <p class="access-history__note">
+      Consultar a auditoria não faz parte do seu acesso, então o histórico desta conta não pode ser
+      exibido aqui.
+    </p>
+  } @else if (loading()) {
+    <p class="access-history__note">Carregando histórico...</p>
+  } @else if (events().length === 0) {
+    <p class="access-history__note">
+      Nenhuma mudança de acesso registrada além da criação da conta.
+    </p>
+  } @else {
+    <ol class="access-history__list">
+      @for (event of events(); track event.id) {
+        <li [attr.data-tone]="event.tone">
+          <time [attr.datetime]="event.occurredAt">{{ event.occurredAt | dateTime }}</time>
+          <p>{{ event.summary }}</p>
+          <small>{{ event.actorEmail || 'Autor não registrado' }}</small>
+        </li>
+      }
+    </ol>
+  }
+</section>

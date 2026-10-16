@@ -1,0 +1,57 @@
+<app-page-header
+  eyebrow="Compliance"
+  title="Detalhe do log de auditoria"
+  description="Inspecione o evento, os identificadores de rastreio e os metadados registrados."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando evento de auditoria" />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (auditLog(); as log) {
+  <section class="audit-detail-hero">
+    <div>
+      <span class="audit-action" [attr.data-tone]="tone">{{ log.action }}</span>
+      <h2>{{ log.entityType }}</h2>
+      <p>{{ log.entityId || 'Evento sem entidade específica vinculada.' }}</p>
+    </div>
+
+    @if (entityLink; as link) {
+      <app-action-button [label]="link.label" [link]="link.commands" />
+    }
+  </section>
+
+  <section class="audit-detail-grid">
+    <article>
+      <span>Quando</span>
+      <strong><app-date-time-value [value]="log.occurredAt" /></strong>
+    </article>
+    <article>
+      <span>Ator</span>
+      <strong>{{ log.actorEmail || 'Sistema' }}</strong>
+      <small>{{ log.actorUserId || 'Sem usuário vinculado' }}</small>
+    </article>
+    <article>
+      <span>Request ID</span>
+      <strong>{{ log.requestId || '-' }}</strong>
+    </article>
+    <article>
+      <span>Trace ID</span>
+      <strong>{{ log.traceId || '-' }}</strong>
+    </article>
+    <article>
+      <span>IP</span>
+      <strong>{{ log.ip || '-' }}</strong>
+    </article>
+    <article>
+      <span>User Agent</span>
+      <strong>{{ log.userAgent || '-' }}</strong>
+    </article>
+  </section>
+
+  <section class="audit-json-grid">
+    <app-json-viewer label="Metadados" [value]="log.metadataJson" />
+    <app-json-viewer label="Valores anteriores" [value]="log.oldValuesJson" />
+    <app-json-viewer label="Novos valores" [value]="log.newValuesJson" />
+  </section>
+}

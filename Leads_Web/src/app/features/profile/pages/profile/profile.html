@@ -1,0 +1,135 @@
+<section class="profile-page">
+  <header class="profile-page__hero">
+    <div class="profile-page__avatar" aria-hidden="true">{{ initials() }}</div>
+    <div class="profile-page__identity">
+      <span>{{ auth.user()?.roles?.[0] || 'Usuário' }} · BeTre</span>
+      <h1>{{ auth.user()?.name || 'Meu perfil' }}</h1>
+      <p>{{ auth.user()?.email }}</p>
+    </div>
+    @if (auth.can('users.write') && auth.user()?.id) {
+      <a
+        class="ui-button ui-button--secondary"
+        [routerLink]="['/app/users', auth.user()?.id, 'edit']"
+      >
+        Editar perfil
+      </a>
+    }
+  </header>
+
+  <nav class="profile-page__tabs" aria-label="Perfil">
+    <a routerLink="/app/profile" [class.is-active]="tab() === 'account'">Conta</a>
+    <a
+      routerLink="/app/profile"
+      [queryParams]="{ tab: 'security' }"
+      [class.is-active]="tab() === 'security'"
+    >
+      Segurança
+    </a>
+    <a
+      routerLink="/app/profile"
+      [queryParams]="{ tab: 'preferences' }"
+      [class.is-active]="tab() === 'preferences'"
+    >
+      Preferências
+    </a>
+    <a
+      routerLink="/app/profile"
+      [queryParams]="{ tab: 'privacy' }"
+      [class.is-active]="tab() === 'privacy'"
+    >
+      Privacidade
+    </a>
+  </nav>
+
+  @if (tab() === 'account') {
+    <section class="profile-page__panel">
+      <header>
+        <h2>Informações da conta</h2>
+        <p>Identificação e nível de acesso no CRM.</p>
+      </header>
+      <dl class="profile-page__facts">
+        <div>
+          <dt>Organização</dt>
+          <dd>BeTre</dd>
+        </div>
+        <div>
+          <dt>Papéis de acesso</dt>
+          <dd>{{ auth.user()?.roles?.join(', ') || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Status da conta</dt>
+          <dd>{{ auth.user()?.isActive ? 'Ativa' : 'Inativa' }}</dd>
+        </div>
+      </dl>
+    </section>
+  } @else if (tab() === 'security') {
+    <section class="profile-page__panel">
+      <header>
+        <h2>Segurança</h2>
+        <p>Resumo da sessão e dos recursos de acesso disponíveis.</p>
+      </header>
+      <dl class="profile-page__facts">
+        <div>
+          <dt>Sessão atual</dt>
+          <dd>Autenticada</dd>
+        </div>
+        <div>
+          <dt>Papéis ativos</dt>
+          <dd>{{ auth.user()?.roles?.join(', ') || '-' }}</dd>
+        </div>
+        <div>
+          <dt>Alteração de e-mail</dt>
+          <dd><a routerLink="/app/settings">Solicitar nas configurações</a></dd>
+        </div>
+      </dl>
+    </section>
+  } @else if (tab() === 'preferences') {
+    <section class="profile-page__panel">
+      <header>
+        <h2>Preferências</h2>
+        <p>Opções disponíveis e evoluções comuns em CRMs para avaliação.</p>
+      </header>
+      <div class="profile-page__preferences">
+        <a routerLink="/app/settings">
+          <span class="profile-page__status profile-page__status--available">Disponível</span>
+          <strong>Fuso horário</strong>
+          <small>Localização usada em datas e horários.</small>
+        </a>
+        <a routerLink="/app/notifications">
+          <span class="profile-page__status profile-page__status--available">Disponível</span>
+          <strong>Central de notificações</strong>
+          <small>Avisos e lembretes operacionais.</small>
+        </a>
+        <article>
+          <span class="profile-page__status">Em avaliação</span>
+          <strong>Idioma e formatos</strong>
+          <small>Idioma, moeda e formato regional por usuário.</small>
+        </article>
+        <article>
+          <span class="profile-page__status">Em avaliação</span>
+          <strong>Tema e densidade</strong>
+          <small>Contraste e volume de informação nas telas.</small>
+        </article>
+        <article>
+          <span class="profile-page__status">Em avaliação</span>
+          <strong>Canais de notificação</strong>
+          <small>Preferências por e-mail e eventos do CRM.</small>
+        </article>
+      </div>
+    </section>
+  } @else {
+    <section class="profile-page__panel">
+      <header>
+        <h2>Privacidade</h2>
+        <p>Recursos relacionados aos dados pessoais e à política de retenção.</p>
+      </header>
+      @if (auth.can('lgpd.read')) {
+        <a class="ui-button ui-button--secondary" routerLink="/app/lgpd">Abrir área de LGPD</a>
+      } @else {
+        <p class="profile-page__note">
+          Exportação, anonimização e retenção não fazem parte do seu acesso.
+        </p>
+      }
+    </section>
+  }
+</section>

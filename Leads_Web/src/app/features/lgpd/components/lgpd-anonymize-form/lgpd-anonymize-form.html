@@ -1,0 +1,64 @@
+<form class="anonymize-form" [formGroup]="form" (ngSubmit)="submit()">
+  <section class="anonymize-form__warning">
+    <span>Ação sensível</span>
+    <h2>Anonimizar dados pessoais estruturados</h2>
+    <p>
+      Esta operação substitui dados pessoais por valores anonimizados quando a API permitir,
+      preservando vínculos comerciais e rastreabilidade. Execute apenas com base legal e motivo
+      documentado.
+    </p>
+  </section>
+
+  <app-form-error-summary [errors]="errors" />
+
+  <div class="anonymize-form__grid">
+    <app-text-field
+      controlId="lgpd-anonymize-email"
+      label="E-mail do titular"
+      type="email"
+      placeholder="titular@empresa.com"
+      formControlName="email"
+    />
+
+    <app-text-field
+      controlId="lgpd-anonymize-reason"
+      label="Motivo obrigatório"
+      placeholder="Solicitação formal do titular..."
+      formControlName="reason"
+    />
+  </div>
+
+  <section class="scope-box">
+    <div>
+      <span>Escopo suportado pela API</span>
+      <h3>Selecione exatamente o que será anonimizado</h3>
+    </div>
+
+    <div class="scope-box__options">
+      @for (option of scopeOptions; track option.key) {
+        <label>
+          <input type="checkbox" [formControlName]="option.key" />
+          <strong>{{ option.label }}</strong>
+          <small>{{ option.description }}</small>
+        </label>
+      }
+    </div>
+  </section>
+
+  <section class="anonymize-form__confirmation">
+    <label class="acknowledgement">
+      <input type="checkbox" formControlName="acknowledged" />
+      <span>Entendo que esta operação é sensível, auditada e pode ser irreversível.</span>
+    </label>
+
+    <app-text-field
+      controlId="lgpd-anonymize-confirmation"
+      label="Confirmação textual"
+      hint="Digite ANONIMIZAR para habilitar a preparação da operação."
+      placeholder="Digite ANONIMIZAR"
+      formControlName="confirmation"
+    />
+
+    <button type="submit" class="ui-button ui-button--danger">Preparar anonimização</button>
+  </section>
+</form>

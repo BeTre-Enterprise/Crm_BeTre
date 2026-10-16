@@ -1,0 +1,9 @@
+@if (breadcrumbs().length > 0) {
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a routerLink="/app/dashboard">Início</a>
+    @for (item of breadcrumbs(); track item.url) {
+      <span aria-hidden="true">/</span>
+      <a [routerLink]="item.url">{{ item.label }}</a>
+    }
+  </nav>
+}

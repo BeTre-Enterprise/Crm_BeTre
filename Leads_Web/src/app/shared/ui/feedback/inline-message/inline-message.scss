@@ -1,0 +1,98 @@
+.inline-message {
+  display: flex;
+  align-items: flex-start;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+}
+
+.inline-message__glyph {
+  display: grid;
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: 0 0 1.25rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  place-items: center;
+}
+
+.inline-message__body {
+  display: grid;
+  flex: 1;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.inline-message__body strong {
+  color: var(--color-text-strong);
+}
+
+.inline-message__body p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.inline-message__actions:empty {
+  display: none;
+}
+
+/* A severidade é anunciada por leitor de tela; na tela ela vem do glifo e da cor. */
+.inline-message__severity {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.inline-message--neutral .inline-message__glyph {
+  background: var(--color-surface-active);
+  color: var(--color-neutral-text);
+}
+
+.inline-message--info {
+  border-color: var(--color-info);
+  background: var(--color-info-muted);
+}
+
+.inline-message--info .inline-message__glyph {
+  background: var(--color-info);
+  color: var(--color-text-on-accent);
+}
+
+.inline-message--success {
+  border-color: var(--color-success);
+  background: var(--color-success-muted);
+}
+
+.inline-message--success .inline-message__glyph {
+  background: var(--color-success);
+  color: var(--color-text-on-accent);
+}
+
+.inline-message--warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-muted);
+}
+
+.inline-message--warning .inline-message__glyph {
+  background: var(--color-warning);
+  color: var(--color-text-on-accent);
+}
+
+.inline-message--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger-muted);
+}
+
+.inline-message--danger .inline-message__glyph {
+  background: var(--color-danger);
+  color: var(--color-text-on-accent);
+}

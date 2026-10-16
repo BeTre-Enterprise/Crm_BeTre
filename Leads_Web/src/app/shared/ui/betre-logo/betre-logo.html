@@ -1,0 +1,9 @@
+<span class="betre-logo" [class.betre-logo--dark]="tone === 'dark'">
+  <span class="betre-logo__mark">
+    <img [src]="branding.assets.logo" [alt]="branding.companyName" width="32" height="32" />
+  </span>
+
+  @if (showWordmark) {
+    <span class="betre-logo__word">{{ branding.companyName }}</span>
+  }
+</span>

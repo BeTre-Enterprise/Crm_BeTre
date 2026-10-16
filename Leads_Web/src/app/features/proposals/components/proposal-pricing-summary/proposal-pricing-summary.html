@@ -1,0 +1,50 @@
+<aside class="pricing-summary">
+  <span>Precificação comercial</span>
+  <h2>Resumo financeiro</h2>
+  <dl>
+    <div>
+      <dt>Custo total</dt>
+      <dd>
+        <app-money-value [value]="proposal?.totalCost" [currency]="proposal?.currency || 'BRL'" />
+      </dd>
+    </div>
+    <div>
+      <dt>Markup</dt>
+      <dd>{{ percent(proposal?.markupPercent) }}%</dd>
+    </div>
+    <div>
+      <dt>Preço bruto</dt>
+      <dd>
+        <app-money-value [value]="proposal?.grossPrice" [currency]="proposal?.currency || 'BRL'" />
+      </dd>
+    </div>
+    <div>
+      <dt>Desconto</dt>
+      <dd>
+        <app-money-value
+          [value]="proposal?.discountAmount"
+          [currency]="proposal?.currency || 'BRL'"
+        />
+      </dd>
+    </div>
+    <div>
+      <dt>Ajuste</dt>
+      <dd>
+        <app-money-value
+          [value]="proposal?.adjustmentAmount"
+          [currency]="proposal?.currency || 'BRL'"
+        />
+      </dd>
+    </div>
+    <div class="pricing-summary__total">
+      <dt>Preço final</dt>
+      <dd>
+        <app-money-value
+          [value]="proposal?.finalPrice ?? proposal?.total"
+          [currency]="proposal?.currency || 'BRL'"
+        />
+      </dd>
+    </div>
+  </dl>
+  <p>Valores calculados pelo backend e preservados no snapshot da proposta.</p>
+</aside>

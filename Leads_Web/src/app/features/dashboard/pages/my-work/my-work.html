@@ -1,0 +1,195 @@
+<section class="my-work-page">
+  <app-page-header
+    title="Minha operação"
+    description="Prioridades reais do pipeline, agenda e entregas comerciais sob sua responsabilidade."
+  >
+    <div actions class="my-work-page__header-actions">
+      <a class="ui-button ui-button--secondary" routerLink="/app/activities">Agenda</a>
+      <a class="ui-button ui-button--primary" routerLink="/app/activities/new">Nova atividade</a>
+    </div>
+    @if (data()?.generatedAtUtc) {
+      <ng-container meta>
+        <span>Atualizado em</span>
+        <app-date-time-value [value]="data()?.generatedAtUtc"></app-date-time-value>
+      </ng-container>
+    }
+  </app-page-header>
+
+  <app-filter-bar [formGroup]="filtersForm" (submitted)="applyFilters()" (cleared)="clearFilters()">
+    <app-date-field controlId="my-work-from" label="De" formControlName="from" />
+    <app-date-field controlId="my-work-to" label="Até" formControlName="to" />
+    @if (auth.can('users.read')) {
+      <app-owner-select
+        id="my-work-owner"
+        label="Responsável"
+        emptyLabel="Minha operação"
+        hint="Admin pode acompanhar a operação de outro responsável."
+        formControlName="ownerId"
+      ></app-owner-select>
+    }
+    <app-select-field
+      controlId="my-work-queue-severity"
+      label="Urgência mínima"
+      emptyLabel="Tudo que pede atenção"
+      [options]="severityOptions"
+      formControlName="queueSeverity"
+    />
+  </app-filter-bar>
+
+  <!--
+    A fila vem primeiro, e é a primeira dobra. Um painel de contadores no topo responde "como
+    estamos"; quem abre esta tela está perguntando "o que eu faço agora", e um contador não
+    responde isso.
+  -->
+  <section class="my-work-page__queue" aria-label="Fila de trabalho">
+    <header class="my-work-page__queue-header">
+      <div>
+        <h2>O que precisa de você agora</h2>
+        <p>
+          Ordenado por urgência pelo servidor. Cada item sai daqui quando a causa dele é resolvida —
+          não há como dispensá-los.
+        </p>
+      </div>
+      @if (queueTotal() > 0) {
+        <span class="my-work-page__queue-total">
+          {{ queueTotal() }} {{ queueTotal() === 1 ? 'item' : 'itens' }}
+        </span>
+      }
+    </header>
+
+    @if (queueTypeCounts().length > 0) {
+      <!--
+        Os contadores por tipo não são KPI: são o filtro da própria fila, e continuam
+        mostrando o que existe fora do recorte ativo.
+      -->
+      <div class="my-work-page__queue-chips" role="group" aria-label="Filtrar a fila por tipo">
+        @for (entry of queueTypeCounts(); track entry.value) {
+          <button
+            type="button"
+            class="my-work-page__chip"
+            [class.my-work-page__chip--active]="isQueueTypeActive(entry.value)"
+            [attr.aria-pressed]="isQueueTypeActive(entry.value)"
+            (click)="toggleQueueType(entry.value)"
+          >
+            {{ entry.label }}
+            <span>{{ entry.count }}</span>
+          </button>
+        }
+      </div>
+    }
+
+    @if (queueLoading()) {
+      <app-loading-state message="Carregando sua fila"></app-loading-state>
+    } @else if (queueError()) {
+      <app-error-state [message]="queueError()"></app-error-state>
+    } @else if (queueItems().length === 0) {
+      <!--
+        Estado sem pendências compacto: uma frase e dois caminhos úteis. Uma ilustração
+        grande ocupando a dobra celebraria o vazio em vez de sugerir o próximo passo.
+
+        Esta era a única tela do produto que oferecia um próximo passo no vazio — e para isso
+        reescrevia o bloco inteiro à mão, porque o slot `[action]` do `app-empty-state` não
+        aparece na API do componente (é `ng-content`, não `@Input`) e ninguém o encontrava.
+        Agora usa o componente, na variante compacta, que dá exatamente a mesma proporção.
+      -->
+      <app-empty-state
+        density="compact"
+        title="Nada pendente por aqui."
+        message="Boa hora para preparar o próximo passo de quem ainda não tem um."
+      >
+        <div action class="my-work-page__queue-clear-actions">
+          <a class="ui-button ui-button--secondary" routerLink="/app/opportunities/board">
+            Ver o pipeline
+          </a>
+          <a class="ui-button ui-button--secondary" routerLink="/app/activities/new">
+            Agendar um follow-up
+          </a>
+        </div>
+      </app-empty-state>
+    } @else {
+      <app-work-queue-list [items]="queueItems()"></app-work-queue-list>
+
+      @if (queueTruncated()) {
+        <p class="my-work-page__queue-note">
+          A fila mostra os itens mais urgentes de cada origem. Os totais por tipo acima continuam
+          contando tudo o que existe.
+        </p>
+      }
+    }
+  </section>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando sua operação"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (!hasData()) {
+    <app-empty-state
+      title="Sem pendências para o filtro atual"
+      message="A operação não possui itens atribuídos ou pendentes neste período."
+    ></app-empty-state>
+  } @else {
+    <section class="my-work-page__primary-kpis" aria-label="Resumo da operação">
+      @for (item of primaryKpis(); track item.label) {
+        <app-kpi-card
+          [label]="item.label"
+          [value]="item.value"
+          [description]="item.description"
+          [route]="item.route ?? null"
+          [queryParams]="item.queryParams ?? null"
+          [tone]="item.tone ?? 'default'"
+        ></app-kpi-card>
+      }
+    </section>
+
+    <div class="my-work-page__grid">
+      <div class="my-work-page__main">
+        <section class="my-work-page__panel">
+          <header>
+            <h2>Acompanhamento comercial</h2>
+            <p>Indicadores que ainda pedem tratamento, retorno ou preparação.</p>
+          </header>
+          <div class="my-work-page__kpis">
+            @for (item of followUpKpis(); track item.label) {
+              <app-kpi-card
+                [label]="item.label"
+                [value]="item.value"
+                [description]="item.description"
+                [route]="item.route ?? null"
+                [queryParams]="item.queryParams ?? null"
+                [tone]="item.tone ?? 'default'"
+              ></app-kpi-card>
+            }
+          </div>
+        </section>
+      </div>
+
+      <aside class="my-work-page__panel my-work-page__shortcuts">
+        <header>
+          <h2>Atalhos rápidos</h2>
+          <p>Abra a fila certa para agir sem perder contexto.</p>
+        </header>
+        <nav aria-label="Atalhos da operação">
+          <a
+            routerLink="/app/leads"
+            [queryParams]="{ ownerId: data()?.ownerId, status: 'Created' }"
+          >
+            <strong>Triagem de leads</strong>
+            <span>Novos leads atribuídos</span>
+          </a>
+          <a routerLink="/app/opportunities/board">
+            <strong>Pipeline</strong>
+            <span>Board de oportunidades</span>
+          </a>
+          <a routerLink="/app/estimates" [queryParams]="{ status: 'Draft' }">
+            <strong>Estimativas</strong>
+            <span>Rascunhos em preparação</span>
+          </a>
+          <a routerLink="/app/proposals" [queryParams]="{ status: 'Sent' }">
+            <strong>Propostas enviadas</strong>
+            <span>Retornos em aberto</span>
+          </a>
+        </nav>
+      </aside>
+    </div>
+  }
+</section>

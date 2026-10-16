@@ -1,0 +1,92 @@
+<!--
+  "Cargos", "Papéis de mão de obra" e "Papel de trabalho" eram três nomes para a mesma coisa
+  em três telas. O nome é um só, e a descrição diz o que esta tela não faz — porque a dúvida
+  real de quem chega aqui é qual das duas telas guarda o preço.
+-->
+<app-page-header
+  eyebrow="Papel de trabalho"
+  title="Papéis de trabalho"
+  description="Quem executa a hora. O quanto ela custa em cada período fica na Tabela de preços."
+>
+  @if (auth.can('catalog.write')) {
+    <a actions class="ui-button ui-button--primary" routerLink="/app/labor-roles/new">
+      Novo papel
+    </a>
+  }
+</app-page-header>
+
+<form [formGroup]="filters" (ngSubmit)="applyFilters()">
+  <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+    <app-text-field
+      controlId="query"
+      label="Buscar"
+      placeholder="Nome, nível ou descrição"
+      formControlName="query"
+    />
+    <app-select-field
+      controlId="isActive"
+      label="Situação"
+      emptyLabel="Todos"
+      [options]="activeOptions"
+      formControlName="isActive"
+    />
+  </app-filter-bar>
+</form>
+
+<app-data-table-shell
+  [loading]="loading()"
+  [empty]="!rows().length"
+  [errorMessage]="errorMessage()"
+  [totalItems]="total()"
+  [page]="page()"
+  [pageSize]="pageSize()"
+  emptyTitle="Nenhum papel cadastrado"
+  emptyMessage="Cadastre papéis técnicos para alimentar a tabela de preços e as estimativas."
+  (pageChange)="changePage($event)"
+>
+  <table table>
+    <thead>
+      <tr>
+        <th>Papel</th>
+        <th>Nível</th>
+        <th>Situação</th>
+        <th>Criado em</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (role of rows(); track role.id) {
+        <tr>
+          <td>
+            <strong>{{ role.name }}</strong>
+            <span>{{ role.description || 'Sem descrição operacional' }}</span>
+          </td>
+          <td>{{ role.level || '-' }}</td>
+          <td><app-labor-role-status-badge [active]="role.isActive" /></td>
+          <td>{{ role.createdAt | dateValue }}</td>
+          <td class="labor-roles__actions">
+            <app-action-button
+              variant="table-link"
+              label="Abrir"
+              [link]="['/app/labor-roles', role.id]"
+            />
+            @if (!role.isActive && auth.can('catalog.write')) {
+              <!--
+                Reativar direto da lista: quem filtra por inativos está justamente
+                procurando o que trazer de volta, e abrir a ficha de cada um para clicar um
+                botão reversível é caminho sem propósito.
+              -->
+              <app-action-button
+                variant="table-link"
+                label="Reativar"
+                tone="neutral"
+                [disabled]="reactivatingId() === role.id"
+                (pressed)="reactivate(role)"
+              />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-data-table-shell>

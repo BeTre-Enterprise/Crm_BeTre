@@ -1,0 +1,201 @@
+.date-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.date-field__input {
+  width: 100%;
+}
+
+/*
+ * O ícone de calendário do navegador sai; o botão ao lado abre o nosso. A digitação, a máscara
+ * e a validação do `type="date"` continuam intactas — só o calendário do sistema operacional é
+ * que deixa de aparecer.
+ */
+.date-field__input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.date-field__trigger {
+  position: absolute;
+  right: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.date-field__trigger:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
+}
+
+.date-field__trigger:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
+}
+
+.date-field__trigger:disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+/* ----------------------------------------------------------------- calendário */
+
+/* `fixed` pelo mesmo motivo do menu do Listbox: o campo vive dentro de barra de filtro e de
+   tabela, que recortam com `overflow: auto`. */
+.date-calendar {
+  position: fixed;
+  z-index: var(--z-overlay);
+  width: 18rem;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+  animation: date-calendar-in var(--motion-fast) var(--motion-ease-out);
+}
+
+@keyframes date-calendar-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.date-calendar__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.date-calendar__month {
+  color: var(--color-text-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.date-calendar__nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.date-calendar__nav:hover {
+  border-color: var(--color-border-interactive);
+  color: var(--color-text-strong);
+}
+
+.date-calendar__nav:focus-visible,
+.date-calendar__grid:focus-visible,
+.date-calendar__action:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.date-calendar__grid {
+  border-radius: var(--radius-sm);
+}
+
+.date-calendar__weekdays,
+.date-calendar__week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.date-calendar__weekdays {
+  margin-bottom: var(--space-1);
+}
+
+.date-calendar__weekdays span {
+  color: var(--color-text-faint);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.date-calendar__day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.date-calendar__day:hover:not(.date-calendar__day--disabled) {
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
+}
+
+/* O dia de outro mês continua clicável — é assim que se alcança o fim do mês anterior sem
+   navegar —, só perde peso visual. */
+.date-calendar__day--outside {
+  color: var(--color-text-faint);
+}
+
+/* "Hoje" nunca depende só da cor: o anel marca o dia mesmo para quem não distingue o matiz. */
+.date-calendar__day--today {
+  box-shadow: inset 0 0 0 1px var(--color-border-interactive);
+}
+
+.date-calendar__day--active {
+  background: var(--color-surface-hover);
+}
+
+.date-calendar__day--selected,
+.date-calendar__day--selected:hover {
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+  font-weight: 600;
+}
+
+.date-calendar__day--disabled {
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+
+.date-calendar__actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.date-calendar__action {
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-brand-text);
+  cursor: pointer;
+  padding: var(--space-1) var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.date-calendar__action:hover {
+  background: var(--color-surface-hover);
+}

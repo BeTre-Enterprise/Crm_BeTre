@@ -1,0 +1,64 @@
+﻿<div class="notification-bell">
+  <button
+    type="button"
+    class="notification-bell__button"
+    [class.notification-bell__button--active]="open()"
+    aria-label="Abrir notificações"
+    [attr.aria-expanded]="open()"
+    (click)="toggle()"
+  >
+    <span class="notification-bell__icon" aria-hidden="true">
+      <span></span>
+    </span>
+    <span class="notification-bell__label">Notificações</span>
+    @if (unreadCount() > 0) {
+      <span class="notification-bell__count" aria-label="Notificações não lidas">
+        {{ unreadCount() > 99 ? '99+' : unreadCount() }}
+      </span>
+    }
+  </button>
+
+  @if (open()) {
+    <section class="notification-bell__panel" aria-label="Notificações recentes">
+      <header class="notification-bell__panel-header">
+        <div>
+          <strong>Notificações</strong>
+          <span>{{ unreadCount() }} não lida{{ unreadCount() === 1 ? '' : 's' }}</span>
+        </div>
+        <div class="notification-bell__panel-actions">
+          @if (unreadCount() > 0) {
+            <button type="button" (click)="markAllRead()" [disabled]="markingAll()">
+              {{ markingAll() ? 'Marcando...' : 'Marcar todas' }}
+            </button>
+          }
+          <button type="button" (click)="refresh()">Atualizar</button>
+        </div>
+      </header>
+
+      @if (loading()) {
+        <app-loading-state message="Carregando notificações..."></app-loading-state>
+      } @else if (errorMessage()) {
+        <app-error-state [message]="errorMessage()"></app-error-state>
+      } @else if (!groups().length) {
+        <!-- Estado vazio curto: o popover não tem espaço para celebrar o silêncio. -->
+        <p class="notification-bell__clear">Nada por aqui. Você está em dia.</p>
+      } @else {
+        <div class="notification-bell__items">
+          @for (group of groups(); track group.key) {
+            <app-notification-item
+              [notification]="group.primary"
+              [groupCount]="group.items.length"
+              [compact]="true"
+              [markingRead]="markingReadId() === group.primary.id"
+              (markRead)="markRead($event)"
+            ></app-notification-item>
+          }
+        </div>
+      }
+
+      <footer>
+        <a routerLink="/app/notifications" (click)="close()">Ver todas as notificações</a>
+      </footer>
+    </section>
+  }
+</div>

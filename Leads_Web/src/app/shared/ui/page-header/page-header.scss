@@ -1,0 +1,137 @@
+﻿/*
+ * O host precisa de `min-width: 0` porque o cabecalho e item de um container flex/grid na
+ * pagina: sem isso ele carrega `min-width: auto` e se recusa a encolher abaixo do proprio
+ * min-content. Em Oportunidades isso media 1313px numa coluna de 1148 - o cabecalho vazava
+ * 165px e o botao "Nova oportunidade" ficava cortado fora da tela, sem barra de rolagem que
+ * o alcancasse.
+ */
+:host {
+  display: block;
+  min-width: 0;
+}
+
+/*
+ * `flex-wrap` e a outra metade: quando titulo e acoes nao cabem lado a lado, as acoes descem
+ * para a proxima linha em vez de empurrar o cabecalho para fora. `flex: 1 1 320px` no bloco
+ * de texto e o que autoriza essa quebra - sem uma base declarada, o texto ocuparia a linha
+ * inteira e as acoes nunca teriam para onde ir.
+ */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  min-width: 0;
+}
+
+.page-header > div {
+  min-width: 0;
+}
+
+.page-header > div:not(.page-header__actions) {
+  flex: 1 1 320px;
+}
+
+.page-header p,
+.page-header h1,
+.page-header span {
+  margin: 0;
+}
+
+.page-header p {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.page-header h1 {
+  margin-top: var(--space-1);
+  color: var(--color-text-strong);
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.page-header span {
+  display: block;
+  max-width: 760px;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.page-header span,
+.page-header__description {
+  display: block;
+  max-width: 760px;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.page-header__description:empty {
+  display: none;
+}
+
+.page-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+/* Quem nao passa metadado nao paga espaco por ele. */
+.page-header__meta:empty {
+  display: none;
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+@media (max-width: 720px) {
+  .page-header {
+    flex-direction: column;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  /*
+   * `flex-basis` e medido no eixo principal: em coluna, os 320px que autorizam a quebra no
+   * desktop viram 320px de ALTURA, e o cabecalho abria com um vao enorme entre a descricao e
+   * os botoes. Em coluna nao ha o que quebrar, entao a base volta a ser o conteudo.
+   */
+  .page-header > div:not(.page-header__actions) {
+    flex: 0 0 auto;
+  }
+
+  .page-header__actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+}
+
+@media (max-width: 520px) {
+  .page-header__actions {
+    align-items: stretch;
+  }
+
+  .page-header__actions ::ng-deep .ui-button,
+  .page-header__actions ::ng-deep .action-button {
+    width: 100%;
+  }
+}

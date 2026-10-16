@@ -1,0 +1,504 @@
+<section class="company-detail">
+  @if (loading()) {
+    <app-loading-state message="Carregando conta"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (overview(); as account) {
+    <div class="company-detail__hero" [class.company-detail__hero--archived]="account.isArchived">
+      <app-page-header
+        [eyebrow]="account.tradeName || 'Conta'"
+        [title]="account.name"
+        [description]="account.industry || account.website || 'Central de relacionamento da conta'"
+      >
+        <app-status-pill
+          actions
+          [label]="account.isArchived ? 'Arquivada' : 'Ativa'"
+          [tone]="account.isArchived ? 'muted' : 'success'"
+        />
+
+        <a
+          actions
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/companies', id, 'edit']"
+          *appCan="'companies.write'"
+          >Editar</a
+        >
+
+        <!-- Arquivar sai da barra principal: é a única ação daqui que tira a conta de
+             circulação, e ficava do lado de "Editar" com o mesmo peso visual. -->
+        <div actions class="company-detail__more">
+          <button
+            type="button"
+            class="ui-button ui-button--ghost"
+            [attr.aria-expanded]="moreActionsOpen()"
+            aria-haspopup="menu"
+            (click)="toggleMoreActions()"
+          >
+            Mais ações
+          </button>
+
+          @if (moreActionsOpen()) {
+            <div class="company-detail__menu" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                class="company-detail__menu-item company-detail__menu-item--danger"
+                (click)="confirmArchive.set(true)"
+                *appCan="'companies.archive'"
+              >
+                {{ account.isArchived ? 'Desarquivar conta' : 'Arquivar conta' }}
+              </button>
+            </div>
+          }
+        </div>
+      </app-page-header>
+
+      <!-- As quatro perguntas da primeira tela: de quem é, quanto está em jogo, quando foi a
+           última conversa e o que está marcado. -->
+      <dl class="company-detail__signals">
+        <div>
+          <dt>Responsável</dt>
+          <dd>{{ account.owner?.name || 'Sem responsável' }}</dd>
+        </div>
+        <div>
+          <dt>Em negociação</dt>
+          <dd>
+            <app-money-value [value]="account.metrics.openOpportunityValue"></app-money-value>
+            <small>{{ account.metrics.openOpportunityCount }} em aberto</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Última interação</dt>
+          <dd>{{ lastTouchLabel() }}</dd>
+        </div>
+        <div>
+          <dt>Próxima ação</dt>
+          <dd>{{ nextActivityLabel() }}</dd>
+        </div>
+      </dl>
+    </div>
+
+    @if (duplicates().length) {
+      <app-duplicate-candidates-list
+        entityType="Company"
+        [candidates]="duplicates()"
+        [canMerge]="auth.can('companies.merge')"
+        (mergeRequested)="requestMerge($event)"
+      ></app-duplicate-candidates-list>
+    }
+
+    <app-company-tabs [active]="activeTab()" (activeChange)="switchTab($event)"></app-company-tabs>
+
+    @switch (activeTab()) {
+      @case ('summary') {
+        <div class="company-detail__grid">
+          <section class="company-detail__panel">
+            <h2>Cadastro</h2>
+            <dl class="company-detail__facts">
+              <div>
+                <dt>CNPJ</dt>
+                <dd>{{ account.cnpj || '-' }}</dd>
+              </div>
+              <div>
+                <dt>Site</dt>
+                <dd>{{ account.website || '-' }}</dd>
+              </div>
+              <div>
+                <dt>Setor</dt>
+                <dd>{{ account.industry || '-' }}</dd>
+              </div>
+              <div>
+                <dt>Porte</dt>
+                <dd>{{ account.sizeRange || '-' }}</dd>
+              </div>
+              <div>
+                <dt>Criada em</dt>
+                <dd>{{ account.createdAt | dateTime }}</dd>
+              </div>
+              <div>
+                <dt>Atualizada em</dt>
+                <dd>{{ account.updatedAt || account.createdAt | dateTime }}</dd>
+              </div>
+            </dl>
+            @if (account.notes) {
+              <p class="company-detail__notes">{{ account.notes }}</p>
+            }
+          </section>
+
+          <section class="company-detail__panel">
+            <h2>Resumo comercial</h2>
+            <!-- Valores comerciais: o que está em negociação e o que foi contratado. Contas a
+                 receber é outra pergunta, de outro sistema. -->
+            <dl class="company-detail__facts">
+              <div>
+                <dt>Pipeline aberto</dt>
+                <dd>
+                  <app-money-value [value]="account.metrics.openOpportunityValue"></app-money-value>
+                </dd>
+              </div>
+              <div>
+                <dt>Ganho (estimado)</dt>
+                <dd>
+                  <app-money-value [value]="account.metrics.wonOpportunityValue"></app-money-value>
+                </dd>
+              </div>
+              <div>
+                <dt>Negócios ganhos</dt>
+                <dd>{{ account.metrics.wonOpportunityCount }}</dd>
+              </div>
+              <div>
+                <dt>Negócios perdidos</dt>
+                <dd>{{ account.metrics.lostOpportunityCount }}</dd>
+              </div>
+              <div>
+                <dt>Pessoas</dt>
+                <dd>{{ account.metrics.contactCount }}</dd>
+              </div>
+              <div>
+                <dt>Atividades em aberto</dt>
+                <dd>
+                  {{ account.metrics.openActivityCount }}
+                  @if (account.metrics.overdueActivityCount) {
+                    <small>{{ account.metrics.overdueActivityCount }} atrasada(s)</small>
+                  }
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="company-detail__panel">
+            <header class="company-detail__panel-header">
+              <h2>Próximos passos</h2>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/activities/new']"
+                [queryParams]="{ companyId: id }"
+                *appCan="'activities.write'"
+              >
+                Nova atividade
+              </a>
+            </header>
+
+            @if (account.upcomingActivities.length) {
+              <ul class="company-detail__list">
+                @for (activity of account.upcomingActivities; track activity.id) {
+                  <li>
+                    <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                    <small>
+                      {{ activity.type }} ·
+                      {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                    </small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                title="Nada agendado"
+                message="Marque a próxima conversa para a conta não parar de andar."
+              ></app-empty-state>
+            }
+          </section>
+
+          <!-- Datas da conta na visão geral, e não numa aba própria: fundação e início de
+               relacionamento são cadastro, e uma aba inteira para um painel só obrigaria a
+               procurar. A empresa não tem preferências de comunicação — quem recebe mensagem
+               é uma pessoa, e o estado dela mora no contato. -->
+          <section class="company-detail__panel">
+            <app-important-dates-panel owner="Company" [ownerId]="id"></app-important-dates-panel>
+          </section>
+
+          @if (account.leads.length) {
+            <section class="company-detail__panel">
+              <h2>De onde a conta veio</h2>
+              <ul class="company-detail__list">
+                @for (lead of account.leads; track lead.id) {
+                  <li>
+                    <a [routerLink]="['/app/leads', lead.id]">{{ lead.name }}</a>
+                    <small>{{ lead.createdAt | dateTime }}</small>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+
+      @case ('contacts') {
+        <section class="company-detail__panel">
+          <header class="company-detail__panel-header">
+            <div>
+              <h2>Pessoas</h2>
+              <p>Quem decide, quem executa e com quem falar.</p>
+            </div>
+            <!--
+              A gaveta em vez da página: quem está lendo a conta e lembra de um contato não
+              quer perder a leitura para cadastrá-lo, e a empresa já está respondida.
+            -->
+            <button
+              type="button"
+              class="ui-button ui-button--primary"
+              *appCan="'contacts.write'"
+              (click)="quickCreateContact()"
+            >
+              Novo contato
+            </button>
+          </header>
+
+          @if (account.contacts.length) {
+            <div class="company-detail__cards">
+              @for (contact of account.contacts; track contact.id) {
+                <article class="company-detail__card">
+                  <header>
+                    <strong>{{ contact.name }}</strong>
+                    @if (contact.isPrimary) {
+                      <app-status-pill label="Principal" tone="brand" />
+                    }
+                  </header>
+                  <p>{{ contact.title || 'Sem cargo informado' }}</p>
+                  <small>{{ contact.email || contact.phone || 'Sem canal cadastrado' }}</small>
+                  <footer>
+                    <a
+                      class="ui-button ui-button--secondary"
+                      [routerLink]="['/app/contacts', contact.id]"
+                    >
+                      Abrir contato
+                    </a>
+                  </footer>
+                </article>
+              }
+            </div>
+
+            @if (account.metrics.contactCount > account.contacts.length) {
+              <a
+                class="company-detail__see-all"
+                [routerLink]="['/app/contacts']"
+                [queryParams]="{ companyId: id }"
+              >
+                Ver os {{ account.metrics.contactCount }} contatos da conta
+              </a>
+            }
+          } @else {
+            <app-empty-state
+              title="Sem pessoas cadastradas"
+              message="Uma conta sem contato não tem com quem falar: cadastre ao menos o interlocutor principal."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('opportunities') {
+        <section class="company-detail__panel">
+          <header class="company-detail__panel-header">
+            <div>
+              <h2>Oportunidades</h2>
+              <p>O que está em negociação e o que já foi decidido.</p>
+            </div>
+            <a
+              class="ui-button ui-button--primary"
+              [routerLink]="['/app/opportunities/new']"
+              [queryParams]="{ companyId: id }"
+              *appCan="'opportunities.write'"
+            >
+              Nova oportunidade
+            </a>
+          </header>
+
+          @if (account.openOpportunities.length || account.closedOpportunities.length) {
+            <h3 class="company-detail__subtitle">Em aberto</h3>
+            @if (account.openOpportunities.length) {
+              <div class="company-detail__cards">
+                @for (opportunity of account.openOpportunities; track opportunity.id) {
+                  <article class="company-detail__card">
+                    <header>
+                      <strong>{{ opportunity.title }}</strong>
+                      <app-money-value [value]="opportunity.expectedValue"></app-money-value>
+                    </header>
+                    <p>{{ opportunity.stageName || 'Sem etapa' }}</p>
+                    <small>
+                      {{ probabilityPercent(opportunity.probability) }}% ·
+                      {{
+                        opportunity.expectedCloseDate
+                          ? (opportunity.expectedCloseDate | dateTime)
+                          : 'Sem previsão'
+                      }}
+                    </small>
+                    <footer>
+                      <a
+                        class="ui-button ui-button--secondary"
+                        [routerLink]="['/app/opportunities', opportunity.id]"
+                      >
+                        Abrir
+                      </a>
+                    </footer>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="company-detail__muted">Nenhum negócio em aberto nesta conta.</p>
+            }
+
+            @if (account.closedOpportunities.length) {
+              <h3 class="company-detail__subtitle">Fechados</h3>
+              <ul class="company-detail__list">
+                @for (opportunity of account.closedOpportunities; track opportunity.id) {
+                  <li>
+                    <a [routerLink]="['/app/opportunities', opportunity.id]">
+                      {{ opportunity.title }}
+                    </a>
+                    <small>{{ opportunity.status }}</small>
+                  </li>
+                }
+              </ul>
+            }
+
+            <a
+              class="company-detail__see-all"
+              [routerLink]="['/app/opportunities']"
+              [queryParams]="{ companyId: id }"
+            >
+              Ver todas as oportunidades da conta
+            </a>
+          } @else {
+            <app-empty-state
+              title="Sem oportunidades"
+              message="Abra a primeira oportunidade quando houver um negócio real para acompanhar."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('activities') {
+        <section class="company-detail__panel">
+          <header class="company-detail__panel-header">
+            <div>
+              <h2>Atividades</h2>
+              <p>O que está agendado com esta conta.</p>
+            </div>
+            <a
+              class="ui-button ui-button--primary"
+              [routerLink]="['/app/activities/new']"
+              [queryParams]="{ companyId: id }"
+              *appCan="'activities.write'"
+            >
+              Nova atividade
+            </a>
+          </header>
+
+          @if (account.upcomingActivities.length) {
+            <ul class="company-detail__list">
+              @for (activity of account.upcomingActivities; track activity.id) {
+                <li>
+                  <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                  <small>
+                    {{ activity.type }} ·
+                    {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                  </small>
+                </li>
+              }
+            </ul>
+
+            <a
+              class="company-detail__see-all"
+              [routerLink]="['/app/activities']"
+              [queryParams]="{ companyId: id }"
+            >
+              Ver a agenda completa da conta
+            </a>
+          } @else {
+            <app-empty-state
+              title="Nada agendado"
+              message="Marque a próxima conversa para a conta não parar de andar."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('commercial') {
+        <section class="company-detail__panel">
+          <header class="company-detail__panel-header">
+            <div>
+              <h2>Comercial</h2>
+              <p>Estimativas e propostas dos negócios desta conta, em resumo.</p>
+            </div>
+          </header>
+
+          @if (account.recentEstimates.length || account.recentProposals.length) {
+            @if (account.recentProposals.length) {
+              <h3 class="company-detail__subtitle">Propostas</h3>
+              <ul class="company-detail__list">
+                @for (proposal of account.recentProposals; track proposal.id) {
+                  <li>
+                    <a [routerLink]="['/app/proposals', proposal.id]">
+                      v{{ proposal.version }} · {{ proposal.status }}
+                    </a>
+                    <small>
+                      <app-money-value [value]="proposal.finalPrice"></app-money-value>
+                      @if (proposal.sentAt) {
+                        · enviada {{ proposal.sentAt | dateTime }}
+                      }
+                    </small>
+                  </li>
+                }
+              </ul>
+            }
+
+            @if (account.recentEstimates.length) {
+              <h3 class="company-detail__subtitle">Estimativas</h3>
+              <ul class="company-detail__list">
+                @for (estimate of account.recentEstimates; track estimate.id) {
+                  <li>
+                    <a [routerLink]="['/app/estimates', estimate.id]">
+                      v{{ estimate.version }} · {{ estimate.status }}
+                    </a>
+                    <small><app-money-value [value]="estimate.finalPrice"></app-money-value></small>
+                  </li>
+                }
+              </ul>
+            }
+          } @else {
+            <app-empty-state
+              title="Nada proposto ainda"
+              message="Estimativas e propostas nascem dentro de uma oportunidade da conta."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('files') {
+        <app-entity-attachments-panel [context]="entityContext()"></app-entity-attachments-panel>
+      }
+
+      @case ('history') {
+        <!-- Timeline e notas juntas: as duas respondem "o que aconteceu", e separá-las em
+             abas obrigava a alternar para reconstruir a mesma história. -->
+        <div class="company-detail__history">
+          <app-entity-timeline-panel [context]="entityContext()"></app-entity-timeline-panel>
+          <app-entity-notes-panel [context]="entityContext()"></app-entity-notes-panel>
+        </div>
+      }
+    }
+
+    <app-confirm-dialog
+      [open]="confirmArchive()"
+      [title]="account.isArchived ? 'Desarquivar empresa' : 'Arquivar empresa'"
+      [message]="
+        account.isArchived
+          ? 'A empresa voltará para a operação ativa.'
+          : 'A empresa ficará fora da visão operacional padrão, sem apagar histórico.'
+      "
+      [confirmText]="account.isArchived ? 'Desarquivar' : 'Arquivar'"
+      [tone]="account.isArchived ? 'default' : 'danger'"
+      (cancelled)="confirmArchive.set(false)"
+      (confirmed)="archiveOrUnarchive()"
+    ></app-confirm-dialog>
+
+    <app-merge-workbench
+      entityType="Company"
+      [currentId]="id"
+      [candidate]="mergeCandidate()"
+      [canMerge]="auth.can('companies.merge')"
+      (cancelled)="mergeCandidate.set(null)"
+      (merged)="onMerged()"
+    ></app-merge-workbench>
+  }
+</section>

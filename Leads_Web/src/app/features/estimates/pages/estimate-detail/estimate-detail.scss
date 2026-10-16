@@ -1,0 +1,361 @@
+:host,
+.estimate-detail,
+.estimate-main,
+.entity-context {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.estimate-hero,
+.estimate-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.estimate-hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding: 1.2rem;
+}
+
+.estimate-hero h1 {
+  margin: 0.7rem 0 0.35rem;
+  color: var(--color-text-strong);
+  font-size: clamp(1.8rem, 3vw, 2.35rem);
+}
+
+.estimate-hero p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.estimate-hero a {
+  color: var(--color-brand-strong);
+}
+
+.estimate-hero__meta,
+.estimate-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.estimate-hero__meta > span {
+  border: 1px solid var(--color-brand-border);
+  border-radius: 8px;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 780;
+}
+
+.estimate-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.42fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.estimate-side {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.estimate-panel {
+  overflow: hidden;
+  padding: 1rem;
+}
+
+.estimate-panel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  align-items: center;
+  margin-bottom: 0.8rem;
+}
+
+.estimate-panel h2 {
+  margin: 0 0 0.85rem;
+  color: var(--color-text-strong);
+  font-size: 0.95rem;
+}
+
+.estimate-panel__header h2 {
+  margin: 0;
+}
+
+.estimate-panel__header a {
+  color: var(--color-brand-strong);
+  font-size: 0.82rem;
+  font-weight: 760;
+  text-decoration: none;
+}
+
+.estimate-lines__head,
+.estimate-line {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 90px 120px 130px;
+  gap: var(--space-3);
+  align-items: center;
+}
+
+.estimate-lines__head {
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  padding: 0.75rem 0;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.estimate-line {
+  min-height: 4rem;
+  border-bottom: 1px solid var(--color-sheen-border);
+  color: var(--color-text);
+}
+
+.estimate-line strong {
+  color: var(--color-text-strong);
+}
+
+.estimate-line span,
+.pill-row,
+.soft-empty,
+.conditions-grid span,
+.estimate-identification dt {
+  color: var(--color-text-muted);
+}
+
+.estimate-line div span {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.78rem;
+}
+
+.estimate-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: 1rem;
+  border-radius: 12px;
+  background: var(--color-surface-hover);
+  padding: 0.85rem;
+}
+
+.estimate-total strong {
+  color: var(--color-text-strong);
+  font-size: 1.45rem;
+}
+
+.two-columns,
+.conditions-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.conditions-grid div,
+.pill-row,
+.soft-empty {
+  border-radius: 12px;
+  background: var(--color-surface-hover);
+  padding: 0.8rem;
+}
+
+.conditions-grid div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.conditions-grid strong {
+  color: var(--color-text-strong);
+}
+
+.pill-row {
+  margin: 0 0 0.6rem;
+}
+
+.soft-empty {
+  text-align: center;
+}
+
+.estimate-identification dl {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.estimate-identification div {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.estimate-identification dd {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-weight: 760;
+  text-align: right;
+}
+
+@media (max-width: 1180px) {
+  .estimate-layout,
+  .estimate-lines__head,
+  .estimate-line {
+    grid-template-columns: 1fr;
+  }
+
+  .estimate-hero {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 760px) {
+  .two-columns,
+  .conditions-grid,
+  .estimate-identification div {
+    grid-template-columns: 1fr;
+  }
+
+  .estimate-identification dd {
+    text-align: left;
+  }
+}
+
+.estimate-frozen {
+  margin: 0 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-muted);
+}
+
+.estimate-frozen strong {
+  color: var(--color-text-strong);
+}
+
+.estimate-disclosure summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  cursor: pointer;
+  color: var(--color-text-strong);
+  font-weight: 900;
+}
+
+.estimate-disclosure summary span {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.estimate-disclosure[open] summary {
+  margin-bottom: var(--space-4);
+}
+
+.estimate-disclosure h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.95rem;
+}
+
+.estimate-disclosure__notes {
+  margin-top: var(--space-4);
+}
+
+/*
+  A coluna da alça só existe quando dá para reordenar: reservar espaço permanente para uma
+  ação indisponível é ocupar a tela com o que não acontece.
+*/
+.estimate-lines--reordering .estimate-line {
+  opacity: 0.75;
+}
+
+.estimate-line--reorderable {
+  grid-template-columns: auto minmax(240px, 1fr) 90px 120px 130px;
+}
+
+.estimate-lines__head:has(.estimate-lines__head-order) {
+  grid-template-columns: auto minmax(240px, 1fr) 90px 120px 130px;
+}
+
+.estimate-line--dragging {
+  opacity: 0.5;
+  outline: 2px dashed var(--color-brand);
+  outline-offset: -2px;
+}
+
+.estimate-line__handle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.estimate-line__position {
+  min-width: 1.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-line__grip {
+  color: var(--color-text-muted);
+  cursor: grab;
+  line-height: 1;
+}
+
+.estimate-line--reorderable[draggable='true']:active .estimate-line__grip {
+  cursor: grabbing;
+}
+
+.estimate-line__move {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.estimate-line__move button {
+  min-width: 1.75rem;
+  padding: 0.15rem 0.3rem;
+  line-height: 1;
+}
+
+.estimate-lines__hint,
+.estimate-lines__status {
+  margin: 0 0 var(--space-2);
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.estimate-lines__status:empty {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  /*
+    Em tela estreita a linha vira bloco e a alça vai para o topo dela. Resolver com scroll
+    horizontal deixaria os botões de mover fora da vista justamente enquanto se move.
+  */
+  .estimate-lines__head {
+    display: none;
+  }
+
+  .estimate-line,
+  .estimate-line--reorderable {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+  }
+
+  .estimate-line__handle {
+    justify-content: space-between;
+  }
+}

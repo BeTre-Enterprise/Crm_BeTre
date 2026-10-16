@@ -1,0 +1,19 @@
+<app-page-header
+  eyebrow="Catálogo de serviços"
+  [title]="isEdit ? 'Editar serviço do catálogo' : 'Criar serviço no catálogo'"
+  description="Mantenha a oferta comercial padronizada para uso futuro em propostas."
+/>
+
+@if (loading()) {
+  <app-loading-state label="Carregando serviço do catálogo..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  <app-service-catalog-form
+    [item]="item()"
+    [saving]="saving()"
+    [apiErrors]="formErrors()"
+    (submitted)="save($event)"
+    (cancelled)="cancel()"
+  />
+}

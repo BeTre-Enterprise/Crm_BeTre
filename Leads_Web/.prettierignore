@@ -1,0 +1,4 @@
+dist/
+node_modules/
+src/app/core/api/generated/
+docs/design-system-visual.html

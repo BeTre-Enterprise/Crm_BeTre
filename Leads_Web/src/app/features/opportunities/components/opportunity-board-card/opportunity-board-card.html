@@ -1,0 +1,75 @@
+<article
+  class="opp-card"
+  [class.opp-card--dragging]="dragging"
+  [class.opp-card--stalled]="item.isStalled"
+  [attr.draggable]="canMove ? 'true' : null"
+  (dragstart)="onDragStart($event)"
+  (dragend)="onDragEnd()"
+>
+  <a class="opp-card__title" [routerLink]="['/app/opportunities', item.id]">
+    {{ item.title || 'Oportunidade sem título' }}
+  </a>
+  <p class="opp-card__company">{{ item.companyName || 'Sem empresa' }}</p>
+
+  <div class="opp-card__value-row">
+    <strong class="opp-card__value">{{ item.expectedValue | money }}</strong>
+    @if (item.ownerName) {
+      <app-owner-avatar
+        [ownerId]="item.ownerUserId"
+        [label]="item.ownerName"
+        [floatingTooltip]="true"
+      />
+    }
+  </div>
+
+  <div class="opp-card__prob" data-tip="Probabilidade estimada de fechamento desta oportunidade">
+    <app-meter width="full" [percent]="probabilityPct()" label="Probabilidade de fechamento" />
+  </div>
+
+  <!-- Os avisos são texto, não só cor: uma borda vermelha não diz há quantos dias o negócio
+       parou, e não diz nada para quem não distingue a cor. -->
+  @if (alerts().length) {
+    <ul class="opp-card__alerts">
+      @for (alert of alerts(); track alert.key) {
+        <li class="opp-card__alert" [class]="'opp-card__alert--' + alert.tone">
+          {{ alert.label }}
+        </li>
+      }
+    </ul>
+  }
+
+  <footer class="opp-card__footer">
+    <span class="opp-card__close" [class.opp-card__close--overdue]="isCloseDateOverdue()">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+        <rect
+          x="1"
+          y="2"
+          width="10"
+          height="9.5"
+          rx="1.5"
+          stroke="currentColor"
+          stroke-width="1.2"
+        />
+        <path
+          d="M4 1v2M8 1v2M1 5h10"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linecap="round"
+        />
+      </svg>
+      {{ daysToCloseText() }}
+    </span>
+    @if (canMove) {
+      <!-- A alternativa ao arrasto, e não um atalho dele: teclado e leitor de tela chegam ao
+           mesmo comando por aqui. -->
+      <button
+        type="button"
+        class="opp-card__move-btn"
+        [attr.aria-label]="'Mover ' + (item.title || 'oportunidade') + ' para outra etapa'"
+        (click)="requestMove()"
+      >
+        Mover
+      </button>
+    }
+  </footer>
+</article>

@@ -1,0 +1,361 @@
+/* ===== 2-column layout ===== */
+.login {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 100dvh;
+  height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* ===== Left: form side ===== */
+.login__form-side {
+  display: grid;
+  place-items: center;
+  padding: var(--space-10, 4rem) var(--space-8, 2.5rem);
+  background: var(--color-surface-muted);
+}
+
+.login__form-wrap {
+  width: min(100%, 400px);
+  display: grid;
+  gap: var(--space-6);
+}
+
+.login__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+
+  img {
+    border-radius: var(--radius-sm);
+  }
+
+  strong,
+  p {
+    margin: 0;
+  }
+
+  strong {
+    display: block;
+    color: var(--color-text-strong);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  p {
+    color: var(--color-text-muted);
+    font-size: 0.82rem;
+  }
+}
+
+.login__heading {
+  h1,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    color: var(--color-text-strong);
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  p {
+    margin-top: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+.login__fields {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.login__submit {
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  transition: background 0.12s;
+
+  &:hover {
+    background: var(--color-brand-strong);
+  }
+
+  &:disabled {
+    cursor: wait;
+    opacity: 0.72;
+  }
+}
+
+.login__field {
+  display: grid;
+  gap: var(--space-2);
+
+  /* `label` entrou junto de `span` porque o rótulo deixou de envolver o campo: agora ele é
+     um `label for`, e o `span` continua servindo o resto do formulário. */
+  label,
+  > span {
+    color: var(--color-text-strong);
+    font-size: 0.85rem;
+    font-weight: 700;
+  }
+
+  input {
+    min-height: 42px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    font-size: 0.95rem;
+
+    &::placeholder {
+      color: var(--color-text-faint);
+    }
+
+    &:focus {
+      border-color: var(--color-brand);
+      outline: 3px solid var(--color-brand-border);
+    }
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 5rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+    color: var(--color-text);
+    padding: var(--space-3);
+    font: inherit;
+    resize: vertical;
+  }
+
+  small {
+    color: var(--color-danger);
+    font-size: 0.78rem;
+  }
+}
+
+.login__password-control {
+  position: relative;
+  display: block;
+}
+
+.login__password-control input {
+  width: 100%;
+  padding-right: 4.5rem;
+}
+
+.login__password-toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-2);
+  translate: 0 -50%;
+  /* WCAG 2.2 pede 24x24 de alvo. O texto "Ver" desenhava algo mais baixo do que isso, e
+     quem tem pouca precisão de toque errava o botão e acertava o campo. */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  min-height: 24px;
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-strong);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.login__secondary-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.login__secondary-actions button,
+.login__back {
+  border: 0;
+  background: transparent;
+  color: var(--color-brand-strong);
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+.login__back {
+  justify-self: center;
+}
+
+.login__sales {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.login__sales a {
+  color: var(--color-brand-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.login__reset-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+.login__notice,
+.login__error {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.login__notice {
+  border: 1px solid var(--color-border);
+  background: var(--color-accent-muted);
+  color: var(--color-text-strong);
+}
+
+.login__error {
+  border: 1px solid var(--color-danger-border);
+  background: var(--color-danger-muted);
+  color: var(--color-danger);
+}
+
+/* ===== Right: brand hero ===== */
+.login__hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: linear-gradient(
+    135deg,
+    var(--color-brand-canvas) 0%,
+    var(--color-brand-canvas-deep) 100%
+  );
+  padding: var(--space-10, 4rem) var(--space-8, 2.5rem);
+}
+
+.login__hero-logo {
+  position: absolute;
+  top: var(--space-8);
+  right: var(--space-8);
+  width: min(220px, 42vw);
+  height: auto;
+  border-radius: var(--radius-lg);
+  opacity: 0.16;
+  filter: drop-shadow(0 24px 60px var(--color-shadow));
+  pointer-events: none;
+}
+
+.login__hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 460px;
+}
+
+.login__tag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--color-on-brand-veil);
+  color: var(--color-on-brand);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: var(--space-5);
+}
+
+.login__hero-title {
+  margin: 0 0 var(--space-4);
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 700;
+  font-style: italic;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--color-text-on-accent);
+}
+
+.login__hero-sub {
+  margin: 0 0 var(--space-6);
+  color: var(--color-on-brand-muted);
+  font-size: 1rem;
+  line-height: 1.6;
+  max-width: 38ch;
+}
+
+.login__features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-on-brand);
+    font-size: 0.88rem;
+    font-weight: 500;
+
+    svg {
+      flex-shrink: 0;
+      color: var(--color-on-brand-faint);
+    }
+  }
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 1fr;
+  }
+
+  .login__hero {
+    min-height: 260px;
+    padding: var(--space-8) var(--space-6);
+    align-items: flex-start;
+  }
+
+  .login__form-side {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  .login__hero-title {
+    font-size: 1.75rem;
+  }
+
+  .login__features {
+    display: none;
+  }
+
+  .login__hero-logo {
+    top: var(--space-4);
+    right: var(--space-4);
+    width: 132px;
+    opacity: 0.18;
+  }
+}

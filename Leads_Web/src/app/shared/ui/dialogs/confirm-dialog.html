@@ -1,0 +1,106 @@
+@if (open) {
+  <div
+    class="confirm-dialog"
+    role="presentation"
+    appOverlayHost
+    [appOverlayHostInitialFocus]="cancelButton"
+    (dismissed)="cancel()"
+  >
+    <button
+      type="button"
+      class="confirm-dialog__backdrop"
+      aria-label="Cancelar confirmacao"
+      tabindex="-1"
+      (click)="cancel()"
+    ></button>
+    <section
+      class="confirm-dialog__panel"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title"
+    >
+      <header>
+        <h2>{{ title }}</h2>
+      </header>
+
+      <p>{{ message }}</p>
+
+      @if (impact()?.length) {
+        <ul class="confirm-dialog__impact">
+          @for (consequence of impact(); track consequence) {
+            <li>{{ consequence }}</li>
+          }
+        </ul>
+      }
+
+      @if (hasReasonCatalog) {
+        <app-form-field
+          class="confirm-dialog__reason"
+          controlId="confirm-dialog-reason-id"
+          [label]="reasonOptionsLabel()"
+          [error]="reasonTouched() && reasonIdMissing ? 'Escolha um motivo para continuar.' : null"
+        >
+          <app-listbox
+            controlId="confirm-dialog-reason-id"
+            [options]="reasonListboxOptions()"
+            [value]="reasonId()"
+            [invalid]="reasonTouched() && reasonIdMissing"
+            [describedBy]="
+              reasonTouched() && reasonIdMissing ? 'confirm-dialog-reason-id-error' : null
+            "
+            (valueChange)="reasonId.set($event)"
+            (touched)="reasonTouched.set(true)"
+          />
+        </app-form-field>
+      }
+
+      @if (requireReason() || hasReasonCatalog) {
+        <label class="ui-field confirm-dialog__reason" for="confirm-dialog-reason">
+          <span>{{ hasReasonCatalog ? detailLabel() : reasonLabel() }}</span>
+          <textarea
+            id="confirm-dialog-reason"
+            rows="3"
+            [value]="reason()"
+            [attr.aria-invalid]="reasonTouched() && reasonMissing ? 'true' : null"
+            [attr.aria-describedby]="
+              reasonTouched() && reasonMissing
+                ? 'confirm-dialog-reason-error'
+                : reasonHint()
+                  ? 'confirm-dialog-reason-hint'
+                  : null
+            "
+            (input)="reason.set($any($event.target).value)"
+            (blur)="reasonTouched.set(true)"
+          ></textarea>
+          @if (reasonTouched() && reasonMissing) {
+            <small class="ui-field-error" id="confirm-dialog-reason-error" role="alert">
+              Informe o motivo para continuar.
+            </small>
+          } @else if (reasonHint()) {
+            <small class="ui-field-hint" id="confirm-dialog-reason-hint">{{ reasonHint() }}</small>
+          }
+        </label>
+      }
+
+      <footer>
+        <button
+          #cancelButton
+          type="button"
+          class="ui-button ui-button--secondary"
+          (click)="cancel()"
+        >
+          {{ cancelText }}
+        </button>
+        <button
+          type="button"
+          class="ui-button"
+          [class.ui-button--primary]="tone === 'default'"
+          [class.ui-button--danger]="tone === 'danger'"
+          (click)="confirm()"
+        >
+          {{ confirmText }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

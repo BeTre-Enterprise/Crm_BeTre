@@ -1,0 +1,109 @@
+﻿.duplicate-candidates {
+  display: grid;
+  gap: 1rem;
+}
+
+.duplicate-candidates header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.duplicate-candidates header span {
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.duplicate-candidates h2,
+.duplicate-candidates p {
+  margin: 0;
+}
+
+.duplicate-candidates header p,
+.duplicate-candidates small,
+.duplicate-candidates dt {
+  color: var(--color-text-muted);
+}
+
+.duplicate-candidates__state {
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+
+.duplicate-candidates__grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.duplicate-candidates__card {
+  display: grid;
+  gap: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.duplicate-candidates__card > div:first-child {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.duplicate-candidates__card > div:first-child span {
+  color: var(--color-primary);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.duplicate-candidates__card strong {
+  color: var(--color-text);
+  font-size: 1rem;
+}
+
+.duplicate-candidates dl {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+}
+
+.duplicate-candidates dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.duplicate-candidates dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.duplicate-candidates__matches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.duplicate-candidates__matches span {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.25rem 0.55rem;
+  background: var(--color-brand-haze);
+  color: var(--color-primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.duplicate-candidates__readonly {
+  border-radius: var(--radius-sm);
+  padding: 0.6rem;
+  background: var(--color-surface-hover);
+}

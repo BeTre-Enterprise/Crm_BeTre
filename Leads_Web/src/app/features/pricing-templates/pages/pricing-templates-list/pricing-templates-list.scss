@@ -1,0 +1,38 @@
+﻿.filters-panel {
+  display: grid;
+  grid-template-columns: minmax(18rem, 1fr) minmax(12rem, 0.35fr) auto;
+  gap: 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface);
+}
+
+.filters-panel__actions {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.pricing-templates-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.pricing-templates-list__future {
+  color: var(--color-text-muted);
+}
+
+td span {
+  display: block;
+  margin-top: 0.2rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .filters-panel {
+    grid-template-columns: 1fr;
+  }
+}

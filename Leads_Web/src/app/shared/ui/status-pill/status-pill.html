@@ -1,0 +1,7 @@
+<div class="status-pill" [class]="'status-pill status-pill--' + normalizedTone()">
+  @if (glyph()) {
+    <span class="status-pill__glyph" aria-hidden="true">{{ glyph() }}</span>
+    <span class="status-pill__severity">{{ severityLabel() }}:</span>
+  }
+  {{ label() }}
+</div>

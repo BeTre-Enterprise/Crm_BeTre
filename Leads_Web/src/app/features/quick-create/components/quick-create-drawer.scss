@@ -1,0 +1,126 @@
+@use 'overlay';
+
+.quick-drawer-shell {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+}
+
+.quick-drawer__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--color-overlay);
+  cursor: pointer;
+}
+
+/* Gaveta, e não modal centralizado: ela nasce da lateral e deixa a tela de origem visível
+   atrás, que é o ponto — quem cria daqui não quer perder de vista onde estava. */
+.quick-drawer {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(26rem, 100%);
+  border-left: 1px solid var(--color-border);
+  background: var(--color-surface-elev);
+  box-shadow: var(--shadow-md);
+}
+
+.quick-drawer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.quick-drawer__header h1 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.quick-drawer__close {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.quick-drawer__close:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.quick-drawer__body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), calc(env(safe-area-inset-bottom, 0px) + var(--space-4)));
+}
+
+.quick-drawer__done {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text);
+  font-size: 0.875rem;
+}
+
+.quick-drawer__done-actions {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* No celular a gaveta ocupa a tela: 26rem de painel sobre 360px de viewport é a tela inteira
+   de qualquer forma, e a borda lateral só rouba espaço do formulário. */
+@media (max-width: 640px) {
+  .quick-drawer {
+    inset: 0;
+    width: 100%;
+    border-left: 0;
+  }
+}
+
+/* Os formulários rápidos compartilham o esqueleto: os quatro têm campos empilhados, um
+   contexto opcional no topo e uma ação só no fim. */
+::ng-deep .quick-form {
+  display: grid;
+  gap: var(--space-3);
+}
+
+::ng-deep .quick-form__context {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+::ng-deep .quick-form__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+::ng-deep .quick-form__field label {
+  color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+::ng-deep .quick-form__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+::ng-deep .quick-form__actions {
+  display: grid;
+  margin-top: var(--space-2);
+}

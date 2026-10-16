@@ -1,0 +1,8 @@
+<span class="value value--money">
+  @if (sign === 'negative') {
+    <span aria-hidden="true">- </span>
+  } @else if (sign === 'positive') {
+    <span aria-hidden="true">+ </span>
+  }
+  {{ value | money: currency }}
+</span>

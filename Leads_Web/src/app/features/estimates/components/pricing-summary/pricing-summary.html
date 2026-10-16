@@ -1,0 +1,30 @@
+<aside class="pricing-summary">
+  <div class="pricing-summary__headline">
+    <p class="pricing-summary__eyebrow">Preço comercial</p>
+    <h2>{{ finalPrice() | money: currency() }}</h2>
+    <span>Calculado pelo servidor a partir das linhas</span>
+  </div>
+
+  <!--
+    A cadeia, e não uma lista. Quem lê precisa saber o que entrou somando e o que entrou
+    subtraindo; cinco números soltos obrigavam a remontar a conta de cabeça.
+  -->
+  <ol class="pricing-chain">
+    @for (step of steps(); track step.label) {
+      <li class="pricing-chain__step" [class.pricing-chain__step--final]="step.emphasis">
+        <span class="pricing-chain__operator" aria-hidden="true">{{ step.operator }}</span>
+        <span class="pricing-chain__label">
+          <strong>{{ step.label }}</strong>
+          <small>{{ step.hint }}</small>
+        </span>
+        <span class="pricing-chain__value">
+          {{ step.operator === '−' ? '−' : '' }}{{ step.value | money: currency() }}
+        </span>
+      </li>
+    }
+  </ol>
+
+  @if (!hasMarkup()) {
+    <p class="pricing-summary__note">Sem markup: o preço acompanha o custo das linhas.</p>
+  }
+</aside>

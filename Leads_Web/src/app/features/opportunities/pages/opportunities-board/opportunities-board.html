@@ -1,0 +1,268 @@
+<section class="board-page">
+  <app-page-header title="Pipeline" eyebrow="CRM">
+    <span description>
+      Arraste um card para outra etapa, ou use <strong>Mover</strong> no card — os dois caminhos
+      fazem a mesma coisa.
+    </span>
+    <div actions class="board-header__actions">
+      <a routerLink="/app/opportunities" class="btn-ghost">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+          <path
+            d="M2 4h11M2 7.5h11M2 11h11"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+        </svg>
+        Lista
+      </a>
+      <button type="button" class="btn-ghost" (click)="load()">
+        <svg width="15" height="15" viewBox="0 0 15 15" fill="none" aria-hidden="true">
+          <path
+            d="M13 7.5a5.5 5.5 0 1 1-1.6-3.9"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          />
+          <polyline
+            points="13,2 13,5.5 9.5,5.5"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        Atualizar
+      </button>
+      @if (auth.can('opportunities.write')) {
+        <a routerLink="/app/opportunities/new" class="btn-primary">+ Nova oportunidade</a>
+      }
+    </div>
+  </app-page-header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando pipeline..."></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (columns().length === 0) {
+    <app-empty-state
+      title="Pipeline sem etapas"
+      message="Quando houver etapas ativas, as colunas do board aparecem aqui."
+    ></app-empty-state>
+  } @else {
+    <div class="board-kpi-row">
+      <div class="board-kpis">
+        <div
+          class="board-kpi"
+          data-tip="Soma dos valores esperados de todas as oportunidades abertas no pipeline"
+        >
+          <small>Pipeline total</small>
+          <app-money-value [value]="expectedTotal()"></app-money-value>
+        </div>
+        <div
+          class="board-kpi"
+          data-tip="Cada oportunidade é multiplicada pela sua probabilidade de fechamento. Estimativa mais realista do que vai converter."
+        >
+          <small>Ponderado (Prob.)</small>
+          <app-money-value [value]="pipelineWeighted()"></app-money-value>
+        </div>
+        <div class="board-kpi">
+          <small>Opps abertas</small>
+          <strong>{{ totalCount() }}</strong>
+        </div>
+        <div
+          class="board-kpi"
+          data-tip="Pipeline total dividido pelo número de oportunidades abertas"
+        >
+          <small>Ticket médio</small>
+          <app-money-value [value]="ticketMedio()"></app-money-value>
+        </div>
+      </div>
+      <div class="board-signals">
+        <button
+          type="button"
+          class="board-filter__tab"
+          [class.--active]="onlyStalled()"
+          (click)="toggleStalled()"
+          data-tip="Negócios abertos além do prazo de atenção da etapa"
+        >
+          Parados <span class="board-filter__count">{{ stalledCount() }}</span>
+        </button>
+        <button
+          type="button"
+          class="board-filter__tab"
+          [class.--active]="onlyWithoutNextStep()"
+          (click)="toggleWithoutNextStep()"
+          data-tip="Negócios abertos sem próxima conversa agendada"
+        >
+          Sem próxima ação <span class="board-filter__count">{{ withoutNextStepCount() }}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="board-filters">
+      <button
+        type="button"
+        class="board-filter__tab"
+        [class.--active]="!hasFilters()"
+        (click)="clearFilters()"
+      >
+        Todas <span class="board-filter__count">{{ totalCount() }}</span>
+      </button>
+      <button
+        type="button"
+        class="board-filter__tab"
+        [class.--active]="onlyMine()"
+        (click)="toggleMine()"
+        data-tip="Apenas as oportunidades em que você é o responsável"
+      >
+        Minhas
+      </button>
+
+      <div class="board-filter__divider" role="separator"></div>
+
+      <!-- Fechamento -->
+      <div class="board-filter-group">
+        <button
+          type="button"
+          class="board-filter__chip"
+          [class.--active]="selectedDateRange() !== 'all'"
+          [attr.aria-expanded]="closeDateFilterOpen()"
+          (click)="toggleDateFilter()"
+        >
+          {{ dateRangeLabels[selectedDateRange()] }}
+        </button>
+        @if (closeDateFilterOpen()) {
+          <div class="filter-dropdown">
+            <div class="filter-dropdown__header">Data de fechamento</div>
+            <button
+              type="button"
+              class="filter-dropdown__option"
+              [class.--active]="selectedDateRange() === 'all'"
+              (click)="setDateRange('all')"
+            >
+              Qualquer data
+            </button>
+            @for (opt of dateRangeOptions; track opt.val) {
+              <button
+                type="button"
+                class="filter-dropdown__option"
+                [class.--active]="selectedDateRange() === opt.val"
+                (click)="setDateRange(opt.val)"
+              >
+                {{ opt.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <!-- Responsável: a lista vem do cadastro, e não dos cartões carregados. Tirá-la dos
+           cartões faria o filtro oferecer só quem aparece na primeira página de cada coluna. -->
+      <div class="board-filter-group">
+        <button
+          type="button"
+          class="board-filter__chip"
+          [class.--active]="selectedOwner() !== null"
+          [attr.aria-expanded]="ownerFilterOpen()"
+          (click)="toggleOwnerFilter()"
+        >
+          {{ selectedOwnerLabel() }}
+        </button>
+        @if (ownerFilterOpen()) {
+          <div class="filter-dropdown">
+            <div class="filter-dropdown__header">Responsável</div>
+            <button
+              type="button"
+              class="filter-dropdown__option"
+              [class.--active]="selectedOwner() === null"
+              (click)="selectOwner(null)"
+            >
+              Todos
+            </button>
+            @for (owner of ownerOptions(); track owner.id) {
+              <button
+                type="button"
+                class="filter-dropdown__option"
+                [class.--active]="selectedOwner() === owner.id"
+                (click)="selectOwner(owner.id)"
+              >
+                {{ owner.label }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="board-filter-group">
+        <button
+          type="button"
+          class="board-filter__chip"
+          [class.--active]="selectedCategory() !== null"
+          [attr.aria-expanded]="categoryFilterOpen()"
+          (click)="toggleCategoryFilter()"
+        >
+          {{ selectedCategoryLabel() }}
+        </button>
+        @if (categoryFilterOpen()) {
+          <div class="filter-dropdown">
+            <div class="filter-dropdown__header">Categoria</div>
+            <button
+              type="button"
+              class="filter-dropdown__option"
+              [class.--active]="selectedCategory() === null"
+              (click)="selectCategory(null)"
+            >
+              Todas
+            </button>
+            @for (category of categoryOptions(); track category.id) {
+              <button
+                type="button"
+                class="filter-dropdown__option"
+                [class.--active]="selectedCategory() === category.id"
+                (click)="selectCategory(category.id)"
+              >
+                {{ category.name }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+    </div>
+
+    @if (moving()) {
+      <div class="board-moving" role="status">Movimentando oportunidade...</div>
+    }
+
+    <div class="board-kanban-area">
+      <!-- Uma visão ou outra, nunca as duas escondendo uma: renderizar as duas duplicaria os
+           alvos de teclado e de leitor de tela, que continuam alcançando o que está oculto. -->
+      @if (isCompact()) {
+        <app-pipeline-stage-list
+          [columns]="columns()"
+          [selectedColumn]="selectedColumn()"
+          [canMove]="auth.can('opportunities.move-stage')"
+          (stageSelected)="selectStage($event)"
+          (moveRequested)="openMove($event)"
+        ></app-pipeline-stage-list>
+      } @else {
+        <app-kanban-board
+          [columns]="columns()"
+          [canMove]="auth.can('opportunities.move-stage')"
+          [draggingItem]="draggingItem()"
+          (moveRequested)="openMove($event)"
+          (dragStarted)="onDragStarted($event)"
+          (dragEnded)="onDragEnded()"
+          (dropped)="onDropped($event)"
+        ></app-kanban-board>
+      }
+    </div>
+  }
+
+  <app-move-stage-dialog
+    [open]="selected() !== null"
+    [currentStageId]="selected()?.currentStageId"
+    (cancelled)="cancelMove()"
+    (confirmed)="moveStage($event)"
+  ></app-move-stage-dialog>
+</section>

@@ -1,0 +1,111 @@
+<section class="entity-attachments">
+  <header class="entity-attachments__header">
+    <div>
+      <span>Documentos</span>
+      <h2>Anexos</h2>
+    </div>
+  </header>
+
+  @if (auth.can('attachments.write')) {
+    <form class="entity-attachments__form" [formGroup]="form" (ngSubmit)="createAttachment()">
+      <div class="entity-attachments__dropzone">
+        <input
+          #fileInput
+          type="file"
+          aria-label="Selecionar documento"
+          [attr.accept]="acceptAttribute() || null"
+          (change)="selectFile($event)"
+        />
+        <strong>{{ selectedFileName() || 'Nenhum documento selecionado' }}</strong>
+        <span>
+          Envie um arquivo real ou registre uma referência externa.
+          @if (maxSizeLabel()) {
+            Até {{ maxSizeLabel() }} por arquivo.
+          }
+        </span>
+        <button type="button" class="ui-button ui-button--secondary" (click)="fileInput.click()">
+          Selecionar documento
+        </button>
+
+        <!-- A recusa aparece antes do envio, com o motivo: "não aceito" sem dizer o que é
+             aceito manda a pessoa tentar de novo às cegas. -->
+        @if (fileError()) {
+          <p class="entity-attachments__file-error" role="alert">{{ fileError() }}</p>
+        }
+      </div>
+
+      <app-text-field
+        controlId="attachment-name"
+        label="Nome do documento"
+        placeholder="Ex.: Proposta assinada.pdf"
+        formControlName="fileName"
+      />
+      <app-text-field
+        controlId="attachment-reference"
+        label="Referência externa"
+        placeholder="Link do Drive, SharePoint ou storage"
+        formControlName="externalReference"
+      />
+      <app-textarea-field
+        controlId="attachment-notes"
+        label="Notas"
+        [rows]="2"
+        placeholder="Contexto do arquivo para o time comercial"
+        formControlName="notes"
+      />
+      <footer>
+        <button
+          type="submit"
+          class="ui-button ui-button--primary"
+          [disabled]="saving() || form.invalid"
+        >
+          {{ saving() ? 'Enviando...' : selectedFile() ? 'Enviar anexo' : 'Registrar referência' }}
+        </button>
+      </footer>
+    </form>
+  } @else {
+    <p class="entity-attachments__readonly">
+      Anexar documento não faz parte do seu acesso. Os anexos existentes continuam listados.
+    </p>
+  }
+
+  @if (loading()) {
+    <app-loading-state message="Carregando anexos"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (!items().length) {
+    <app-empty-state
+      title="Sem anexos"
+      message="Selecione um arquivo ou registre uma referência externa com o nome do documento."
+    ></app-empty-state>
+  } @else {
+    <div class="entity-attachments__list">
+      @for (attachment of items(); track attachment.id) {
+        <article>
+          <strong>{{ attachment.fileName }}</strong>
+          <small>
+            {{ attachment.createdAt | dateTime }} ·
+            {{ attachment.uploadedByName || attachment.uploadedByEmail || 'Usuário' }}
+          </small>
+          <div class="entity-attachments__actions">
+            @if (attachment.hasContent) {
+              <button
+                type="button"
+                class="ui-button ui-button--secondary"
+                (click)="download(attachment)"
+              >
+                Baixar arquivo
+              </button>
+            }
+            @if (attachment.externalReference) {
+              <code>{{ attachment.externalReference }}</code>
+            }
+          </div>
+          @if (attachment.notes) {
+            <p>{{ attachment.notes }}</p>
+          }
+        </article>
+      }
+    </div>
+  }
+</section>

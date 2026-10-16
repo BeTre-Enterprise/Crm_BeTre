@@ -1,0 +1,422 @@
+<section class="activities-list">
+  <app-page-header
+    eyebrow="Operação"
+    title="Atividades"
+    description="Sua semana comercial em um só lugar: follow-ups, reuniões e tarefas que precisam de atenção."
+  >
+    <div actions class="activities-list__header-actions">
+      <a class="ui-button ui-button--secondary" routerLink="/app/activities/my-agenda">
+        Minha agenda
+      </a>
+      <a
+        class="ui-button ui-button--primary"
+        routerLink="/app/activities/new"
+        *appCan="'activities.write'"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Nova atividade
+      </a>
+    </div>
+  </app-page-header>
+
+  <app-entity-tabs
+    class="activities-list__tabs"
+    ariaLabel="Visualização de atividades"
+    [tabs]="viewTabs"
+    [active]="view"
+    (activeChange)="onViewChange($event)"
+  ></app-entity-tabs>
+
+  <p class="activities-list__view-hint">{{ viewHint() }}</p>
+
+  <app-activity-status-summary
+    [visibleCount]="totalCount()"
+    [openCount]="openCount()"
+    [highPriorityCount]="highPriorityCount()"
+    [ownerCount]="ownerCount()"
+  />
+
+  <form [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+    <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+      <app-select-field
+        controlId="activities-type"
+        label="Tipo"
+        emptyLabel="Todos"
+        [options]="typeOptions"
+        formControlName="type"
+      />
+
+      <app-select-field
+        controlId="activities-status"
+        label="Status"
+        emptyLabel="Todos"
+        [options]="statusOptions"
+        formControlName="status"
+      />
+
+      <app-select-field
+        controlId="activities-priority"
+        label="Prioridade"
+        emptyLabel="Todas"
+        [options]="priorityOptions"
+        formControlName="priority"
+      />
+
+      @if (auth.can('users.read')) {
+        <app-select-field
+          controlId="activities-owner"
+          label="Responsável"
+          emptyLabel="Todos os responsáveis"
+          [options]="ownerSelectOptions()"
+          formControlName="ownerId"
+        />
+      }
+
+      @if (view === 'week') {
+        <app-date-field
+          controlId="activities-week"
+          label="Semana"
+          formControlName="from"
+          (change)="syncWeekFromInput()"
+        />
+      } @else if (view === 'list') {
+        <app-date-field
+          controlId="activities-from"
+          label="De"
+          [max]="filtersForm.controls.to.value || null"
+          formControlName="from"
+        />
+
+        <app-date-field
+          controlId="activities-to"
+          label="Até"
+          [min]="filtersForm.controls.from.value || null"
+          formControlName="to"
+        />
+      }
+    </app-filter-bar>
+  </form>
+
+  @if (view === 'week') {
+    <div class="activities-weekbar" aria-label="Navegacao da semana">
+      <div class="activities-weekbar__copy">
+        <span>Semana exibida</span>
+        <strong>{{ weekRangeLabel() }}</strong>
+      </div>
+
+      <div class="activities-weekbar__actions">
+        <button type="button" class="ui-button ui-button--secondary" (click)="goToPreviousWeek()">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            aria-hidden="true"
+          >
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          Anterior
+        </button>
+        <button type="button" class="ui-button ui-button--secondary" (click)="goToCurrentWeek()">
+          Hoje
+        </button>
+        <button type="button" class="ui-button ui-button--secondary" (click)="goToNextWeek()">
+          Pr&oacute;xima
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+            aria-hidden="true"
+          >
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    @if (loading()) {
+      <app-loading-state message="Carregando a semana"></app-loading-state>
+    } @else if (errorMessage()) {
+      <app-error-state [message]="errorMessage()"></app-error-state>
+    } @else if (!showWeekGrid()) {
+      <!--
+        Sem a guarda, uma grade de sete dias por dez horas ocupa a tela inteira para dizer
+        "não há nada" — a informação menos útil possível no espaço mais caro da página.
+      -->
+      <app-empty-state [title]="emptyTitle()" [message]="emptyMessage()"></app-empty-state>
+    } @else if (viewport.isCompact()) {
+      <!--
+        No celular a grade vira uma agenda por dia. Espremer sete colunas de hora numa tela
+        de 360px produz um calendário que só funciona com zoom e arrasto lateral — e resolver
+        responsividade com scroll horizontal é adiar o problema, não resolvê-lo.
+      -->
+      <section class="activities-week-compact" aria-label="Agenda semanal">
+        @for (day of weekDays(); track day.toISOString()) {
+          @if (activitiesForDay(day).length > 0) {
+            <section class="activities-week-compact__day">
+              <header>
+                <span>{{ dayLabel(day) }}</span>
+                <strong>{{ day.getDate() }}</strong>
+              </header>
+              <ul>
+                @for (activity of activitiesForDay(day); track activity.id) {
+                  <li>
+                    @if (activity.id) {
+                      <a
+                        class="activities-week-compact__item"
+                        [routerLink]="['/app/activities', activity.id]"
+                      >
+                        <span class="activities-week-compact__time">{{
+                          activityTime(activity)
+                        }}</span>
+                        <span class="activities-week-compact__copy">
+                          <strong>
+                            @if (isPriorityVisible(activity)) {
+                              <span
+                                class="activities-list__priority"
+                                [attr.data-priority]="activity.priority"
+                                >{{ priorityMark(activity) }}</span
+                              >
+                              <span class="ui-sr-only">
+                                Prioridade {{ priorityLabel(activity) }}.
+                              </span>
+                            }
+                            {{ activity.subject }}
+                          </strong>
+                          <small
+                            >{{ typeLabel(activity.type) }} · {{ statusLabel(activity) }}</small
+                          >
+                        </span>
+                      </a>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      </section>
+    } @else {
+      <section class="activities-week" aria-label="Agenda semanal">
+        <div class="activities-week__grid">
+          <div class="activities-week__time-heading"></div>
+          @for (day of weekDays(); track day.toISOString()) {
+            <div class="activities-week__day-heading">
+              <span>{{ dayLabel(day) }}</span>
+              <strong>{{ day.getDate() }}</strong>
+            </div>
+          }
+
+          @for (hour of weekHours(); track hour) {
+            <div class="activities-week__time">{{ hour }}:00</div>
+            @for (day of weekDays(); track day.toISOString()) {
+              <div
+                class="activities-week__slot"
+                [class.activities-week__slot--clickable]="auth.can('activities.write')"
+                [attr.role]="auth.can('activities.write') ? 'button' : null"
+                [attr.tabindex]="auth.can('activities.write') ? 0 : null"
+                (click)="createAt(day, hour)"
+                (keydown.enter)="createAt(day, hour)"
+                (keydown.space)="$event.preventDefault(); createAt(day, hour)"
+              >
+                @for (activity of activitiesForHour(day, hour); track activity.id) {
+                  @if (activity.id) {
+                    <a
+                      class="activities-week__event"
+                      [attr.data-tone]="activityTone(activity)"
+                      [routerLink]="['/app/activities', activity.id]"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <span>{{ activityTime(activity) }}</span>
+                      <strong>{{ activity.subject }}</strong>
+                    </a>
+                  } @else {
+                    <article
+                      class="activities-week__event"
+                      [attr.data-tone]="activityTone(activity)"
+                    >
+                      <span>{{ activityTime(activity) }}</span>
+                      <strong>{{ activity.subject }}</strong>
+                    </article>
+                  }
+                }
+              </div>
+            }
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <app-data-table-shell
+      [loading]="loading()"
+      [empty]="visibleItems().length === 0"
+      [errorMessage]="errorMessage()"
+      [totalItems]="page()?.total ?? 0"
+      [page]="page()?.page ?? currentPage"
+      [pageSize]="page()?.pageSize ?? pageSize"
+      [sortBy]="sortBy"
+      [sortDir]="sortDir"
+      [emptyTitle]="emptyTitle()"
+      [emptyMessage]="emptyMessage()"
+      (pageChange)="changePage($event)"
+      (sortChange)="changeSort($event)"
+    >
+      @if (view === 'overdue' && totalCount() > 0) {
+        <div filters class="activities-alert">
+          {{ totalCount() }} atividades atrasadas precisam ser remarcadas, concluídas ou canceladas.
+        </div>
+      }
+
+      <table table>
+        <colgroup>
+          <col style="width: 31%" />
+          <col style="width: 8%" />
+          <col style="width: 12%" />
+          <col style="width: 12%" />
+          <col style="width: 22%" />
+          <col style="width: 7%" />
+          <col style="width: 12rem" />
+        </colgroup>
+        <thead>
+          <tr>
+            <th
+              app-sortable-header
+              column="subject"
+              [sortBy]="sortBy"
+              [sortDir]="sortDir"
+              (sortChange)="changeSort($event)"
+            >
+              Atividade
+            </th>
+            <th>Tipo</th>
+            <th>Status</th>
+            <th>Vencimento</th>
+            <th>Vínculo</th>
+            <th>Responsável</th>
+            <th class="activities-list__action-heading">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (activity of visibleItems(); track activity.id) {
+            <tr>
+              <td>
+                <div class="activities-list__activity-cell">
+                  <app-entity-avatar
+                    size="md"
+                    [initials]="typeLabel(activity.type).slice(0, 1)"
+                    [label]="typeLabel(activity.type)"
+                    [tone]="activityTone(activity)"
+                  />
+                  <div class="activities-list__activity-copy">
+                    <strong>
+                      @if (isPriorityVisible(activity)) {
+                        <!--
+                          Marca textual, não só cor: um `!!` é lido por quem não distingue
+                          vermelho de laranja e por quem está no sol olhando o celular.
+                        -->
+                        <span
+                          class="activities-list__priority"
+                          [attr.data-priority]="activity.priority"
+                          [attr.title]="'Prioridade ' + priorityLabel(activity)"
+                          >{{ priorityMark(activity) }}</span
+                        >
+                        <span class="ui-sr-only">
+                          Prioridade {{ priorityLabel(activity) }}.
+                        </span>
+                      }
+                      {{ activity.customLabel || activity.subject }}
+                    </strong>
+                    <span>{{ activity.body || relatedLabel(activity) }}</span>
+                    @if (isOverdue(activity)) {
+                      <span class="activities-list__overdue">{{ overdueLabel(activity) }}</span>
+                    }
+                    @if (recurrenceLabel(activity); as recurrence) {
+                      <span class="activities-list__recurrence">{{ recurrence }}</span>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td class="activities-list__text-cell">{{ typeLabel(activity.type) }}</td>
+              <td>
+                <app-status-pill [label]="statusLabel(activity)" [tone]="statusTone(activity)" />
+              </td>
+              <td class="activities-list__date-cell">
+                <strong>{{ activityTime(activity) }}</strong>
+                <span>{{ activityDateLabel(activity) }}</span>
+              </td>
+              <td class="activities-list__text-cell">{{ relatedLabel(activity) }}</td>
+              <td class="activities-list__owner-cell">
+                <app-owner-avatar
+                  [ownerId]="activity.ownerUserId"
+                  [label]="activity.ownerName || ownerLabel(activity.ownerUserId)"
+                  [email]="ownerEmail(activity.ownerUserId)"
+                  [roles]="ownerRoles(activity.ownerUserId)"
+                />
+              </td>
+              <td class="activities-list__action-cell">
+                @if (activity.id) {
+                  <app-action-button
+                    variant="table-link"
+                    label="Abrir"
+                    [link]="['/app/activities', activity.id]"
+                  />
+                }
+                @if (auth.can('activities.write') && activity.status === 'Open') {
+                  <app-action-button label="Iniciar" (pressed)="start(activity)" />
+                }
+                @if (
+                  auth.can('activities.complete') &&
+                  (activity.status === 'Open' || activity.status === 'InProgress')
+                ) {
+                  <app-action-button
+                    label="Concluir"
+                    tone="success"
+                    (pressed)="askToComplete(activity)"
+                  />
+                }
+                @if (auth.can('activities.write') && activity.id) {
+                  <app-action-button
+                    variant="table-link"
+                    label="Editar"
+                    [link]="['/app/activities', activity.id, 'edit']"
+                  />
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </app-data-table-shell>
+  }
+
+  <!--
+    Concluir pede o desfecho. Sem ele, "o cliente topou" e "liguei três vezes e ninguém
+    atendeu" gravam a mesma linha, e a distinção é irrecuperável depois.
+  -->
+  <app-confirm-dialog
+    [open]="completing() !== null"
+    title="Concluir atividade"
+    [message]="'Registre como \'' + (completing()?.subject || 'a atividade') + '\' terminou.'"
+    confirmText="Concluir"
+    [reasonOptions]="outcomeOptions"
+    reasonOptionsLabel="Resultado"
+    detailLabel="Notas do resultado (opcional)"
+    (decided)="confirmCompletion($event)"
+    (cancelled)="cancelCompletion()"
+  ></app-confirm-dialog>
+</section>

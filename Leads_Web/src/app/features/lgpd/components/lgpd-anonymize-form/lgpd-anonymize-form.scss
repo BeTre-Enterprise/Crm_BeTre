@@ -1,0 +1,113 @@
+.anonymize-form {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.anonymize-form__warning {
+  display: none;
+}
+
+.anonymize-form span,
+.scope-box span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.anonymize-form label {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.anonymize-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.scope-box {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: transparent;
+  padding: var(--space-4);
+}
+
+.scope-box h3 {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-strong);
+}
+
+.scope-box__options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.scope-box__options label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  padding: var(--space-3);
+}
+
+.scope-box__options label:has(input:checked) {
+  border-color: var(--color-brand-border-strong);
+  background: var(--color-brand-haze);
+}
+
+.scope-box__options small {
+  grid-column: 2;
+  color: var(--color-text-muted);
+  line-height: 1.4;
+}
+
+.scope-box__options strong {
+  color: var(--color-text-strong);
+}
+
+.acknowledgement {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  border: 1px solid var(--color-danger-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  padding: var(--space-3);
+}
+
+.anonymize-form__confirmation {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.8fr) minmax(22rem, 1.2fr) auto;
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.anonymize-form__confirmation > .ui-button {
+  min-width: 13rem;
+}
+
+@media (max-width: 920px) {
+  .anonymize-form__grid,
+  .scope-box__options,
+  .anonymize-form__confirmation {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .anonymize-form__confirmation > .ui-button {
+    width: 100%;
+  }
+}

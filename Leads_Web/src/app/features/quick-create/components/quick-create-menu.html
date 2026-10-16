@@ -1,0 +1,24 @@
+@if (available().length > 0) {
+  <div class="quick-menu" data-tour="quick-create">
+    <button
+      type="button"
+      class="quick-menu__trigger"
+      [attr.aria-haspopup]="single() ? null : 'menu'"
+      [attr.aria-expanded]="single() ? null : open()"
+      (click)="trigger()"
+    >
+      <span aria-hidden="true">+</span>
+      <span>{{ single() ? 'Criar ' + label(single()!).toLowerCase() : 'Criar' }}</span>
+    </button>
+
+    @if (open() && !single()) {
+      <div class="quick-menu__list" role="menu">
+        @for (kind of available(); track kind) {
+          <button type="button" class="quick-menu__item" role="menuitem" (click)="choose(kind)">
+            {{ label(kind) }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+}

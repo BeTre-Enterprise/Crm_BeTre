@@ -1,0 +1,30 @@
+.meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.meter__track {
+  width: 3.25rem;
+  height: 0.25rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-elev);
+}
+
+.meter--full .meter__track {
+  width: auto;
+  flex: 1;
+}
+
+.meter__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--color-brand);
+  transition: width var(--motion-base) var(--motion-ease-out);
+}
+
+.meter__value {
+  font-variant-numeric: tabular-nums;
+}

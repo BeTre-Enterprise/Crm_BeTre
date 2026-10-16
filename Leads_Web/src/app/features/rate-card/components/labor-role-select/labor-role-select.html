@@ -1,0 +1,16 @@
+<app-form-field class="labor-role-select" [label]="label" [controlId]="id">
+  <app-listbox
+    [controlId]="id"
+    [options]="listboxOptions()"
+    [value]="value"
+    [disabled]="disabled || loading()"
+    (valueChange)="changed($event)"
+  />
+</app-form-field>
+
+@if (!loading() && roles().length === 0) {
+  <p class="labor-role-select__empty">
+    Nenhum papel cadastrado.
+    <a href="/app/labor-roles/new">Cadastrar papel</a>
+  </p>
+}

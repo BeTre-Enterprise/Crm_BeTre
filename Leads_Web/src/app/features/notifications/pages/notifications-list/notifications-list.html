@@ -1,0 +1,129 @@
+<app-page-header
+  eyebrow="Notificações"
+  title="Central de notificações"
+  description="Avisos que pedem a sua atenção. O que você precisa fazer está em Minha operação."
+>
+  <div actions class="notifications-list__header-actions">
+    <button
+      type="button"
+      class="ui-button ui-button--secondary"
+      (click)="togglePreferences()"
+      [attr.aria-expanded]="preferencesOpen()"
+      aria-controls="notification-preferences"
+    >
+      Preferências
+    </button>
+    <button
+      type="button"
+      class="ui-button ui-button--primary"
+      (click)="markAllRead()"
+      [disabled]="markingAll()"
+    >
+      {{ markingAll() ? 'Marcando...' : 'Marcar todas como lidas' }}
+    </button>
+  </div>
+</app-page-header>
+
+@if (preferencesOpen()) {
+  <!--
+    Preferência por categoria, não por tipo: doze interruptores não são configuração, são um
+    formulário que ninguém preenche.
+  -->
+  <section
+    id="notification-preferences"
+    class="notifications-list__preferences"
+    aria-label="Preferências de notificação"
+  >
+    <header>
+      <h2>O que chega no sino</h2>
+      <p>
+        A ausência de escolha usa o padrão do sistema. Sinais do funil vêm desligados porque a fila
+        de Minha operação já os mostra sem interromper.
+      </p>
+    </header>
+
+    <ul>
+      @for (preference of preferences(); track preference.category) {
+        <li>
+          <div>
+            <strong>{{ preference.category ? categoryLabel(preference.category) : '' }}</strong>
+            @if (preference.isMandatory) {
+              <span class="notifications-list__mandatory">Sempre ativo</span>
+            }
+          </div>
+
+          @if (preference.isMandatory) {
+            <!--
+              Sem interruptor: quem consegue desligar o aviso de que a sessão dele caiu por
+              suspeita de roubo perde justamente o alerta que existe para protegê-lo.
+            -->
+            <span class="notifications-list__mandatory-hint">Alerta de segurança da conta</span>
+          } @else {
+            <label class="notifications-list__switch">
+              <input
+                type="checkbox"
+                [checked]="preference.isEnabled"
+                [disabled]="savingPreference() === preference.category"
+                (change)="setPreference(preference, !preference.isEnabled)"
+              />
+              <span>{{ preference.isEnabled ? 'Recebendo' : 'Silenciado' }}</span>
+            </label>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<app-data-table-shell
+  [loading]="loading()"
+  [errorMessage]="errorMessage()"
+  [empty]="!groups().length"
+  [totalItems]="page()?.total ?? 0"
+  [page]="currentPage"
+  [pageSize]="pageSize"
+  emptyTitle="Nada por aqui"
+  emptyMessage="Você está em dia com os avisos deste recorte."
+  (pageChange)="goToPage($event)"
+>
+  <div filters class="notifications-list__filters">
+    <div class="notifications-list__filter-group" role="group" aria-label="Filtrar por leitura">
+      <button type="button" [class.is-active]="isRead === null" (click)="setReadFilter(null)">
+        Todas
+      </button>
+      <button type="button" [class.is-active]="isRead === false" (click)="setReadFilter(false)">
+        Não lidas
+      </button>
+      <button type="button" [class.is-active]="isRead === true" (click)="setReadFilter(true)">
+        Lidas
+      </button>
+    </div>
+
+    <div class="notifications-list__filter-group" role="group" aria-label="Filtrar por categoria">
+      <button type="button" [class.is-active]="isCategoryActive(null)" (click)="setCategory(null)">
+        Tudo
+      </button>
+      @for (option of categoryOptions; track option.value) {
+        <button
+          type="button"
+          [class.is-active]="isCategoryActive(option.value)"
+          [attr.title]="option.hint"
+          (click)="setCategory(option.value)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div table class="notifications-list__items">
+    @for (group of groups(); track group.key) {
+      <app-notification-item
+        [notification]="group.primary"
+        [groupCount]="group.items.length"
+        [markingRead]="markingReadId() === group.primary.id"
+        (markRead)="markRead($event)"
+      ></app-notification-item>
+    }
+  </div>
+</app-data-table-shell>

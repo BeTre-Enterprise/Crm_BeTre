@@ -1,0 +1,30 @@
+<tr>
+  <td>
+    <app-date-time-value [value]="log.occurredAt" />
+  </td>
+  <td>
+    <strong class="audit-action" [attr.data-tone]="tone">{{ log.action }}</strong>
+    <span>{{ log.requestId || 'Sem Request ID' }}</span>
+  </td>
+  <td>
+    <strong>{{ log.actorEmail || 'Sistema' }}</strong>
+    <span>{{ log.actorUserId || 'Sem usuário vinculado' }}</span>
+  </td>
+  <td>
+    <strong>{{ log.entityType }}</strong>
+    <span>{{ log.entityId || 'Sem entidade específica' }}</span>
+  </td>
+  <td>
+    <span>{{ log.ip || '-' }}</span>
+  </td>
+  <td>
+    @if (entityLink; as link) {
+      <app-action-button variant="table-link" [label]="link.label" [link]="link.commands" />
+    } @else {
+      <span>-</span>
+    }
+  </td>
+  <td>
+    <app-action-button variant="table-link" label="Detalhe" (pressed)="openDetail()" />
+  </td>
+</tr>

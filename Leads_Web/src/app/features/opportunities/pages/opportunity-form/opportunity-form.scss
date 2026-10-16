@@ -1,0 +1,95 @@
+.opportunity-form-page {
+  display: grid;
+  max-width: 1280px;
+  gap: var(--space-5);
+  margin: 0 auto;
+}
+
+.opportunity-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.opportunity-form__section {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.opportunity-form__section header span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.opportunity-form__section header h2 {
+  margin: var(--space-1) 0;
+  color: var(--color-text-strong);
+  font-size: 1.1rem;
+}
+
+.opportunity-form__section header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.opportunity-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.opportunity-form__grid--commercial {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.opportunity-form footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.opportunity-form__percent-control {
+  position: relative;
+  display: grid;
+}
+
+.opportunity-form__percent-control input {
+  padding-right: 2.5rem;
+}
+
+.opportunity-form__percent-control span {
+  position: absolute;
+  top: 50%;
+  right: var(--space-3);
+  color: var(--color-text-muted);
+  font-weight: 800;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 980px) {
+  .opportunity-form__grid,
+  .opportunity-form__grid--commercial {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .opportunity-form__section {
+    padding: var(--space-4);
+  }
+
+  .opportunity-form footer {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,80 @@
+﻿.rate-hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 2% 0%, var(--color-brand-haze-strong), transparent 34%),
+    var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: 1.35rem;
+}
+
+.rate-hero span,
+.detail-card span {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.rate-hero h1 {
+  margin: 0.3rem 0;
+}
+
+.rate-hero p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.rate-hero__actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+
+.detail-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: 1rem;
+}
+
+.detail-card strong,
+.detail-card app-money-value {
+  display: block;
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 1000px) {
+  .rate-hero,
+  .rate-hero__actions,
+  .detail-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+.rate-hero__notes {
+  margin-top: 0.5rem;
+  font-style: italic;
+}
+
+.rate-note {
+  margin: 0 0 1rem;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  padding: 0.75rem 1rem;
+  color: var(--color-text-muted);
+}

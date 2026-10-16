@@ -1,0 +1,48 @@
+<div class="lead-score">
+  <button
+    type="button"
+    class="lead-score__trigger"
+    [attr.aria-expanded]="open()"
+    [attr.aria-label]="'Ver como o score ' + score() + ' foi calculado'"
+    (click)="toggle()"
+  >
+    <strong>{{ score() }}</strong>
+    <span aria-hidden="true">?</span>
+  </button>
+
+  @if (open()) {
+    <div class="lead-score__panel" role="dialog" aria-label="Composição do score">
+      <header>
+        <strong>Como este score foi calculado</strong>
+        <button type="button" aria-label="Fechar composição do score" (click)="close()">×</button>
+      </header>
+
+      @if (loading()) {
+        <p class="lead-score__state">Carregando a composição...</p>
+      } @else if (failed()) {
+        <p class="lead-score__state" role="alert">
+          Não foi possível carregar a composição agora.
+        </p>
+      } @else if (explanation(); as detail) {
+        <ul class="lead-score__components">
+          @for (item of detail.components; track item.component) {
+            <li>
+              <div class="lead-score__component-head">
+                <span>{{ componentLabel(item.component) }}</span>
+                <!-- "12 pontos" não diz nada sem o teto: 12 de 15 e 12 de 25 são leituras
+                     opostas do mesmo número. -->
+                <strong>{{ item.points }} / {{ item.maxPoints }}</strong>
+              </div>
+              <p>{{ item.reason }}</p>
+            </li>
+          }
+        </ul>
+
+        <footer>
+          <span>Total {{ detail.total }} de {{ detail.maxTotal }}</span>
+          <small>Regras v{{ detail.version }}</small>
+        </footer>
+      }
+    </div>
+  }
+</div>

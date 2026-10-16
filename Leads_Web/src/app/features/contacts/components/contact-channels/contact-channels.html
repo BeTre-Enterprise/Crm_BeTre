@@ -1,0 +1,23 @@
+@if (channels().length) {
+  <ul class="contact-channels" aria-label="Canais do contato">
+    @for (channel of channels(); track channel.kind) {
+      <li class="contact-channels__item">
+        <span class="contact-channels__label">{{ channel.label }}</span>
+        <span class="contact-channels__value">{{ channel.value }}</span>
+        <a
+          class="ui-button ui-button--secondary contact-channels__action"
+          [href]="channel.href"
+          [attr.target]="channel.external ? '_blank' : null"
+          [attr.rel]="channel.external ? 'noreferrer' : null"
+          [attr.aria-label]="channel.action + ' — ' + channel.label + ' ' + channel.value"
+        >
+          {{ channel.action }}
+        </a>
+      </li>
+    }
+  </ul>
+} @else {
+  <p class="contact-channels__empty">
+    Sem canal cadastrado. Sem e-mail ou telefone, este contato não é acionável.
+  </p>
+}

@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.work-queue {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--space-3);
+  list-style: none;
+}
+
+.work-queue__item {
+  display: grid;
+  align-items: start;
+  gap: var(--space-3);
+  grid-template-columns: minmax(8rem, auto) minmax(0, 1fr) auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-4);
+}
+
+.work-queue__lead {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.work-queue__type {
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.work-queue__copy {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.work-queue__title {
+  color: var(--color-text-strong);
+  font-size: 0.95rem;
+  font-weight: 760;
+}
+
+.work-queue__context {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+}
+
+.work-queue__reason {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text);
+  font-size: 0.84rem;
+}
+
+.work-queue__meta {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: end;
+  white-space: nowrap;
+}
+
+.work-queue__aging {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+/*
+ * No celular a linha empilha. Manter as três colunas espremidas deixaria o motivo — a parte
+ * que faz a fila valer a pena — numa coluna de dois centímetros.
+ */
+@media (max-width: 760px) {
+  .work-queue__item {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .work-queue__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .work-queue__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    justify-items: stretch;
+  }
+
+  .work-queue__meta .ui-button {
+    min-height: 2.75rem;
+  }
+}

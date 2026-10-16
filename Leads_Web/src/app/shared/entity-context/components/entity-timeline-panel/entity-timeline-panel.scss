@@ -1,0 +1,256 @@
+.entity-panel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent),
+    var(--color-surface);
+  padding: var(--space-5);
+  box-shadow: 0 18px 50px var(--color-shadow-soft);
+}
+
+.entity-panel__header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.entity-panel__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entity-panel__header h2 {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-strong);
+}
+
+.entity-timeline__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entity-timeline__filters,
+.entity-timeline__composer {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+.entity-timeline__filters {
+  grid-template-columns: repeat(2, minmax(180px, 1fr));
+}
+
+.entity-timeline__composer-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.entity-timeline label {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.entity-timeline label span {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.entity-timeline input,
+.entity-timeline select,
+.entity-timeline textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  padding: 0.65rem 0.75rem;
+}
+
+.entity-timeline textarea {
+  min-height: 92px;
+  resize: vertical;
+}
+
+.entity-timeline input:focus-visible,
+.entity-timeline select:focus-visible,
+.entity-timeline textarea:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.entity-timeline__composer footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.entity-timeline__item {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.entity-timeline__rail {
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: var(--color-accent);
+  box-shadow: 0 0 0 4px var(--color-brand-haze-strong);
+}
+
+.entity-timeline__item article {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-brand-haze), var(--color-surface-elev));
+}
+
+.entity-timeline__item header,
+.entity-timeline__item footer,
+.entity-panel__pager {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.entity-timeline__item header {
+  justify-content: space-between;
+}
+
+.entity-timeline__source {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-text);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.entity-timeline__item time,
+.entity-timeline__item footer {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.entity-timeline__item h3 {
+  margin: var(--space-2) 0 var(--space-1);
+  color: var(--color-text-strong);
+  font-size: 1rem;
+}
+
+.entity-timeline__item p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.5;
+}
+
+.entity-timeline__item footer {
+  margin-top: var(--space-3);
+}
+
+.entity-panel__pager {
+  justify-content: flex-end;
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 760px) {
+  .entity-panel {
+    padding: var(--space-4);
+  }
+
+  .entity-timeline__filters,
+  .entity-timeline__composer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.entity-timeline__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/**
+ * O recorte por proximidade.
+ *
+ * O cabeçalho é onde a leitura para quando alguém procura "o que aconteceu depois da
+ * reunião" — por isso ele gruda no topo enquanto o grupo rola.
+ */
+.entity-timeline__group + .entity-timeline__group {
+  margin-top: var(--space-5);
+}
+
+.entity-timeline__group-label {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-raised);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-1) 0;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/**
+ * As três naturezas.
+ *
+ * Fato constatado, interação registrada e documento pedem leituras diferentes. A cor sai da
+ * borda esquerda e o glifo acompanha — cor sozinha não é sinal para quem não a distingue.
+ */
+.entity-timeline__item[data-kind='fact'] {
+  --timeline-accent: var(--color-border-strong);
+}
+
+.entity-timeline__item[data-kind='interaction'] {
+  --timeline-accent: var(--color-brand);
+}
+
+.entity-timeline__item[data-kind='document'] {
+  --timeline-accent: var(--color-info);
+}
+
+.entity-timeline__glyph {
+  color: var(--timeline-accent, var(--color-border-strong));
+  font-size: 0.7rem;
+  line-height: 1.6;
+}
+
+.entity-timeline__kind {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.entity-timeline__rollup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.entity-timeline__item h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-md);
+}

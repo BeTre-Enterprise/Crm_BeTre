@@ -1,0 +1,66 @@
+<section class="estimate-editor">
+  <div class="estimate-editor__header">
+    <div>
+      <p>Linhas</p>
+      <h3>Composição por papel</h3>
+      <span
+        >Selecione papéis com preço vigente na Tabela de preços para calcular a estimativa.</span
+      >
+    </div>
+    @if (!readonlyMode) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="addLine()">
+        Adicionar linha
+      </button>
+    }
+  </div>
+
+  @if (!laborRoles.length && !readonlyMode) {
+    <app-empty-state
+      title="Nenhum papel cadastrado"
+      message="Cadastre papéis de trabalho antes de montar a composição da estimativa."
+    >
+      <a action class="ui-button ui-button--secondary" routerLink="/app/labor-roles/new">
+        Cadastrar papel
+      </a>
+    </app-empty-state>
+  } @else if (!lines.length) {
+    <app-inline-message message="Nenhuma linha adicionada." />
+  }
+
+  <div class="estimate-lines">
+    @for (line of lines.controls; track $index; let index = $index) {
+      <div class="estimate-line" [formGroup]="line">
+        <app-select-field
+          [controlId]="'estimate-role-' + index"
+          label="Papel"
+          [options]="laborRoleOptions()"
+          formControlName="laborRoleId"
+        />
+        <app-text-field
+          [controlId]="'estimate-description-' + index"
+          label="Descrição"
+          placeholder="Ex.: Discovery e arquitetura"
+          [readOnly]="readonlyMode"
+          formControlName="description"
+        />
+        <app-text-field
+          [controlId]="'estimate-hours-' + index"
+          label="Horas"
+          type="number"
+          [min]="0"
+          [readOnly]="readonlyMode"
+          formControlName="hours"
+        />
+        @if (!readonlyMode) {
+          <button
+            type="button"
+            class="ui-button ui-button--danger estimate-line__remove"
+            (click)="removeLine(index)"
+          >
+            Remover
+          </button>
+        }
+      </div>
+    }
+  </div>
+</section>

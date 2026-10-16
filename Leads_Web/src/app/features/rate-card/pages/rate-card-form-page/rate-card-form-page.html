@@ -1,0 +1,19 @@
+<app-page-header
+  eyebrow="Tabela de preços"
+  [title]="editing ? 'Editar preço' : 'Novo preço'"
+  description="Defina valor por hora, moeda e vigência sem sobrepor períodos do mesmo papel."
+/>
+
+@if (loading()) {
+  <div class="form-shell">Carregando preço...</div>
+} @else {
+  <div class="form-shell">
+    <app-rate-card-form
+      [rate]="rate()"
+      [saving]="saving()"
+      [apiErrors]="apiErrors()"
+      (submitted)="save($event)"
+      (cancelled)="cancel()"
+    />
+  </div>
+}

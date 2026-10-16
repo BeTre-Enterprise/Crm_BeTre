@@ -1,0 +1,123 @@
+﻿.audit-detail-hero {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  max-width: 1280px;
+  margin: 0 auto var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at top left, var(--color-brand-haze-strong), transparent 30rem),
+    var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4) var(--space-5);
+}
+
+.audit-detail-hero h2 {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--color-text-strong);
+  font-size: 1.55rem;
+}
+
+.audit-detail-hero p {
+  margin: 0;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.audit-action {
+  display: inline-flex;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+}
+
+.audit-action[data-tone='danger'] {
+  background: var(--color-danger-muted);
+  color: var(--color-danger);
+}
+
+.audit-action[data-tone='warning'] {
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+}
+
+.audit-action[data-tone='success'] {
+  background: var(--color-success-muted);
+  color: var(--color-success);
+}
+
+.audit-action[data-tone='info'] {
+  background: var(--color-info-muted);
+  color: var(--color-info);
+}
+
+.audit-detail-grid {
+  display: grid;
+  max-width: 1280px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 auto var(--space-4);
+}
+
+.audit-detail-grid article {
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.audit-detail-grid span {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.audit-detail-grid strong {
+  display: block;
+  margin-top: var(--space-2);
+  overflow-wrap: anywhere;
+}
+
+.audit-detail-grid small {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.audit-json-grid {
+  display: grid;
+  max-width: 1280px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0 auto;
+}
+
+.audit-json-grid app-json-viewer:first-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 980px) {
+  .audit-detail-hero {
+    flex-direction: column;
+  }
+
+  .audit-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-json-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .audit-json-grid app-json-viewer:first-child {
+    grid-column: auto;
+  }
+}

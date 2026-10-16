@@ -1,0 +1,446 @@
+/*
+ * Camada 2 — Tokens semânticos
+ * ---------------------------------------------------------------------------
+ * O que os componentes consomem. Cada token descreve um **papel na interface**
+ * (superfície, texto, borda, ação, estado), nunca uma aparência: não existe
+ * `--color-dark-bg` nem `--color-light-text`. É essa neutralidade que permite ao
+ * tema claro remapear os mesmos nomes sem tocar em componente.
+ *
+ * Regra: componente referencia token semântico. Se um componente precisa de um
+ * valor que não existe aqui, o valor entra aqui — não em hex dentro do `.scss`.
+ *
+ * Como o tema é escolhido:
+ *   :root                      → escuro (padrão do produto)
+ *   [data-theme='light']       → claro, escolhido pelo usuário
+ *   [data-theme='dark']        → escuro, escolhido pelo usuário
+ *   [data-theme='system']      → segue prefers-color-scheme
+ *
+ * O atributo é aplicado antes da primeira pintura pelo script de bootstrap em
+ * `index.html`, e mantido por `ThemeService`.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Tokens independentes de tema
+ * ------------------------------------------------------------------ */
+
+:root {
+  /* === Tipografia === */
+  --font-display:
+    'Hanken Grotesk', 'Helvetica Neue', Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-body:
+    Inter, 'Helvetica Neue', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', sans-serif;
+
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-md: 0.875rem;
+  --font-size-lg: 1rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+
+  font-family: var(--font-body);
+
+  /* === Raio === */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* === Espaçamento === */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 1.75rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* === Movimento ===
+     Três durações bastam: micro-interação, transição de estado e entrada de
+     overlay. Mais que isso vira inconsistência sem ganho perceptível. */
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 240ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0.2, 1);
+  --motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* === Camadas ===
+     Escala fechada. Um `z-index: 9999` avulso é sintoma de que a camada certa
+     não foi escolhida, não de que a interface precisa de mais uma.
+
+     Cada token é uma faixa, não um valor único. Um painel que precisa ficar
+     acima do próprio scrim usa `calc(var(--z-x) + 1)` — sobe um degrau dentro
+     da faixa em vez de invadir a de cima. Dentro de uma sobreposição que já
+     criou contexto de empilhamento, os filhos voltam para `--z-base`. */
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-sidebar: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+
+  /* === Densidade ===
+     A UI é operacional: listas longas, formulários densos. `compact` é o padrão;
+     o breakpoint de toque afrouxa o respiro. */
+  --density-row-gap: var(--space-2);
+  --density-section-gap: var(--space-5);
+  --density-page-padding: var(--space-6);
+}
+
+/* ------------------------------------------------------------------ *
+ * Paletas por tema
+ * ------------------------------------------------------------------ */
+
+@mixin dark-tokens {
+  color-scheme: dark;
+
+  /* === Marca aplicada à interface === */
+  --color-brand: var(--brand-violet-400);
+  --color-brand-strong: var(--brand-violet-300);
+  --color-brand-contrast: var(--brand-white);
+  --color-brand-soft: var(--brand-violet-900);
+  --color-brand-deep: var(--brand-violet-950);
+  --color-brand-text: var(--brand-violet-200);
+  /* Marca translúcida, em degraus de intensidade.
+     `haze`/`haze-strong` já existiam; `haze-soft` e os dois de borda nasceram para absorver
+     os 54 pontos que escreviam a mesma marca à mão, cada um com o seu alfa
+     (0.02, 0.035, 0.08, 0.1, 0.11, 0.12, 0.13, 0.14, 0.16, 0.18, 0.22, 0.24, 0.26, 0.28,
+     0.3, 0.34, 0.36, 0.38, 0.42, 0.55 — vinte valores para três papéis reais). */
+  --color-brand-haze-soft: rgb(141 114 201 / 6%);
+  --color-brand-haze: rgb(141 114 201 / 14%);
+  --color-brand-haze-strong: rgb(141 114 201 / 24%);
+  --color-brand-border: rgb(141 114 201 / 26%);
+  --color-brand-border-strong: rgb(141 114 201 / 42%);
+  --color-brand-shadow: rgb(60 49 86 / 50%);
+
+  --color-accent: var(--brand-violet-400);
+  --color-accent-muted: rgb(141 114 201 / 18%);
+  --color-focus-ring: var(--brand-violet-300);
+
+  /* === Superfícies ===
+     No escuro, elevar é clarear. */
+  --color-surface: var(--brand-ink-900);
+  --color-surface-muted: var(--brand-ink-950);
+  --color-surface-elev: var(--brand-ink-850);
+  --color-surface-elev-2: var(--brand-ink-750);
+  --color-surface-hover: rgb(255 255 255 / 3.5%);
+  --color-surface-active: rgb(255 255 255 / 6%);
+  /* Superfície fixa que precisa deixar o conteúdo passar por trás: cabeçalho, popover. */
+  --color-surface-translucent: rgb(20 19 24 / 92%);
+  --color-overlay: rgb(0 0 0 / 60%);
+
+  /* === Bordas === */
+  --color-border: var(--brand-ink-600);
+  --color-border-strong: var(--brand-ink-700);
+  --color-border-interactive: var(--brand-ink-500);
+  --color-divider: rgb(255 255 255 / 6%);
+
+  /* === Texto === */
+  --color-text-strong: var(--brand-paper-50);
+  --color-text: var(--brand-mist-300);
+  --color-text-muted: var(--brand-mist-400);
+  --color-text-faint: var(--brand-mist-500);
+  --color-text-on-accent: var(--brand-white);
+  /* As cores de etapa do funil são claras nos dois temas — nenhuma delas sustenta texto
+     branco (o melhor caso dá 3.90:1). Sobre elas, o texto é tinta. */
+  --color-text-on-light-accent: var(--brand-ink-950);
+
+  /* === Estados === */
+  --color-success: var(--brand-green-400);
+  --color-success-text: var(--brand-green-300);
+  --color-success-muted: var(--brand-green-900);
+
+  --color-warning: var(--brand-amber-400);
+  --color-warning-text: var(--brand-amber-300);
+  --color-warning-muted: var(--brand-amber-900);
+
+  --color-danger: var(--brand-red-400);
+  --color-danger-text: var(--brand-red-300);
+  --color-danger-muted: var(--brand-red-900);
+
+  --color-info: var(--brand-blue-400);
+  --color-info-text: var(--brand-blue-300);
+  --color-info-muted: var(--brand-blue-900);
+
+  --color-neutral-text: var(--brand-mist-400);
+
+  /* Estado translúcido: fundo de realce e borda de um bloco com significado (sucesso, alerta,
+     erro, informação, neutro). Os valores crus que existiam espalhados eram literalmente esta
+     paleta reescrita à mão — `rgba(78, 201, 166, …)` é `--brand-green-400`, `rgba(226, 107,
+     107, …)` é `--brand-red-400`, e assim por diante. */
+  --color-success-haze: rgb(78 201 166 / 12%);
+  --color-success-haze-strong: rgb(78 201 166 / 22%);
+  --color-success-border: rgb(78 201 166 / 26%);
+
+  --color-warning-haze: rgb(232 181 98 / 12%);
+  --color-warning-haze-strong: rgb(232 181 98 / 22%);
+  --color-warning-border: rgb(232 181 98 / 26%);
+
+  --color-danger-haze: rgb(226 107 107 / 12%);
+  --color-danger-haze-strong: rgb(226 107 107 / 22%);
+  --color-danger-border: rgb(226 107 107 / 26%);
+
+  --color-info-haze: rgb(125 163 217 / 12%);
+  --color-info-haze-strong: rgb(125 163 217 / 22%);
+  --color-info-border: rgb(125 163 217 / 26%);
+
+  --color-neutral-haze: rgb(165 157 175 / 12%);
+  --color-neutral-haze-strong: rgb(165 157 175 / 22%);
+  --color-neutral-border: rgb(165 157 175 / 26%);
+
+  /* === Elevação ===
+     No escuro, profundidade vem do realce interno e de sombra difusa. */
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 3%) inset;
+  --shadow-md: 0 18px 40px rgb(0 0 0 / 50%), 0 0 0 1px var(--color-border);
+  --shadow-cinetic: 0 1px 0 rgb(255 255 255 / 4%) inset, 0 12px 32px rgb(0 0 0 / 40%);
+
+  /* A COR de uma sombra, não a sua geometria.
+     Os componentes desenham a própria sombra (deslocamento e desfoque variam com o que
+     está elevado — um popover não é um card), mas a cor precisa vir daqui: `rgba(0,0,0,.5)`
+     escrito no componente é preto puro nos DOIS temas, e sobre papel isso é uma mancha, não
+     profundidade. Três degraus cobrem os 18 usos que existiam espalhados. */
+  --color-shadow-soft: rgb(0 0 0 / 28%);
+  --color-shadow: rgb(0 0 0 / 40%);
+  --color-shadow-strong: rgb(0 0 0 / 58%);
+
+  /* Brilho de topo e fio de borda sobre superfície elevada.
+     No escuro é luz (branco a baixa opacidade); no claro precisa ser o oposto — branco sobre
+     papel não aparece. Era `rgba(255,255,255,.018)` em 13 componentes, invisível no claro. */
+  --color-sheen: rgb(255 255 255 / 2%);
+  --color-sheen-border: rgb(255 255 255 / 5.5%);
+
+  /* Superfície translúcida de painel destacado: deixa o fundo passar sem virar vidro. */
+  --color-surface-veil: rgb(20 19 24 / 72%);
+
+  /* Sobre a arte fixa da tela de entrada.
+     Esta é a única superfície do produto que não muda com o tema — a arte é a mesma no claro
+     e no escuro —, então estes tokens são deliberadamente idênticos nos dois blocos. */
+  /* Superficie de vitrine da marca — o painel da tela de entrada.
+     Deliberadamente IGUAL nos dois temas, como os `--color-on-brand*` que escrevem sobre ela.
+     O herao usava `--color-brand-soft`/`--color-brand-deep`, que no tema claro sao quase
+     brancos: o fundo clareava, o texto continuava branco, e o titulo, o selo e os quatro itens
+     de destaque sumiam. Vitrine nao e cromo de aplicacao — ela nao acompanha o tema, ela E a
+     marca; quem acompanha o tema e o formulario ao lado. */
+
+  /* Paleta categorica das etapas do funil.
+     Sete degraus porque um funil comercial raramente passa disso, e porque repetir cor a cada
+     sete etapas e melhor que gerar matizes proximos que ninguem distingue. Era um array de hex
+     dentro do componente de kanban - invisivel para o gate de cores, que so varre `.scss`, e
+     igualmente cego ao tema. */
+  --color-stage-1: #8d72c9;
+  --color-stage-2: #60a5fa;
+  --color-stage-3: #f59e0b;
+  --color-stage-4: #34d399;
+  --color-stage-5: #9ca3af;
+  --color-stage-6: #f87171;
+  --color-stage-7: #a78bfa;
+  --color-stage-1-haze: rgb(141 114 201 / 18%);
+  --color-stage-2-haze: rgb(96 165 250 / 18%);
+  --color-stage-3-haze: rgb(245 158 11 / 18%);
+  --color-stage-4-haze: rgb(52 211 153 / 18%);
+  --color-stage-5-haze: rgb(156 163 175 / 18%);
+  --color-stage-6-haze: rgb(248 113 113 / 18%);
+  --color-stage-7-haze: rgb(167 139 250 / 18%);
+
+  --color-brand-canvas: #3c3156;
+  --color-brand-canvas-deep: #231c33;
+
+  --color-on-brand: rgb(255 255 255 / 90%);
+  --color-on-brand-muted: rgb(255 255 255 / 70%);
+  --color-on-brand-faint: rgb(255 255 255 / 60%);
+  --color-on-brand-veil: rgb(255 255 255 / 15%);
+}
+
+@mixin light-tokens {
+  color-scheme: light;
+
+  /* === Marca aplicada à interface ===
+     Sobre papel, o roxo oficial médio é a ação; o profundo é o realce. Não é a
+     inversão do tema escuro — lá o papel de ação cabe a um degrau mais claro. */
+  --color-brand: var(--brand-violet-600);
+  --color-brand-strong: var(--brand-violet-900);
+  --color-brand-contrast: var(--brand-white);
+  --color-brand-soft: var(--brand-violet-100);
+  --color-brand-deep: var(--brand-violet-50);
+  --color-brand-text: var(--brand-violet-700);
+  /* Sobre papel a mesma marca precisa de menos alfa para ler igual — ver o bloco escuro. */
+  --color-brand-haze-soft: rgb(103 81 150 / 4%);
+  --color-brand-haze: rgb(103 81 150 / 8%);
+  --color-brand-haze-strong: rgb(103 81 150 / 16%);
+  --color-brand-border: rgb(103 81 150 / 20%);
+  --color-brand-border-strong: rgb(103 81 150 / 34%);
+  --color-brand-shadow: rgb(60 49 86 / 18%);
+
+  --color-accent: var(--brand-violet-600);
+  --color-accent-muted: rgb(103 81 150 / 12%);
+  --color-focus-ring: var(--brand-violet-600);
+
+  /* === Superfícies ===
+     No claro, elevar é aproximar do branco: a página é papel, o card é branco. */
+  --color-surface: var(--brand-white);
+  --color-surface-muted: var(--brand-paper-100);
+  --color-surface-elev: var(--brand-slate-50);
+  --color-surface-elev-2: var(--brand-slate-75);
+  --color-surface-hover: rgb(60 49 86 / 5%);
+  --color-surface-active: rgb(60 49 86 / 9%);
+  --color-surface-translucent: rgb(255 255 255 / 92%);
+  --color-overlay: rgb(13 13 13 / 45%);
+
+  /* === Bordas === */
+  --color-border: var(--brand-slate-100);
+  --color-border-strong: var(--brand-slate-200);
+  --color-border-interactive: var(--brand-slate-400);
+  --color-divider: rgb(13 13 13 / 8%);
+
+  /* === Texto === */
+  --color-text-strong: var(--brand-slate-900);
+  --color-text: var(--brand-slate-700);
+  --color-text-muted: var(--brand-slate-600);
+  --color-text-faint: var(--brand-slate-500);
+  --color-text-on-accent: var(--brand-white);
+  /* As cores de etapa do funil são claras nos dois temas — nenhuma delas sustenta texto
+     branco (o melhor caso dá 3.90:1). Sobre elas, o texto é tinta. */
+  --color-text-on-light-accent: var(--brand-ink-950);
+
+  /* === Estados ===
+     Os degraus claros de estado são mais saturados e escuros: sobre papel, o
+     verde-menta do tema escuro seria ilegível. */
+  --color-success: var(--brand-green-600);
+  --color-success-text: var(--brand-green-700);
+  --color-success-muted: var(--brand-green-100);
+
+  --color-warning: var(--brand-amber-600);
+  --color-warning-text: var(--brand-amber-700);
+  --color-warning-muted: var(--brand-amber-100);
+
+  --color-danger: var(--brand-red-600);
+  --color-danger-text: var(--brand-red-700);
+  --color-danger-muted: var(--brand-red-100);
+
+  --color-info: var(--brand-blue-600);
+  --color-info-text: var(--brand-blue-700);
+  --color-info-muted: var(--brand-blue-100);
+
+  --color-neutral-text: var(--brand-slate-600);
+
+  /* Sobre papel, a mesma família precisa de menos alfa — ver o bloco escuro. */
+  --color-success-haze: rgb(78 201 166 / 10%);
+  --color-success-haze-strong: rgb(78 201 166 / 18%);
+  --color-success-border: rgb(78 201 166 / 34%);
+
+  --color-warning-haze: rgb(232 181 98 / 12%);
+  --color-warning-haze-strong: rgb(232 181 98 / 20%);
+  --color-warning-border: rgb(232 181 98 / 38%);
+
+  --color-danger-haze: rgb(226 107 107 / 10%);
+  --color-danger-haze-strong: rgb(226 107 107 / 18%);
+  --color-danger-border: rgb(226 107 107 / 34%);
+
+  --color-info-haze: rgb(125 163 217 / 10%);
+  --color-info-haze-strong: rgb(125 163 217 / 18%);
+  --color-info-border: rgb(125 163 217 / 34%);
+
+  --color-neutral-haze: rgb(139 130 153 / 10%);
+  --color-neutral-haze-strong: rgb(139 130 153 / 18%);
+  --color-neutral-border: rgb(139 130 153 / 30%);
+
+  /* === Elevação ===
+     No claro, profundidade vem de sombra projetada — realce interno branco não
+     é percebido sobre papel. */
+  --shadow-sm: 0 1px 2px rgb(26 22 34 / 6%);
+  --shadow-md: 0 12px 28px rgb(26 22 34 / 12%), 0 0 0 1px var(--color-border);
+  --shadow-cinetic: 0 1px 2px rgb(26 22 34 / 5%), 0 10px 24px rgb(26 22 34 / 10%);
+
+  /* Sombra sobre papel é tinta diluída, não preto: os mesmos três degraus, muito mais
+     discretos. É exatamente esta diferença que o valor escrito no componente não tinha. */
+  --color-shadow-soft: rgb(26 22 34 / 7%);
+  --color-shadow: rgb(26 22 34 / 11%);
+  --color-shadow-strong: rgb(26 22 34 / 18%);
+
+  /* No claro, "brilho" é sombra: clarear o que já é branco não produz relevo nenhum. */
+  --color-sheen: rgb(26 22 34 / 2%);
+  --color-sheen-border: rgb(26 22 34 / 7%);
+
+  --color-surface-veil: rgb(255 255 255 / 82%);
+
+  /* Idênticos ao bloco escuro de propósito — ver o comentário lá. */
+  /* Superficie de vitrine da marca — o painel da tela de entrada.
+     Deliberadamente IGUAL nos dois temas, como os `--color-on-brand*` que escrevem sobre ela.
+     O herao usava `--color-brand-soft`/`--color-brand-deep`, que no tema claro sao quase
+     brancos: o fundo clareava, o texto continuava branco, e o titulo, o selo e os quatro itens
+     de destaque sumiam. Vitrine nao e cromo de aplicacao — ela nao acompanha o tema, ela E a
+     marca; quem acompanha o tema e o formulario ao lado. */
+
+  /* Sobre papel os mesmos matizes precisam ser mais escuros para sustentar texto, e o veu mais
+     discreto - ver o bloco escuro para o porque da paleta existir. */
+  --color-stage-1: #6751a0;
+  --color-stage-2: #2f6fa8;
+  --color-stage-3: #a86a08;
+  --color-stage-4: #1f7a58;
+  --color-stage-5: #5c6470;
+  --color-stage-6: #b3453b;
+  --color-stage-7: #7150b8;
+  --color-stage-1-haze: rgb(103 81 160 / 12%);
+  --color-stage-2-haze: rgb(47 111 168 / 12%);
+  --color-stage-3-haze: rgb(168 106 8 / 12%);
+  --color-stage-4-haze: rgb(31 122 88 / 12%);
+  --color-stage-5-haze: rgb(92 100 112 / 12%);
+  --color-stage-6-haze: rgb(179 69 59 / 12%);
+  --color-stage-7-haze: rgb(113 80 184 / 12%);
+
+  --color-brand-canvas: #3c3156;
+  --color-brand-canvas-deep: #231c33;
+
+  --color-on-brand: rgb(255 255 255 / 90%);
+  --color-on-brand-muted: rgb(255 255 255 / 70%);
+  --color-on-brand-faint: rgb(255 255 255 / 60%);
+  --color-on-brand-veil: rgb(255 255 255 / 15%);
+}
+
+/* Escuro é o padrão do produto e o que vale quando nenhuma preferência existe. */
+:root,
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}
+
+:root[data-theme='light'] {
+  @include light-tokens;
+}
+
+/* Em `system`, quem decide é o sistema operacional — e a mudança é reativa,
+   porque a media query reavalia sozinha. */
+@media (prefers-color-scheme: light) {
+  :root[data-theme='system'] {
+    @include light-tokens;
+  }
+}
+
+/* Ponto de virada para toque: alvos maiores e respiro maior. */
+@media (max-width: 640px) {
+  :root {
+    --density-row-gap: var(--space-3);
+    --density-page-padding: var(--space-4);
+  }
+}
+
+/* Respeita quem pediu menos movimento no sistema operacional. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}

@@ -1,0 +1,143 @@
+<section class="my-agenda">
+  <app-page-header
+    eyebrow="Minha agenda"
+    title="Follow-ups do dia"
+    description="Priorize o que está atrasado, vence hoje e precisa de acompanhamento comercial."
+  >
+    <a
+      actions
+      class="ui-button ui-button--primary"
+      routerLink="/app/activities/new"
+      *appCan="'activities.write'"
+      >Nova atividade</a
+    >
+  </app-page-header>
+
+  <div class="agenda-toolbar">
+    <div class="agenda-tabs" aria-label="Filtros da agenda">
+      @for (option of filterOptions; track option.value) {
+        <button
+          type="button"
+          [class.active]="filter === option.value"
+          (click)="setFilter(option.value)"
+        >
+          <strong>{{ option.label }}</strong>
+          <span>{{ option.hint }}</span>
+        </button>
+      }
+    </div>
+
+    <form class="period-filter" [formGroup]="form" (ngSubmit)="applyPeriod()">
+      <app-filter-bar (submitted)="applyPeriod()" (cleared)="clearPeriod()">
+        <app-date-field controlId="agenda-from" label="De" formControlName="from" />
+        <app-date-field controlId="agenda-to" label="Até" formControlName="to" />
+        @if (auth.can('users.read')) {
+          <app-select-field
+            controlId="agenda-owner"
+            label="Responsável"
+            emptyLabel="Todos os responsáveis"
+            [options]="ownerSelectOptions()"
+            formControlName="ownerId"
+          />
+        }
+      </app-filter-bar>
+    </form>
+  </div>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando agenda"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (items().length === 0) {
+    <app-empty-state
+      title="Agenda vazia"
+      message="Nenhuma atividade encontrada para este filtro. Use a lista geral para criar novos follow-ups."
+    ></app-empty-state>
+  } @else {
+    <div class="agenda-summary">
+      <span
+        ><strong>{{ overdue().length }}</strong> atrasadas</span
+      >
+      <span
+        ><strong>{{ today().length }}</strong> hoje</span
+      >
+      <span
+        ><strong>{{ upcoming().length }}</strong> próximas</span
+      >
+      <span
+        ><strong>{{ done().length }}</strong> concluídas</span
+      >
+    </div>
+
+    @if (filter === 'All') {
+      <div class="agenda-sections">
+        <section>
+          <h2>Atrasadas</h2>
+          @for (activity of overdue(); track activity.id) {
+            <app-activity-card
+              [activity]="activity"
+              [canWrite]="auth.can('activities.write')"
+              [canComplete]="auth.can('activities.complete')"
+              (completeRequested)="askToComplete($event)"
+            ></app-activity-card>
+          } @empty {
+            <app-inline-message message="Nenhum follow-up atrasado." />
+          }
+        </section>
+        <section>
+          <h2>Hoje</h2>
+          @for (activity of today(); track activity.id) {
+            <app-activity-card
+              [activity]="activity"
+              [canWrite]="auth.can('activities.write')"
+              [canComplete]="auth.can('activities.complete')"
+              (completeRequested)="askToComplete($event)"
+            ></app-activity-card>
+          } @empty {
+            <app-inline-message message="Nada vencendo hoje." />
+          }
+        </section>
+        <section>
+          <h2>Próximas</h2>
+          @for (activity of upcoming(); track activity.id) {
+            <app-activity-card
+              [activity]="activity"
+              [canWrite]="auth.can('activities.write')"
+              [canComplete]="auth.can('activities.complete')"
+              (completeRequested)="askToComplete($event)"
+            ></app-activity-card>
+          } @empty {
+            <app-inline-message message="Sem próximas atividades abertas." />
+          }
+        </section>
+      </div>
+    } @else {
+      <div class="agenda-grid">
+        @for (activity of items(); track activity.id) {
+          <app-activity-card
+            [activity]="activity"
+            [canWrite]="auth.can('activities.write')"
+            [canComplete]="auth.can('activities.complete')"
+            (completeRequested)="askToComplete($event)"
+          ></app-activity-card>
+        }
+      </div>
+    }
+  }
+</section>
+
+<!--
+  Concluir pede o desfecho. A agenda é onde a conclusão acontece mais vezes no dia, e é por
+  isso que ela não pode ser o caminho que grava resultado nenhum.
+-->
+<app-confirm-dialog
+  [open]="completing() !== null"
+  title="Concluir atividade"
+  [message]="'Registre como \'' + (completing()?.subject || 'a atividade') + '\' terminou.'"
+  confirmText="Concluir"
+  [reasonOptions]="outcomeOptions"
+  reasonOptionsLabel="Resultado"
+  detailLabel="Notas do resultado (opcional)"
+  (decided)="confirmCompletion($event)"
+  (cancelled)="cancelCompletion()"
+></app-confirm-dialog>

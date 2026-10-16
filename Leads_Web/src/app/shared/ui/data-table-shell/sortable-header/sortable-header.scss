@@ -1,0 +1,25 @@
+.sortable-header__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sortable-header__indicator {
+  color: var(--color-text-faint);
+  font-size: 0.9em;
+}
+
+th[aria-sort='ascending'] .sortable-header__indicator,
+th[aria-sort='descending'] .sortable-header__indicator {
+  color: var(--color-brand-text);
+}
+
+/* A ação é anunciada por leitor de tela; na tela ela vem da seta e do title. */
+.sortable-header__action {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

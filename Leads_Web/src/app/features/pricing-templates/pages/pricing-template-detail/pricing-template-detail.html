@@ -1,0 +1,85 @@
+<app-page-header
+  eyebrow="Templates de preço"
+  title="Detalhe do template"
+  description="Preset comercial para reutilização futura em estimativas e propostas."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando template..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (template(); as template) {
+  <section class="template-hero" [class.is-inactive]="!template.isActive">
+    <div>
+      <div class="template-hero__meta">
+        <app-pricing-template-status-badge [active]="template.isActive" />
+        <span>{{ template.currency || 'BRL' }}</span>
+      </div>
+      <h1>{{ template.name }}</h1>
+      <p>{{ template.description || 'Preset comercial sem descrição adicional.' }}</p>
+    </div>
+    <div class="template-hero__actions">
+      @if (auth.can('catalog.write')) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/pricing-templates', template.id, 'edit']"
+        >
+          Editar
+        </a>
+        @if (template.isActive) {
+          <button
+            type="button"
+            class="ui-button ui-button--danger"
+            [disabled]="actionLoading()"
+            (click)="deactivateOpen.set(true)"
+          >
+            Desativar
+          </button>
+        }
+      }
+    </div>
+  </section>
+
+  <section class="pricing-grid">
+    <article>
+      <span>Markup padrão</span>
+      <strong>{{ percent(template.defaultMarkupPercent) }}</strong>
+      <p>Aplicado sobre custo interno como ponto de partida.</p>
+    </article>
+    <article>
+      <span>Desconto padrão</span>
+      <strong>{{ template.defaultDiscountAmount ?? 0 | money: template.currency }}</strong>
+      <p>Abatimento comercial sugerido para este preset.</p>
+    </article>
+    <article>
+      <span>Ajuste padrão</span>
+      <strong>{{ template.defaultAdjustmentAmount ?? 0 | money: template.currency }}</strong>
+      <p>Imposto ou ajuste comercial aplicado ao preço bruto.</p>
+    </article>
+  </section>
+
+  <section class="template-details">
+    <div>
+      <span>Criado em</span>
+      <strong>{{ template.createdAt | dateTime }}</strong>
+    </div>
+    <div>
+      <span>Última atualização</span>
+      <strong>{{ template.updatedAt | dateTime }}</strong>
+    </div>
+    <div>
+      <span>Uso futuro</span>
+      <strong>Estimativas e propostas</strong>
+    </div>
+  </section>
+
+  <app-confirm-dialog
+    [open]="deactivateOpen()"
+    title="Desativar template de preço"
+    message="Este preset deixará de aparecer como ativo para novas ofertas. Templates já usados em estimativas e propostas não serão alterados."
+    confirmText="Desativar"
+    tone="danger"
+    (cancelled)="deactivateOpen.set(false)"
+    (confirmed)="deactivate()"
+  />
+}

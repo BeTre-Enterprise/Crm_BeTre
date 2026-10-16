@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /
+
+# BeTre CRM is a private B2B commercial CRM application for authenticated users.
+# Public classification information:
+# https://crm.betre.com.br/business-info.json
+# https://crm.betre.com.br/about

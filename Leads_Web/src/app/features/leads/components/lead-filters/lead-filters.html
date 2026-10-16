@@ -1,0 +1,50 @@
+<app-filter-bar [formGroup]="form" (submitted)="submitted.emit()" (cleared)="cleared.emit()">
+  <app-select-field
+    class="lead-filter lead-filter--status"
+    controlId="lead-status"
+    label="Status"
+    emptyLabel="Todos"
+    [options]="statusOptions"
+    formControlName="status"
+  />
+  <app-text-field
+    class="lead-filter lead-filter--company"
+    controlId="lead-company"
+    label="Empresa"
+    formControlName="company"
+  />
+  <app-text-field
+    class="lead-filter lead-filter--service"
+    controlId="lead-service"
+    label="Serviço"
+    formControlName="service"
+  />
+  <app-text-field
+    class="lead-filter lead-filter--source"
+    controlId="lead-source"
+    label="Origem"
+    formControlName="source"
+  />
+  <app-date-field
+    class="lead-filter lead-filter--from"
+    controlId="lead-from"
+    label="De"
+    formControlName="from"
+  />
+  <app-date-field
+    class="lead-filter lead-filter--to"
+    controlId="lead-to"
+    label="Até"
+    formControlName="to"
+  />
+  @if (showOwner) {
+    <app-owner-select
+      class="lead-filter lead-filter--owner"
+      id="lead-owner"
+      label="Responsável"
+      emptyLabel="Todos os responsáveis"
+      hint="Filtra por usuário responsável ativo."
+      formControlName="ownerId"
+    ></app-owner-select>
+  }
+</app-filter-bar>

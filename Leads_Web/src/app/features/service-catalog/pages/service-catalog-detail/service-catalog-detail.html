@@ -1,0 +1,137 @@
+<app-page-header
+  eyebrow="Catálogo de serviços"
+  title="Detalhe do serviço"
+  description="Consulta do serviço padronizado para uso em propostas e ofertas recorrentes."
+/>
+
+@if (loading()) {
+  <app-loading-state label="Carregando serviço do catálogo..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (item(); as item) {
+  <section class="service-detail-hero" [class.service-detail-hero--inactive]="!item.isActive">
+    <div>
+      <div class="service-detail-hero__eyebrow">Serviço BeTre</div>
+      <h2>{{ item.name }}</h2>
+      <p>{{ item.description || 'Serviço sem descrição comercial cadastrada.' }}</p>
+      <div class="service-detail-hero__chips">
+        <span>{{ item.code }}</span>
+        <span>{{ categoryLabel(item.category) }}</span>
+        <span>{{ unitLabel(item.defaultUnit) }}</span>
+      </div>
+    </div>
+    <div class="service-detail-hero__actions">
+      <app-service-catalog-status-badge [active]="item.isActive" />
+      @if (auth.can('catalog.write')) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/service-catalog', item.id, 'edit']"
+        >
+          Editar
+        </a>
+        @if (item.isActive) {
+          <!--
+            Desativar é reversível e por isso é secundária. Excluir é o único caminho sem
+            volta, e é a única que fica em tom destrutivo.
+          -->
+          <button
+            type="button"
+            class="ui-button ui-button--secondary"
+            (click)="deactivateOpen.set(true)"
+          >
+            Desativar
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="ui-button ui-button--primary"
+            (click)="activateOpen.set(true)"
+          >
+            Reativar
+          </button>
+        }
+      }
+      @if (auth.can('catalog.delete')) {
+        <button type="button" class="ui-button ui-button--danger" (click)="deleteOpen.set(true)">
+          Excluir
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="service-detail-grid">
+    <article>
+      <span>Código</span>
+      <strong>{{ item.code }}</strong>
+    </article>
+    <article>
+      <span>Categoria</span>
+      <strong>{{ categoryLabel(item.category) }}</strong>
+    </article>
+    <article>
+      <span>Unidade padrão</span>
+      <strong>{{ unitLabel(item.defaultUnit) }}</strong>
+    </article>
+    <article>
+      <span>Atualizado em</span>
+      <strong>{{ item.updatedAt | dateTime }}</strong>
+    </article>
+  </section>
+
+  <section class="service-detail-card">
+    <div>
+      <span>Tags comerciais</span>
+      @if (tags(item).length) {
+        <div class="service-detail-card__tags">
+          @for (tag of tags(item); track tag) {
+            <strong>{{ tag }}</strong>
+          }
+        </div>
+      } @else {
+        <strong>Sem tags cadastradas</strong>
+      }
+    </div>
+    <div>
+      <span>Criado em</span>
+      <strong>{{ item.createdAt | dateTime }}</strong>
+    </div>
+    <p>
+      Este serviço fica pronto para itens de proposta e outros fluxos comerciais futuros, evitando
+      digitação manual e mantendo a oferta consistente.
+    </p>
+  </section>
+
+  <app-confirm-dialog
+    [open]="deactivateOpen()"
+    title="Desativar serviço do catálogo?"
+    message="O serviço permanecerá no histórico, mas deixará de aparecer como opção ativa para novas propostas."
+    confirmLabel="Desativar"
+    cancelLabel="Cancelar"
+    (confirmed)="deactivate()"
+    (cancelled)="deactivateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="activateOpen()"
+    title="Reativar serviço do catálogo?"
+    message="O serviço voltará a aparecer como opção ativa nos novos fluxos comerciais."
+    confirmLabel="Reativar"
+    cancelLabel="Cancelar"
+    (confirmed)="activate()"
+    (cancelled)="activateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    [title]="'Excluir ' + item.name"
+    message="Excluir remove o item da tabela. Ele existe para corrigir um serviço criado por engano."
+    [impact]="deleteImpact()"
+    confirmText="Excluir"
+    tone="danger"
+    [requireReason]="true"
+    reasonLabel="Motivo da exclusão"
+    reasonHint="Fica registrado na auditoria. Depois da exclusão, é o que sobra para explicar."
+    (confirmed)="remove($event)"
+    (cancelled)="deleteOpen.set(false)"
+  />
+}

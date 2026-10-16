@@ -1,0 +1,110 @@
+﻿.rate-card-form {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.rate-card-form__hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 8% 0%, var(--color-brand-haze-strong), transparent 34%),
+    var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-4);
+}
+
+.rate-card-form__hero span,
+.rate-card-form__preview span {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.rate-card-form__hero h2 {
+  margin: 0.35rem 0;
+  font-size: 1.45rem;
+}
+
+.rate-card-form__hero p {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.55;
+}
+
+.rate-card-form__preview {
+  display: grid;
+  min-width: 230px;
+  align-content: center;
+  gap: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  padding: 1rem;
+}
+
+.rate-card-form__preview strong {
+  color: var(--color-brand-strong);
+  font-size: 1.35rem;
+}
+
+.rate-card-form__preview small {
+  color: var(--color-text-muted);
+}
+
+.rate-card-form__grid {
+  display: grid;
+  grid-template-columns: 1.35fr 0.75fr 0.55fr;
+  gap: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.rate-card-form__role-error {
+  grid-column: 1 / -1;
+  margin-top: -0.75rem;
+}
+
+.rate-card-form__full {
+  grid-column: 1 / -1;
+}
+
+.rate-card-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+@media (max-width: 980px) {
+  .rate-card-form__hero,
+  .rate-card-form__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .rate-card-form {
+    padding: var(--space-4);
+  }
+
+  .rate-card-form__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .rate-card-form__preview {
+    min-width: 0;
+  }
+}

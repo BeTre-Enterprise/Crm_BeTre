@@ -1,0 +1,19 @@
+<div class="ui-field form-field" [class.form-field--invalid]="!!error()">
+  <label [for]="controlId()" [class.form-field__label--hidden]="hideLabel()">
+    {{ label() }}
+    @if (required()) {
+      <span class="form-field__required" aria-hidden="true">*</span>
+      <span class="form-field__sr-only">obrigatório</span>
+    }
+  </label>
+
+  <ng-content />
+
+  <div class="form-field__feedback">
+    @if (error()) {
+      <small class="ui-field-error" [id]="errorId()" role="alert">{{ error() }}</small>
+    } @else if (hint()) {
+      <small class="ui-field-hint" [id]="hintId()">{{ hint() }}</small>
+    }
+  </div>
+</div>

@@ -1,0 +1,673 @@
+@use 'styles/brand';
+@use 'styles/semantic';
+@use 'styles/components';
+
+/*
+ * Estilos globais da aplicação.
+ *
+ * Os tokens vivem em três camadas, nesta ordem de dependência:
+ *   styles/_brand.scss      primitivos da marca (nenhum componente usa direto)
+ *   styles/_semantic.scss   papéis de interface — o que os componentes consomem
+ *   styles/_components.scss valores de componentes específicos
+ *
+ * Guia de uso: docs/design-system.md.
+ */
+
+* {
+  box-sizing: border-box;
+  scrollbar-color: color-mix(in srgb, var(--color-brand) 48%, var(--color-border-strong))
+    var(--color-surface-muted);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 0.65rem;
+  height: 0.65rem;
+}
+
+*::-webkit-scrollbar-track {
+  border-radius: 999px;
+  background: var(--color-surface-muted);
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid var(--color-surface-muted);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-brand) 48%, var(--color-border-strong));
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--color-brand);
+}
+
+html {
+  height: 100dvh;
+  min-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+}
+
+body {
+  min-width: 320px;
+  height: 100dvh;
+  min-height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface-muted);
+  color: var(--color-text);
+  font-family: inherit;
+  text-rendering: optimizeLegibility;
+}
+
+app-root {
+  display: block;
+  height: 100dvh;
+  min-height: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+
+input[type='date'],
+input[type='datetime-local'],
+input[type='month'],
+input[type='time'] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--control-height-md);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+input[type='date']::-webkit-date-and-time-value,
+input[type='datetime-local']::-webkit-date-and-time-value,
+input[type='month']::-webkit-date-and-time-value,
+input[type='time']::-webkit-date-and-time-value {
+  min-width: 0;
+  text-align: left;
+}
+
+input[type='checkbox'] {
+  width: 1.05rem;
+  height: 1.05rem;
+  flex: 0 0 1.05rem;
+  margin: 0;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: 0.3rem;
+  appearance: none;
+  background: var(--color-surface-elev);
+  cursor: pointer;
+  transition:
+    background 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    transform 120ms ease;
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--color-brand);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.2 8.2 3 3.1 6.6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 0.82rem no-repeat,
+    var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-brand-haze);
+  animation: checkbox-pop 160ms ease-out;
+}
+
+@keyframes checkbox-pop {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+.financial-input {
+  display: flex;
+  min-height: var(--control-height-md);
+  align-items: center;
+  overflow: hidden;
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+
+  > span {
+    padding-left: 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.financial-input--negative > span {
+  color: var(--color-danger);
+}
+
+.financial-input--positive > span {
+  color: var(--color-success);
+}
+
+button,
+input,
+select,
+textarea,
+a {
+  -webkit-tap-highlight-color: rgba(141, 114, 201, 0.22);
+}
+
+a {
+  color: inherit;
+}
+
+/**
+ * Texto só para leitor de tela.
+ *
+ * Estava definido dentro de `owner-avatar.scss` — estilo de componente, com encapsulamento —
+ * e já era usado em `public-proposal.html`, onde a classe não existia e a legenda da tabela
+ * aparecia na tela. Utilitário é global ou não é utilitário.
+ */
+.u-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(141, 114, 201, 0.2);
+}
+
+::selection {
+  background: var(--color-accent-muted);
+  color: var(--color-text-strong);
+}
+
+.ui-button {
+  display: inline-flex;
+  min-height: var(--control-height-md);
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0 var(--space-4);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    box-shadow 0.12s ease,
+    color 0.12s ease;
+}
+
+.ui-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ui-button--primary {
+  background: var(--color-brand);
+  color: #fff;
+  border-color: var(--color-brand);
+}
+
+.ui-button--primary:hover:not(:disabled) {
+  background: var(--color-brand-strong);
+  border-color: var(--color-brand-strong);
+}
+
+.ui-button--secondary {
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  border-color: var(--color-border-strong);
+}
+
+.ui-button--secondary:hover:not(:disabled) {
+  background: var(--color-surface-elev-2);
+}
+
+.ui-button--ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.ui-button--ghost:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.ui-button--danger {
+  background: var(--color-danger-muted);
+  color: var(--color-danger);
+  border-color: rgba(226, 107, 107, 0.3);
+}
+
+.ui-button--soft {
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  border-color: transparent;
+}
+
+.ui-field {
+  display: grid;
+  grid-template-rows:
+    minmax(var(--field-label-min-height), auto)
+    auto
+    minmax(var(--field-feedback-min-height), auto);
+  align-content: start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.ui-field label {
+  min-height: var(--field-label-min-height);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ui-field input,
+.ui-field select,
+.ui-field textarea,
+.ui-field .listbox__trigger {
+  width: 100%;
+  min-height: var(--control-height-md);
+  border: 1px solid var(--color-border-interactive);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  padding: 0 var(--space-3);
+  outline: none;
+  font-size: 0.8125rem;
+  transition:
+    border-color 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.ui-field input:focus,
+.ui-field select:focus,
+.ui-field textarea:focus,
+.ui-field .listbox__trigger:focus-visible {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(141, 114, 201, 0.2);
+}
+
+.ui-field input:disabled,
+.ui-field select:disabled,
+.ui-field textarea:disabled,
+.ui-field .listbox__trigger:disabled {
+  background: var(--color-surface);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.ui-field textarea {
+  min-height: 5rem;
+  padding-block: var(--space-3);
+  resize: vertical;
+}
+
+.ui-field small,
+.ui-field-hint,
+.ui-field-error {
+  min-height: var(--field-feedback-min-height);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ui-field-error {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/*
+ * Conteudo so para leitor de tela. Ate agora nao existia utilitario nenhum: tres templates
+ * referenciavam `.ui-sr-only`/`.ui-visually-hidden`, que ninguem jamais definiu, entao o texto
+ * destinado a leitor de tela renderizava VISIVEL na tela - a legenda da tabela do painel e o
+ * "Prioridade Alta." de cada linha da agenda apareciam como texto normal.
+ *
+ * A receita e a mesma ja usada por form-field/data-table-shell/filter-bar e outros oito
+ * componentes, que a reimplementam localmente cada um por conta propria. Este e o ponto unico
+ * para onde essas copias devem convergir; nenhuma foi migrada aqui para o diff continuar
+ * legivel, mas nenhuma cópia nova deve ser escrita a partir de agora.
+ */
+.ui-sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .ui-button {
+    min-width: 0;
+    padding-inline: var(--space-3);
+    white-space: normal;
+  }
+
+  .ui-field label {
+    font-size: 0.7rem;
+  }
+
+  input[type='date'],
+  input[type='datetime-local'],
+  input[type='month'],
+  input[type='time'] {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    -webkit-min-logical-width: 0;
+    overflow: hidden;
+  }
+}
+
+// ── CSS-only tooltips (appear below the element) ─────────────
+[data-tip] {
+  position: relative;
+}
+
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-tooltip);
+  width: max-content;
+  min-width: min(12rem, calc(100vw - 2rem));
+  max-width: min(22rem, calc(100vw - 2rem));
+  padding: 0.55rem 0.7rem;
+  border-radius: 7px;
+  background: #1e1c24;
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: 0.73rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: break-word;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+}
+
+.board-kpi:first-child[data-tip]::after,
+.kanban-column:first-child [data-tip]::after {
+  left: 0;
+  transform: none;
+}
+
+.board-kpi:first-child[data-tip]::before,
+.kanban-column:first-child [data-tip]::before {
+  left: 1.25rem;
+  transform: none;
+}
+
+@media (max-width: 760px) {
+  [data-tip]::after {
+    left: 0;
+    width: min(18rem, calc(100vw - 3rem));
+    min-width: 0;
+    transform: none;
+  }
+
+  [data-tip]::before {
+    left: 1.25rem;
+    transform: none;
+  }
+}
+
+[data-tip]::before {
+  content: '';
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: var(--z-tooltip);
+  border: 5px solid transparent;
+  border-bottom-color: var(--color-border-strong);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+[data-tip]:hover::after,
+[data-tip]:hover::before {
+  opacity: 1;
+}
+
+.leads-list__owner-content {
+  position: relative;
+  display: flex;
+  min-height: 2.2rem;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.leads-list__owner-avatar {
+  width: 2.1rem;
+  height: 2.1rem;
+  padding: 0;
+  font-size: 0.7rem;
+  text-decoration: none;
+}
+
+.leads-list__owner-popover {
+  position: absolute;
+  left: 2.75rem;
+  top: 50%;
+  z-index: 12;
+  min-width: 13rem;
+  transform: translateY(-50%) translateX(-0.25rem);
+  opacity: 0;
+  pointer-events: none;
+  border: 1px solid rgba(168, 144, 227, 0.22);
+  border-radius: 12px;
+  background: #14121a;
+  box-shadow: 0 18px 34px rgba(0, 0, 0, 0.34);
+  padding: 0.6rem 0.7rem;
+}
+
+.leads-list__owner-popover strong,
+.leads-list__owner-popover span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.leads-list__owner-popover strong {
+  color: var(--color-text-strong);
+  font-size: 0.78rem;
+}
+
+.leads-list__owner-popover span {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+.leads-list__owner-content:hover .leads-list__owner-popover,
+.leads-list__owner-content:focus-within .leads-list__owner-popover {
+  transform: translateY(-50%);
+  opacity: 1;
+}
+
+.leads-list__owner-empty {
+  display: inline-flex;
+  min-width: 2.05rem;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.dashboard__mode-switch {
+  display: inline-flex;
+  gap: var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  padding: 0.2rem;
+}
+
+.dashboard__mode-button {
+  min-height: 2rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-sm) - 2px);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 0 var(--space-3);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.dashboard__mode-button:hover,
+.dashboard__mode-button--active {
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.dashboard__mode-button:focus-visible,
+.dashboard__focus-item:focus-visible,
+.dashboard__clean-links a:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.dashboard__clean-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(22rem, 1.1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.dashboard__focus-list,
+.dashboard__clean-links {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.dashboard__clean-links {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.dashboard__focus-item,
+.dashboard__clean-links a {
+  display: grid;
+  gap: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  padding: var(--space-3);
+  text-decoration: none;
+}
+
+.dashboard__focus-item {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.dashboard__focus-item:hover,
+.dashboard__clean-links a:hover {
+  border-color: rgba(168, 144, 227, 0.32);
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
+}
+
+.dashboard__focus-item span,
+.dashboard__clean-links strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.dashboard__focus-item strong {
+  font-size: 1.05rem;
+  font-weight: 820;
+  text-align: right;
+}
+
+.dashboard__focus-item small,
+.dashboard__clean-links span {
+  grid-column: 1 / -1;
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+  line-height: 1.35;
+}
+
+@media (max-width: 1100px) {
+  .dashboard__clean-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .dashboard__mode-switch,
+  .dashboard__hero-actions .ui-button {
+    width: 100%;
+  }
+
+  .dashboard__mode-button,
+  .dashboard__hero-actions .ui-button {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+
+  .dashboard__clean-links {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

@@ -1,0 +1,57 @@
+<section class="entity-notes">
+  <header class="entity-notes__header">
+    <div>
+      <span>Contexto interno</span>
+      <h2>Notas</h2>
+    </div>
+  </header>
+
+  @if (auth.can('notes.write')) {
+    <form class="entity-notes__composer" (submit)="createNote(); $event.preventDefault()">
+      <app-textarea-field
+        controlId="entity-note-text"
+        label="Nova nota interna"
+        hint="Visível para o time comercial"
+        [rows]="4"
+        placeholder="Registre uma observação útil para o time comercial."
+        [formControl]="noteText"
+      />
+      <footer>
+        <button
+          type="submit"
+          class="ui-button ui-button--primary"
+          [disabled]="saving() || noteText.invalid"
+        >
+          {{ saving() ? 'Salvando...' : 'Adicionar nota' }}
+        </button>
+      </footer>
+    </form>
+  } @else {
+    <p class="entity-notes__readonly">
+      Registrar nota interna não faz parte do seu acesso. O histórico abaixo continua visível.
+    </p>
+  }
+
+  @if (loading()) {
+    <app-loading-state message="Carregando notas"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (!items().length) {
+    <app-empty-state
+      title="Sem notas"
+      message="Use notas internas para registrar contexto sem alterar os campos principais da entidade."
+    ></app-empty-state>
+  } @else {
+    <div class="entity-notes__list">
+      @for (note of items(); track note.id) {
+        <article class="entity-notes__note">
+          <p>{{ note.text }}</p>
+          <small>
+            {{ note.createdAt | dateTime }} ·
+            {{ note.createdByName || note.createdByEmail || 'Usuário' }}
+          </small>
+        </article>
+      }
+    </div>
+  }
+</section>

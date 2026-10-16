@@ -1,0 +1,7 @@
+<div class="roles">
+  @for (role of roles; track role) {
+    <span>{{ label(role) }}</span>
+  } @empty {
+    <span class="roles__empty">Sem papel</span>
+  }
+</div>

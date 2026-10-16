@@ -1,0 +1,80 @@
+<app-page-header
+  eyebrow="Compliance"
+  title="Anonimização LGPD"
+  description="Execute anonimização controlada com motivo, escopo e confirmação forte."
+/>
+
+<nav class="lgpd-tabs" aria-label="Navegação LGPD">
+  <a routerLink="/app/lgpd" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+    >Exportação</a
+  >
+  <a routerLink="/app/lgpd/anonymize" routerLinkActive="is-active">Anonimização</a>
+  <a routerLink="/app/lgpd/retention-policies" routerLinkActive="is-active">Retenção</a>
+</nav>
+
+<section class="lgpd-hero lgpd-hero--danger">
+  <div>
+    <span>Fluxo protegido</span>
+    <h2>Anonimização com confirmação em duas etapas</h2>
+    <p>
+      Informe o titular e o motivo, selecione o escopo e confirme conscientemente antes de executar
+      qualquer alteração.
+    </p>
+  </div>
+</section>
+
+<app-lgpd-anonymize-form (submitted)="prepare($event)" />
+
+@if (loading()) {
+  <app-loading-state message="Anonimizando dados pessoais" />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+}
+
+@if (result(); as response) {
+  <section class="anonymize-result">
+    <div>
+      <span>{{ response.anonymized ? 'Concluído' : 'Sem anonimização' }}</span>
+      <h2>Resultado da operação</h2>
+      <p>
+        Hash do e-mail: {{ response.emailHash || '-' }}. Motivo registrado:
+        {{ response.reason || '-' }}.
+      </p>
+    </div>
+
+    <dl>
+      <div>
+        <dt>Total</dt>
+        <dd>{{ total(response) }}</dd>
+      </div>
+      <div>
+        <dt>Leads</dt>
+        <dd>{{ response.counts?.leads ?? 0 }}</dd>
+      </div>
+      <div>
+        <dt>Contatos</dt>
+        <dd>{{ response.counts?.contacts ?? 0 }}</dd>
+      </div>
+      <div>
+        <dt>Atividades</dt>
+        <dd>{{ response.counts?.activities ?? 0 }}</dd>
+      </div>
+    </dl>
+  </section>
+}
+
+@if (pendingPayload(); as payload) {
+  <app-confirm-dialog
+    [open]="true"
+    title="Confirmar anonimização"
+    [message]="
+      'Você está prestes a anonimizar dados estruturados de ' +
+      payload.email +
+      '. Esta ação é sensível, auditada e pode ser irreversível.'
+    "
+    confirmText="Anonimizar"
+    tone="danger"
+    (confirmed)="anonymize()"
+    (cancelled)="pendingPayload.set(null)"
+  />
+}

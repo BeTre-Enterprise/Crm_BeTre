@@ -1,0 +1,205 @@
+/* Rótulo que só o leitor de tela precisa: a coluna de ações não tem cabeçalho visível, mas
+   uma tabela com `th` vazio deixa quem navega por leitor sem saber onde está. */
+.automations__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+.automations__note {
+  margin: var(--space-4) 0 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.88rem;
+}
+
+.automations__composer {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-brand-border);
+  border-radius: 14px;
+  background: var(--color-surface-hover);
+}
+
+@media (min-width: 720px) {
+  .automations__composer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.automations__composer h2 {
+  margin: 0;
+  grid-column: 1 / -1;
+}
+
+.automations__composer-wide {
+  grid-column: 1 / -1;
+}
+
+.automations__composer-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.automations__section {
+  margin-top: var(--space-6);
+}
+
+.automations__section h2 {
+  margin: 0 0 var(--space-2);
+}
+
+.automations__section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-3);
+}
+
+.automations__section-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  max-width: 52ch;
+}
+
+.automations__filter {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.automations__filter select {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font: inherit;
+}
+
+.automations__filter select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.automations__rules {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.automations__rule {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.automations__rule--muted {
+  opacity: 0.78;
+}
+
+.automations__rule-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+
+.automations__rule-text strong {
+  color: var(--color-text-strong);
+}
+
+.automations__rule-text span {
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.automations__rule-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.automations__warning,
+.automations__warning-inline {
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+}
+
+.automations__warning {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-left-width: 3px;
+  border-radius: 10px;
+}
+
+/* A tabela rola dentro do próprio contêiner. Rolagem horizontal da página inteira faria o
+   cabeçalho e o menu saírem de vista junto com as colunas. */
+.automations__table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.automations__table {
+  width: 100%;
+  min-width: 44rem;
+  border-collapse: collapse;
+}
+
+.automations__table th,
+.automations__table td {
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.automations__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.automations__table th {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.automations__table td small {
+  display: block;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.automations__hint {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}

@@ -1,0 +1,60 @@
+@if (result; as exportResult) {
+  <section class="export-result" [class.export-result--not-found]="!exportResult.found">
+    <header>
+      <div>
+        <span>{{ exportResult.found ? 'Dados encontrados' : 'Nenhum dado encontrado' }}</span>
+        <h2>{{ exportResult.emailSearched }}</h2>
+        <p>
+          {{
+            exportResult.found
+              ? total + ' entidade(s) retornada(s).'
+              : 'A busca não encontrou dados estruturados para este e-mail.'
+          }}
+        </p>
+      </div>
+
+      <dl>
+        <div>
+          <dt>Leads</dt>
+          <dd>{{ exportResult.summary?.leads ?? 0 }}</dd>
+        </div>
+        <div>
+          <dt>Contatos</dt>
+          <dd>{{ exportResult.summary?.contacts ?? 0 }}</dd>
+        </div>
+        <div>
+          <dt>Empresas</dt>
+          <dd>{{ exportResult.summary?.companies ?? 0 }}</dd>
+        </div>
+        <div>
+          <dt>Oportunidades</dt>
+          <dd>{{ exportResult.summary?.opportunities ?? 0 }}</dd>
+        </div>
+        <div>
+          <dt>Atividades</dt>
+          <dd>{{ exportResult.summary?.activities ?? 0 }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    @if (exportResult.found && groups.length) {
+      <div class="export-result__groups">
+        @for (group of groups; track group.type) {
+          <section>
+            <h3>{{ group.type }}</h3>
+            <div class="export-result__cards">
+              @for (entity of group.entities; track entity.entityType + '-' + entity.id) {
+                <app-data-subject-entity-card [entity]="entity" />
+              }
+            </div>
+          </section>
+        }
+      </div>
+    } @else {
+      <app-empty-state
+        title="Titular não localizado"
+        message="Revise o e-mail informado ou confirme se os dados já foram anonimizados."
+      />
+    }
+  </section>
+}

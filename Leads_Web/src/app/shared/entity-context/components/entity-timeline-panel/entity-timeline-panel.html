@@ -1,0 +1,190 @@
+<section class="entity-panel entity-timeline">
+  <header class="entity-panel__header">
+    <div>
+      <span>História comercial</span>
+      <h2>Timeline</h2>
+    </div>
+
+    <div class="entity-timeline__actions">
+      <!-- Registrar atividade é o que mantém o relacionamento andando, e era a ação que
+           obrigava a sair da tela e procurar o registro de novo no formulário. -->
+      @if (auth.can('activities.write')) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="activityLink()"
+          [queryParams]="activityQueryParams()"
+        >
+          Registrar atividade
+        </a>
+      }
+
+      @if (isOpportunity() && auth.can('timeline.write')) {
+        <button type="button" class="ui-button ui-button--primary" (click)="toggleComposer()">
+          {{ composerOpen() ? 'Fechar' : 'Registrar interação' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  <!-- Filtros para qualquer entidade: é assim que se acha uma conversa específica num
+       relacionamento de dois anos. -->
+  <form class="entity-timeline__filters" [formGroup]="filters" (change)="applyFilters()">
+    <app-form-field controlId="timeline-event-type" label="Tipo">
+      <app-listbox
+        controlId="timeline-event-type"
+        [options]="eventTypes"
+        [value]="filters.controls.eventType.value"
+        [placeholder]="null"
+        (valueChange)="setEventType($event)"
+      />
+    </app-form-field>
+    <app-form-field controlId="timeline-channel" label="Canal">
+      <app-listbox
+        controlId="timeline-channel"
+        [options]="channels"
+        [value]="filters.controls.channel.value"
+        [placeholder]="null"
+        (valueChange)="setChannel($event)"
+      />
+    </app-form-field>
+    <app-date-field
+      controlId="timeline-from"
+      label="A partir de"
+      formControlName="from"
+    />
+
+    @if (supportsRollUp()) {
+      <label class="entity-timeline__rollup">
+        <input type="checkbox" formControlName="includeRelated" />
+        <span>Incluir o que aconteceu nos registros ligados</span>
+      </label>
+    }
+
+    <button type="button" class="ui-button ui-button--ghost" (click)="clearFilters()">
+      Limpar
+    </button>
+  </form>
+
+  @if (isOpportunity() && auth.can('timeline.write') && composerOpen()) {
+    <form class="entity-timeline__composer" [formGroup]="form" (ngSubmit)="createEvent()">
+      <div class="entity-timeline__composer-grid">
+        <app-form-field controlId="timeline-composer-type" label="Tipo">
+          <app-listbox
+            controlId="timeline-composer-type"
+            [options]="manualTypes"
+            [value]="form.controls.type.value"
+            [placeholder]="null"
+            (valueChange)="form.controls.type.setValue($event)"
+          />
+        </app-form-field>
+        <app-form-field controlId="timeline-composer-channel" label="Canal">
+          <app-listbox
+            controlId="timeline-composer-channel"
+            [options]="channels"
+            [value]="form.controls.channel.value"
+            [placeholder]="null"
+            (valueChange)="form.controls.channel.setValue($event)"
+          />
+        </app-form-field>
+        <label>
+          <span>Quando aconteceu</span>
+          <input type="datetime-local" formControlName="occurredAt" />
+        </label>
+      </div>
+      <label>
+        <span>Título</span>
+        <input type="text" formControlName="title" placeholder="Ex.: Reunião de alinhamento" />
+      </label>
+      <label>
+        <span>Descrição</span>
+        <textarea
+          rows="3"
+          formControlName="description"
+          placeholder="Ata, resumo do contato, próximo passo ou observação relevante"
+        ></textarea>
+      </label>
+      <footer>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Registrando...' : 'Registrar' }}
+        </button>
+      </footer>
+    </form>
+  }
+
+  @if (loading()) {
+    <app-loading-state message="Carregando timeline"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (!items().length) {
+    <app-empty-state
+      title="Sem histórico ainda"
+      message="Atividades, interações registradas e documentos aparecem aqui conforme o relacionamento evolui."
+    ></app-empty-state>
+  } @else {
+    @for (group of groups(); track group.key) {
+      <section class="entity-timeline__group">
+        <h3 class="entity-timeline__group-label">{{ group.label }}</h3>
+
+        <ol class="entity-timeline__list">
+          @for (item of group.items; track item.id) {
+            <li class="entity-timeline__item" [attr.data-kind]="kindOf(item)">
+              <span class="entity-timeline__glyph" [attr.aria-hidden]="true">
+                {{ kindGlyph(item) }}
+              </span>
+
+              <article>
+                <header>
+                  <!-- A natureza vem em texto, e não só em cor: cor sozinha não é sinal
+                       para quem não a distingue. -->
+                  <span class="entity-timeline__kind">{{ kindLabel(item) }}</span>
+                  <time [attr.datetime]="item.occurredAt">{{ item.occurredAt | dateTime }}</time>
+                </header>
+
+                <h4>{{ item.title || eventLabel(item.eventType) }}</h4>
+
+                <!-- Sem descrição não há linha de descrição. A frase de enchimento que
+                     existia antes ocupava a altura de uma informação sem ser uma. -->
+                @if (item.description) {
+                  <p>{{ item.description }}</p>
+                }
+
+                <footer>
+                  <span>{{ eventLabel(item.eventType) }}</span>
+                  @if (item.channel) {
+                    <span>{{ channelLabel(item.channel) }}</span>
+                  }
+                  @if (item.attachmentId) {
+                    <span>Com anexo</span>
+                  }
+                  <span>{{ actorLabel(item) }}</span>
+                </footer>
+              </article>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+
+    @if (total() > pageSize) {
+      <footer class="entity-panel__pager">
+        <button
+          type="button"
+          class="ui-button ui-button--secondary"
+          [disabled]="page() === 1"
+          (click)="previousPage()"
+        >
+          Anterior
+        </button>
+        <span>{{ page() }} / {{ totalPages() }}</span>
+        <button
+          type="button"
+          class="ui-button ui-button--secondary"
+          [disabled]="!canGoNext()"
+          (click)="nextPage()"
+        >
+          Próxima
+        </button>
+      </footer>
+    }
+  }
+</section>

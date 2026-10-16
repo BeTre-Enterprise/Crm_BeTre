@@ -1,0 +1,31 @@
+<app-page-header
+  eyebrow="Compliance"
+  title="Políticas de retenção"
+  description="Consulte por entidade, tipo de dado, prazo e ação configurada para retenção LGPD."
+/>
+
+<nav class="lgpd-tabs" aria-label="Navegação LGPD">
+  <a routerLink="/app/lgpd" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+    >Exportação</a
+  >
+  <a routerLink="/app/lgpd/anonymize" routerLinkActive="is-active">Anonimização</a>
+  <a routerLink="/app/lgpd/retention-policies" routerLinkActive="is-active">Retenção</a>
+</nav>
+
+<section class="lgpd-hero">
+  <div>
+    <span>Retenção configurável</span>
+    <h2>Políticas administrativas por entidade e tipo de dado</h2>
+    <p>
+      Use esta visão para entender prazos e ações previstos antes de executar operações sensíveis.
+    </p>
+  </div>
+</section>
+
+@if (loading()) {
+  <app-loading-state message="Carregando políticas de retenção" />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  <app-lgpd-retention-list [policies]="policies()" />
+}

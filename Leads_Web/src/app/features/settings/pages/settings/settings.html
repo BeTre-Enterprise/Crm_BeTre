@@ -1,0 +1,107 @@
+<app-page-header
+  eyebrow="Conta"
+  title="Configurações"
+  description="Ajuste preferências pessoais e dados de acesso da sua conta."
+></app-page-header>
+
+<div class="settings-page">
+  <section class="settings-page__panel" aria-labelledby="settings-preferences-title">
+    <header>
+      <span>Preferências regionais</span>
+      <h2 id="settings-preferences-title">Localização e datas</h2>
+      <p>Defina como horários e datas aparecem para o seu usuário.</p>
+    </header>
+
+    <app-form-field
+      controlId="time-zone"
+      label="Fuso horário padrão"
+      hint="Aplicado em listas, detalhes, timeline, auditoria e notificações."
+    >
+      <app-listbox
+        controlId="time-zone"
+        [options]="timeZones"
+        [value]="preferences().timeZone"
+        [placeholder]="null"
+        (valueChange)="updateTimeZone($event)"
+      />
+    </app-form-field>
+  </section>
+
+  <section class="settings-page__panel" aria-labelledby="settings-theme-title">
+    <header>
+      <span>Aparência</span>
+      <h2 id="settings-theme-title">Tema da interface</h2>
+      <p>Vale apenas para o seu usuário neste dispositivo.</p>
+    </header>
+
+    <fieldset class="settings-page__theme">
+      <legend class="settings-page__theme-legend">Escolha do tema</legend>
+
+      @for (option of themeOptions; track option.value) {
+        <label class="settings-page__theme-option">
+          <input
+            type="radio"
+            name="theme"
+            [value]="option.value"
+            [checked]="themePreference() === option.value"
+            (change)="selectTheme(option.value)"
+          />
+          <span class="settings-page__theme-copy">
+            <strong>{{ option.label }}</strong>
+            <small>{{ option.description }}</small>
+          </span>
+        </label>
+      }
+    </fieldset>
+
+    <p class="settings-page__theme-hint" aria-live="polite">
+      @if (themePreference() === 'system') {
+        Seguindo o sistema: exibindo o tema {{ resolvedTheme() === 'light' ? 'claro' : 'escuro' }}.
+      } @else {
+        Tema fixo em {{ resolvedTheme() === 'light' ? 'claro' : 'escuro' }}.
+      }
+    </p>
+  </section>
+
+  <section class="settings-page__panel" aria-labelledby="settings-email-title">
+    <header>
+      <span>Segurança da conta</span>
+      <h2 id="settings-email-title">Solicitar alteração de e-mail</h2>
+      <p>A equipe BeTre valida a identidade antes de trocar o endereço de acesso.</p>
+    </header>
+
+    <div class="settings-page__email-form">
+      <app-text-field
+        controlId="settings-requested-email"
+        label="Novo e-mail desejado"
+        type="email"
+        placeholder="nome@empresa.com"
+        [(ngModel)]="requestedEmail"
+      />
+      <app-textarea-field
+        controlId="settings-email-reason"
+        label="Motivo ou contexto"
+        hint="Opcional."
+        [rows]="3"
+        [(ngModel)]="emailChangeReason"
+      />
+      <button
+        type="button"
+        class="ui-button ui-button--primary"
+        [disabled]="requestingEmailChange()"
+        (click)="requestEmailChange()"
+      >
+        {{ requestingEmailChange() ? 'Enviando...' : 'Enviar solicitação' }}
+      </button>
+    </div>
+  </section>
+
+  <aside class="settings-page__note">
+    <strong>Outras preferências</strong>
+    <p>
+      Idioma, moeda, densidade e canais de notificação dependem de persistência por usuário e estão
+      listados no perfil para avaliação. O tema é guardado neste navegador, separado por usuário;
+      entrar de outro computador começa com o padrão.
+    </p>
+  </aside>
+</div>

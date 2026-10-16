@@ -1,0 +1,238 @@
+<div class="items-editor">
+  <header>
+    <div>
+      <span>Itens</span>
+      <h2>Composição comercial</h2>
+      <p class="items-editor__hint">
+        A ordem daqui vai junto para o documento e para o PDF. Cada item declara como é cobrado: uma
+        vez, por ciclo, ou sem cobrança.
+      </p>
+    </div>
+    @if (!readonly) {
+      <button type="button" class="ui-button ui-button--secondary" (click)="addItem()">
+        Adicionar item
+      </button>
+    }
+  </header>
+
+  <div class="items-editor__list">
+    @for (item of items.controls; track item; let index = $index) {
+      <section class="item-row" [formGroup]="item">
+        @if (!readonly) {
+          <div class="item-row__order">
+            <span class="item-row__position" aria-hidden="true">{{ index + 1 }}</span>
+            <span class="item-row__move">
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                [disabled]="index === 0"
+                [attr.aria-label]="'Mover para o início: item ' + (index + 1)"
+                (click)="move(index, 'top')"
+              >
+                ⤒
+              </button>
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                [disabled]="index === 0"
+                [attr.aria-label]="'Mover para cima: item ' + (index + 1)"
+                (click)="move(index, 'up')"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                [disabled]="index === items.length - 1"
+                [attr.aria-label]="'Mover para baixo: item ' + (index + 1)"
+                (click)="move(index, 'down')"
+              >
+                ↓
+              </button>
+              <button
+                type="button"
+                class="ui-button ui-button--ghost"
+                [disabled]="index === items.length - 1"
+                [attr.aria-label]="'Mover para o fim: item ' + (index + 1)"
+                (click)="move(index, 'bottom')"
+              >
+                ⤓
+              </button>
+            </span>
+          </div>
+        }
+
+        <div class="item-row__main">
+          <!--
+            Listbox com ligacao explicita, e nao SelectField: nesta tela o proprio pai le
+            `nature` para decidir o que mostrar (@if de recorrencia, de contrapartida, o
+            rotulo do valor e esta dica). O SelectField escreve o valor por signal, o que
+            atualiza a view dele e nao a do pai — as condicoes do pai so seriam reavaliadas
+            no checkNoChanges, e o Angular acusa NG0100. Escrevendo pelo evento, a view do
+            pai fica em dia.
+          -->
+          <app-form-field
+            class="item-row__nature"
+            [controlId]="'nature-' + index"
+            label="Cobrança"
+            [hint]="natureHint(item)"
+          >
+            <app-listbox
+              [controlId]="'nature-' + index"
+              [options]="natures"
+              [value]="item.controls.nature.value"
+              [placeholder]="null"
+              (valueChange)="setNature(item, $event)"
+            />
+          </app-form-field>
+
+          <app-form-field
+            class="item-row__catalog"
+            [controlId]="'catalog-' + index"
+            label="Catálogo"
+          >
+            <app-listbox
+              [controlId]="'catalog-' + index"
+              [options]="catalogOptions()"
+              [value]="item.controls.serviceCatalogItemId.value"
+              [placeholder]="null"
+              (valueChange)="chooseCatalog(index, $event)"
+            />
+          </app-form-field>
+
+          <app-text-field
+            class="item-row__title"
+            [controlId]="'title-' + index"
+            label="Título"
+            placeholder="Ex.: Sprint de implementação"
+            formControlName="title"
+          />
+        </div>
+
+        <!--
+          Quantidade e preço só aparecem para o item que cobra. Pedi-los do item sem cobrança
+          obrigaria a digitar o zero que a Issue #62 existe para eliminar.
+        -->
+        @if (!isNonFinancial(item)) {
+          <div class="item-row__money">
+            <app-form-field [controlId]="'quantity-' + index" label="Qtd.">
+              <input
+                [id]="'quantity-' + index"
+                type="number"
+                min="0.01"
+                step="0.01"
+                formControlName="quantity"
+              />
+            </app-form-field>
+            <app-form-field
+              [controlId]="'unit-' + index"
+              [label]="isRecurring(item) ? 'Valor por ciclo' : 'Valor unit.'"
+            >
+              <app-money-input
+                [id]="'unit-' + index"
+                [currency]="currency"
+                formControlName="unitPrice"
+                ariaLabel="Valor unitário"
+              />
+            </app-form-field>
+            <div class="item-row__subtotal">
+              <span>Subtotal</span>
+              <strong>{{ lineSubtotal(item) ?? 0 | money: currency }}</strong>
+            </div>
+          </div>
+        }
+
+        @if (isRecurring(item)) {
+          <fieldset class="item-row__recurrence">
+            <legend>Recorrência</legend>
+            <app-select-field
+              [controlId]="'frequency-' + index"
+              label="Frequência"
+              [emptyLabel]="null"
+              [options]="frequencies"
+              formControlName="recurrenceFrequency"
+            />
+            <app-text-field
+              [controlId]="'interval-' + index"
+              label="A cada"
+              type="number"
+              [min]="1"
+              step="1"
+              formControlName="recurrenceInterval"
+            />
+            <!--
+              O fim se declara de uma forma só: data ou número de ciclos, nunca os dois. Com os
+              dois preenchidos o documento teria duas respostas para "até quando", e a que vale
+              seria a que o leitor olhasse primeiro.
+            -->
+            <app-form-field
+              class="item-row__recurrence-end"
+              [controlId]="'end-' + index"
+              label="Até quando"
+            >
+              <app-listbox
+                [controlId]="'end-' + index"
+                [options]="recurrenceEndOptions"
+                [value]="item.controls.recurrenceEnd.value"
+                [placeholder]="null"
+                (valueChange)="setRecurrenceEnd(item, $event)"
+              />
+            </app-form-field>
+            @if (item.controls.recurrenceEnd.value === 'date') {
+              <app-date-field
+                [controlId]="'end-at-' + index"
+                label="Data final"
+                formControlName="recurrenceEndAt"
+              />
+            }
+            @if (item.controls.recurrenceEnd.value === 'cycles') {
+              <app-text-field
+                [controlId]="'cycles-' + index"
+                label="Ciclos"
+                type="number"
+                [min]="1"
+                step="1"
+                formControlName="recurrenceCycleCount"
+              />
+            }
+          </fieldset>
+        }
+
+        @if (isNonFinancial(item)) {
+          <!--
+            "Sem cobrança" não pode significar "sem contrapartida": o documento diria o que a
+            empresa entrega e não diria o que ela recebe.
+          -->
+          <app-select-field
+            class="item-row__consideration"
+            [controlId]="'consideration-' + index"
+            label="Contrapartida"
+            emptyLabel="Selecione…"
+            [options]="considerations"
+            hint="O que a empresa recebe em troca. Obrigatório, e vai impresso na proposta."
+            formControlName="consideration"
+          />
+        }
+
+        <app-textarea-field
+          class="item-row__description"
+          [controlId]="'description-' + index"
+          [label]="isNonFinancial(item) ? 'Descrição' : 'Descrição (opcional)'"
+          [rows]="2"
+          formControlName="description"
+        />
+
+        @if (!readonly) {
+          <button
+            type="button"
+            class="item-row__remove"
+            (click)="removeItem(index)"
+            [disabled]="items.length <= 1"
+          >
+            Remover
+          </button>
+        }
+      </section>
+    }
+  </div>
+</div>

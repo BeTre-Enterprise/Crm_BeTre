@@ -1,0 +1,65 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host ::ng-deep .filter-bar {
+  grid-template-columns: 1fr;
+  align-items: stretch;
+  gap: var(--space-3);
+  overflow: visible;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent 70%), var(--color-surface);
+  padding: var(--space-4);
+}
+
+:host ::ng-deep .filter-bar__fields {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-3);
+}
+
+:host ::ng-deep .filter-bar__actions {
+  justify-content: flex-end;
+  padding-top: var(--space-1);
+}
+
+:host ::ng-deep .filter-bar__actions .ui-button {
+  min-width: 6.6rem;
+}
+
+:host ::ng-deep .ui-field,
+:host ::ng-deep app-owner-select.lead-filter {
+  min-width: 0;
+}
+
+:host ::ng-deep .ui-field input,
+:host ::ng-deep .ui-field select {
+  min-height: 2.15rem;
+  background: var(--color-surface-elev);
+}
+
+:host ::ng-deep app-owner-select small {
+  display: block;
+  max-width: 100%;
+  margin-top: var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-faint);
+  font-size: 0.68rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 1180px) {
+  :host ::ng-deep .filter-bar__fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 860px) {
+  :host ::ng-deep .filter-bar__fields {
+    grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  }
+}

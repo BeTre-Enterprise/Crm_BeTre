@@ -1,0 +1,54 @@
+<article class="entity-card">
+  <header>
+    <div>
+      <span>{{ entity.entityType || 'Entidade' }}</span>
+      <h3>{{ entity.id || 'Sem identificador' }}</h3>
+    </div>
+  </header>
+
+  <dl class="entity-card__dates">
+    <div>
+      <dt>Criado em</dt>
+      <dd><app-date-time-value [value]="entity.createdAt" /></dd>
+    </div>
+    <div>
+      <dt>Atualizado em</dt>
+      <dd>
+        @if (entity.updatedAt) {
+          <app-date-time-value [value]="entity.updatedAt" />
+        } @else {
+          -
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <section>
+    <h4>Campos pessoais encontrados</h4>
+    @if (entity.personalFields | keyvalue; as fields) {
+      @if (fields.length) {
+        <dl class="entity-card__fields">
+          @for (field of fields; track field.key) {
+            <div>
+              <dt>{{ field.key }}</dt>
+              <dd>{{ field.value || '-' }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <p class="entity-card__empty">Sem campos pessoais estruturados retornados.</p>
+      }
+    }
+  </section>
+
+  @if (entity.relatedEntities?.length) {
+    <section>
+      <h4>Relacionamentos</h4>
+      <div class="entity-card__related">
+        @for (related of entity.relatedEntities; track related.entityType + '-' + related.id) {
+          <span>{{ related.entityType }}: {{ related.displayName || related.id }}</span>
+        }
+      </div>
+    </section>
+  }
+</article>

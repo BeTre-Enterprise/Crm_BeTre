@@ -1,0 +1,20 @@
+<div class="filter-chips" role="radiogroup" [attr.aria-label]="ariaLabel">
+  @for (chip of chips; track chip.id; let index = $index) {
+    <button
+      type="button"
+      role="radio"
+      class="filter-chips__item"
+      [class.filter-chips__item--active]="active === chip.id"
+      [attr.aria-checked]="active === chip.id"
+      [attr.tabindex]="active === chip.id ? 0 : -1"
+      [attr.title]="chip.hint || null"
+      (keydown)="onKeydown($event, index)"
+      (click)="activeChange.emit(chip.id)"
+    >
+      {{ chip.label }}
+      @if (chip.count !== null && chip.count !== undefined) {
+        <span class="filter-chips__count">{{ chip.count }}</span>
+      }
+    </button>
+  }
+</div>

@@ -1,0 +1,46 @@
+<article class="activity-card" [class.activity-card--compact]="compact">
+  <header>
+    <div>
+      <span class="activity-card__type">{{ activity.type || 'Atividade' }}</span>
+      <h3>{{ activity.subject }}</h3>
+    </div>
+    <app-activity-status-badge [activity]="activity"></app-activity-status-badge>
+  </header>
+
+  @if (activity.body && !compact) {
+    <p class="activity-card__body">{{ activity.body }}</p>
+  }
+
+  <dl class="activity-card__meta">
+    <div>
+      <dt>Vencimento</dt>
+      <dd>{{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}</dd>
+    </div>
+    <div>
+      <dt>Vinculo</dt>
+      <dd>
+        @if (relatedRoute; as route) {
+          <a [routerLink]="route">{{ relatedLabel }}</a>
+        } @else {
+          {{ relatedLabel }}
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <footer>
+    @if (activity.id) {
+      <a class="activity-card__link" [routerLink]="['/app/activities', activity.id]">Abrir</a>
+    }
+    @if (canWrite && activity.id) {
+      <a class="activity-card__link" [routerLink]="['/app/activities', activity.id, 'edit']"
+        >Editar</a
+      >
+    }
+    @if (canComplete && activity.status !== 'Done') {
+      <button type="button" class="ui-button ui-button--primary" (click)="complete()">
+        Concluir
+      </button>
+    }
+  </footer>
+</article>

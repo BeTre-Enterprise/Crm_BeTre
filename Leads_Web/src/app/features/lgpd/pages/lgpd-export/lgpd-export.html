@@ -1,0 +1,34 @@
+<app-page-header
+  eyebrow="Compliance"
+  title="LGPD operacional"
+  description="Exporte dados pessoais estruturados, anonimize com controle e consulte políticas de retenção."
+/>
+
+<nav class="lgpd-tabs" aria-label="Navegação LGPD">
+  <a routerLink="/app/lgpd" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }"
+    >Exportação</a
+  >
+  <a routerLink="/app/lgpd/anonymize" routerLinkActive="is-active">Anonimização</a>
+  <a routerLink="/app/lgpd/retention-policies" routerLinkActive="is-active">Retenção</a>
+</nav>
+
+<section class="lgpd-hero">
+  <div>
+    <span>Operação sensível</span>
+    <h2>Dados pessoais com rastreabilidade</h2>
+    <p>
+      Cada consulta deve ter finalidade operacional clara. Ações LGPD são administrativas,
+      protegidas por papel e auditadas pelo backend.
+    </p>
+  </div>
+</section>
+
+<app-lgpd-export-form (submitted)="export($event)" />
+
+@if (loading()) {
+  <app-loading-state message="Exportando dados do titular" />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  <app-lgpd-export-result [result]="result()" />
+}

@@ -1,0 +1,85 @@
+.access-history {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+}
+
+.access-history header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.access-history header span {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.access-history header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.access-history header p {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.access-history__note {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: 12px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.access-history__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.access-history__list li {
+  display: grid;
+  gap: 0.25rem;
+  padding: var(--space-3) var(--space-4);
+  border-inline-start: 3px solid var(--color-border-strong);
+  border-radius: 0 12px 12px 0;
+  background: var(--color-surface-elev);
+}
+
+.access-history__list li[data-tone='success'] {
+  border-inline-start-color: var(--color-success);
+}
+
+.access-history__list li[data-tone='warning'] {
+  border-inline-start-color: var(--color-warning);
+}
+
+.access-history__list li[data-tone='danger'] {
+  border-inline-start-color: var(--color-danger);
+}
+
+.access-history__list time {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.access-history__list p {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.access-history__list small {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}

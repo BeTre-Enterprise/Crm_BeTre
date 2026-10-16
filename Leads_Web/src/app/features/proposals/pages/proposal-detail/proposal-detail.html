@@ -1,0 +1,403 @@
+<app-page-header
+  eyebrow="Comercial"
+  title="Detalhes da proposta"
+  description="Contexto comercial, precificação e fechamento sincronizado com a oportunidade."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando proposta..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (proposal(); as proposal) {
+  <section class="proposal-hero">
+    <div>
+      <div class="proposal-hero__meta">
+        <span>{{ code(proposal) }}</span>
+        <app-proposal-status-badge [status]="proposal.status" />
+        <span>v{{ proposal.version }}</span>
+        <span>{{ proposal.currency || 'BRL' }}</span>
+      </div>
+      <h1>Proposta #{{ proposal.version }}</h1>
+      <p>
+        Oportunidade:
+        <a [routerLink]="['/app/opportunities', proposal.opportunityId]">{{
+          opportunity()?.title || proposal.opportunityId
+        }}</a>
+      </p>
+    </div>
+    <div class="proposal-hero__actions">
+      <button
+        class="ui-button ui-button--secondary"
+        type="button"
+        [disabled]="documentLoading()"
+        (click)="downloadDocument(proposal)"
+      >
+        {{ documentLoading() ? 'Gerando...' : 'Baixar proposta' }}
+      </button>
+      @if (canEdit(proposal)) {
+        <a class="ui-button" [routerLink]="['/app/proposals', proposal.id, 'edit']"
+          >Editar rascunho</a
+        >
+      }
+      @if (canSend(proposal)) {
+        <button
+          class="ui-button ui-button--primary"
+          type="button"
+          [disabled]="actionLoading()"
+          (click)="sendOpen.set(true)"
+        >
+          Enviar
+        </button>
+      }
+      @if (canClose(proposal)) {
+        <button
+          class="ui-button ui-button--primary"
+          type="button"
+          [disabled]="actionLoading()"
+          (click)="acceptOpen.set(true)"
+        >
+          Aceitar
+        </button>
+        <button
+          class="ui-button ui-button--danger"
+          type="button"
+          [disabled]="actionLoading()"
+          (click)="rejectOpen.set(true)"
+        >
+          Rejeitar
+        </button>
+      }
+      @if (canCreateRevision(proposal)) {
+        <!--
+          Substitui "Retornar a rascunho", que reabria a própria versão enviada e deixava o
+          conteúdo dela ser substituído. Negociar cria a versão seguinte; a anterior fica
+          intacta, com o status que alcançou.
+        -->
+        <button
+          class="ui-button ui-button--secondary"
+          type="button"
+          [disabled]="actionLoading()"
+          (click)="revisionOpen.set(true)"
+        >
+          Criar nova versão
+        </button>
+      }
+
+      @if (canCancel(proposal) || canAdminister()) {
+        <!--
+          Menu secundário: as ações administrativas não competem com a decisão comercial do
+          dia, e não é delas que a tela trata.
+        -->
+        <div class="proposal-admin">
+          <button
+            class="ui-button ui-button--ghost"
+            type="button"
+            [attr.aria-expanded]="adminOpen()"
+            aria-haspopup="true"
+            (click)="adminOpen.set(!adminOpen())"
+          >
+            Mais ações
+          </button>
+
+          @if (adminOpen()) {
+            <div class="proposal-admin__menu" role="menu">
+              @if (canCancel(proposal)) {
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="adminOpen.set(false); cancelOpen.set(true)"
+                >
+                  Cancelar proposta
+                  <small>A empresa retira o documento. Não é recusa do cliente.</small>
+                </button>
+              }
+              @if (canAdminister() && !proposal.isDeleted) {
+                <button
+                  type="button"
+                  role="menuitem"
+                  (click)="adminOpen.set(false); removeOpen.set(true)"
+                >
+                  Remover das listas
+                  <small>Sai da operação do dia. Nada sai da tabela, e volta por aqui.</small>
+                </button>
+              }
+              @if (canAdminister() && proposal.isDeleted) {
+                <button type="button" role="menuitem" (click)="adminOpen.set(false); restore()">
+                  Restaurar
+                  <small>Devolve a proposta às listas.</small>
+                </button>
+              }
+              @if (canAdminister() && effectiveStatus(proposal) === 'Draft') {
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="proposal-admin__danger"
+                  (click)="adminOpen.set(false); hardDeleteOpen.set(true)"
+                >
+                  Excluir definitivamente
+                  <small>Só o rascunho que nunca participou de nada. Não tem volta.</small>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section class="closing-context">
+    <article>
+      <span>Oportunidade</span>
+      <strong><app-opportunity-status-badge [status]="opportunity()?.status" /></strong>
+      <p>{{ opportunity()?.companyName || 'Conta não carregada' }}</p>
+    </article>
+    <article>
+      <span>Validade</span>
+      <strong>{{ proposal.validUntil ? (proposal.validUntil | dateValue) : '-' }}</strong>
+      <p>Data limite comercial da proposta.</p>
+    </article>
+    <article>
+      <span>Impacto</span>
+      <strong>{{
+        proposal.status === 'Accepted'
+          ? 'Ganha'
+          : proposal.status === 'Rejected'
+            ? 'Decisão registrada'
+            : 'Em aberto'
+      }}</strong>
+      <p>Aceitar sincroniza a oportunidade como ganha; rejeitar pode marcar como perdida.</p>
+    </article>
+    <article>
+      <span>Responsável</span>
+      <strong>
+        <app-owner-avatar
+          [ownerId]="ownerId(proposal)"
+          [label]="ownerLabel(proposal)"
+          [email]="ownerEmail(proposal)"
+          [roles]="ownerRoles(proposal)"
+        />
+      </strong>
+      <p>Responsável comercial disponível no contexto atual.</p>
+    </article>
+  </section>
+
+  <div class="proposal-layout">
+    <main class="proposal-main">
+      <section class="panel">
+        <h2>Itens comerciais</h2>
+        @if (proposal.items?.length) {
+          <div class="item-list">
+            @for (item of proposal.items; track item.id) {
+              <article class="item-card">
+                <div>
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ item.serviceCatalogItemName || 'Item customizado' }}</span>
+                  @if (item.description) {
+                    <p>{{ item.description }}</p>
+                  }
+                </div>
+                <div>
+                  {{ item.quantity ?? 0 }} x {{ item.unitPrice ?? 0 | money: proposal.currency }}
+                </div>
+                <strong>{{ item.total ?? 0 | money: proposal.currency }}</strong>
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="soft-empty">Proposta sem itens.</div>
+        }
+      </section>
+
+      @if (proposal.notes || proposal.rejectedReason) {
+        <section class="panel two-columns">
+          <div>
+            <h2>Notas comerciais</h2>
+            <p>{{ proposal.notes || 'Sem notas.' }}</p>
+          </div>
+          <div>
+            <h2>Motivo de rejeição</h2>
+            <p>{{ proposal.rejectedReason || 'Não rejeitada.' }}</p>
+          </div>
+        </section>
+      }
+
+      @if (proposal.sections?.length) {
+        <section class="panel proposal-sections">
+          <header class="proposal-sections__header">
+            <div>
+              <span>Conteúdo complementar</span>
+              <h2>Seções adicionais</h2>
+            </div>
+            <small>{{ proposal.sections?.length }} seção(ões)</small>
+          </header>
+          @for (section of proposal.sections; track section.id) {
+            @if (section.isActive !== false) {
+              <article class="proposal-section">
+                <header>
+                  <span>{{ section.sortOrder }}</span>
+                  <h3>{{ section.title }}</h3>
+                </header>
+                <div class="proposal-section__content">
+                  <app-rich-content [content]="section.content" />
+                </div>
+              </article>
+            }
+          }
+        </section>
+      }
+
+      <app-proposal-version-timeline [versions]="versions()" [currentId]="proposal.id ?? ''" />
+
+      <div class="entity-context">
+        <app-entity-timeline-panel [context]="context()" />
+        <app-entity-notes-panel [context]="context()" />
+        <app-entity-attachments-panel [context]="context()" />
+      </div>
+    </main>
+
+    <aside class="proposal-side">
+      <app-proposal-pricing-summary [proposal]="proposal" />
+
+      @if (agreement(); as agreement) {
+        <!--
+          A condição aceita, congelada no aceite (Leads_API#66). Não é o mesmo que o resumo
+          acima: aquele é da proposta, que continua sendo um documento; este é o registro do
+          que foi fechado, e não muda mais nem quando o CRM mudar em volta.
+        -->
+        <section class="agreement-card">
+          <span>Acordo comercial</span>
+          <h2>Condição fechada</h2>
+          <p class="agreement-card__lead">
+            Congelada no aceite da v{{ agreement.versionNumber }}. Nada aqui muda se a empresa for
+            renomeada, o catálogo mudar de preço ou a oportunidade for editada.
+          </p>
+
+          <dl>
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ agreement.companyName }}</dd>
+            </div>
+            <div>
+              <dt>Valor fechado</dt>
+              <dd>{{ agreement.finalPrice ?? 0 | money: agreement.currency || 'BRL' }}</dd>
+            </div>
+            @if (agreement.recurringTotalPerCycle) {
+              <div>
+                <dt>Recorrente</dt>
+                <dd>
+                  {{ agreement.recurringTotalPerCycle | money: agreement.currency || 'BRL' }}
+                  <small>por ciclo</small>
+                </dd>
+              </div>
+            }
+            <div>
+              <dt>Aceita em</dt>
+              <dd>{{ agreement.acceptedAt | dateValue }}</dd>
+            </div>
+            <div>
+              <dt>Como</dt>
+              <dd>
+                {{
+                  agreement.acceptanceMethod === 'PublicLink'
+                    ? 'Pelo link público'
+                    : 'Registrado pelo time'
+                }}
+                @if (agreement.acceptanceContext) {
+                  <small>{{ agreement.acceptanceContext }}</small>
+                }
+              </dd>
+            </div>
+          </dl>
+        </section>
+      }
+    </aside>
+  </div>
+
+  <app-send-proposal-dialog
+    [open]="sendOpen()"
+    [availableEmails]="recipientEmails()"
+    (cancelled)="sendOpen.set(false)"
+    (confirmed)="send($event)"
+  />
+  <app-proposal-reason-dialog
+    [open]="revisionOpen()"
+    eyebrow="Negociação"
+    title="Abrir a versão seguinte"
+    description="A versão atual fica intacta, com o status que alcançou. A nova nasce em rascunho, com os mesmos itens, pronta para ser ajustada."
+    [impact]="[
+      'A versão aberta nesta tela não muda: é o documento que o cliente recebeu.',
+      'Só pode haver um rascunho aberto por negócio.',
+      'O motivo fica com a versão nova, e aparece no histórico.',
+    ]"
+    label="Por que abrir outra versão?"
+    confirmText="Abrir versão"
+    [pending]="actionLoading()"
+    (cancelled)="revisionOpen.set(false)"
+    (confirmed)="createRevision($event)"
+  />
+
+  <app-proposal-reason-dialog
+    [open]="cancelOpen()"
+    eyebrow="Retirada"
+    title="Cancelar esta proposta"
+    description="A empresa retira o documento antes de o cliente decidir."
+    [impact]="[
+      'Não é recusa: o relatório de perdas não conta uma decisão que o cliente não tomou.',
+      'A proposta sai da espera e continua visível no histórico, com o motivo.',
+      'A rodada seguinte continua possível a partir dela.',
+    ]"
+    label="Por que estamos retirando?"
+    confirmText="Cancelar proposta"
+    [pending]="actionLoading()"
+    (cancelled)="cancelOpen.set(false)"
+    (confirmed)="cancel($event)"
+  />
+
+  <app-proposal-reason-dialog
+    [open]="removeOpen()"
+    eyebrow="Arrumação"
+    title="Remover das listas"
+    description="Tira a proposta da operação do dia sem tirar nada da tabela."
+    [impact]="[
+      'O histórico, os documentos e a auditoria continuam onde estão.',
+      'O PDF já arquivado continua apontando para ela.',
+      'Volta pelo botão Restaurar, e o motivo sai junto na volta.',
+    ]"
+    label="Por que sair de circulação?"
+    confirmText="Remover"
+    tone="danger"
+    [pending]="actionLoading()"
+    (cancelled)="removeOpen.set(false)"
+    (confirmed)="remove($event)"
+  />
+
+  <app-proposal-reason-dialog
+    [open]="hardDeleteOpen()"
+    eyebrow="Exclusão definitiva"
+    title="Apagar da tabela"
+    description="Só o rascunho que nunca foi enviado, não tem documento arquivado e não originou versão."
+    [impact]="[
+      'A linha sai da tabela e não volta.',
+      'Timeline e auditoria sobrevivem: é delas que se reconstitui que houve um rascunho.',
+      'Se a proposta participou de qualquer coisa, a API recusa e diz por quê.',
+    ]"
+    label="Por que excluir definitivamente?"
+    confirmText="Excluir definitivamente"
+    tone="danger"
+    [pending]="actionLoading()"
+    [blockers]="deleteBlockers()"
+    [blockersHint]="deleteAlternative()"
+    (cancelled)="hardDeleteOpen.set(false); deleteBlockers.set([])"
+    (confirmed)="hardDelete($event)"
+  />
+  <app-accept-proposal-dialog
+    [open]="acceptOpen()"
+    (cancelled)="acceptOpen.set(false)"
+    (confirmed)="accept()"
+  />
+  <app-reject-proposal-dialog
+    [open]="rejectOpen()"
+    (cancelled)="rejectOpen.set(false)"
+    (confirmed)="reject($event)"
+  />
+}

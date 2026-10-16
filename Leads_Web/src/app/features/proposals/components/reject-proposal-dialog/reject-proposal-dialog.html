@@ -1,0 +1,43 @@
+@if (open) {
+  <div class="proposal-dialog" role="presentation" appOverlayHost (dismissed)="cancelled.emit()">
+    <form
+      class="proposal-dialog__panel proposal-dialog__panel--reject"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reject-proposal-title"
+      (ngSubmit)="confirm()"
+    >
+      <header>
+        <span>Rejeição</span>
+        <h2 id="reject-proposal-title">Rejeitar proposta</h2>
+        <p>
+          Informe o motivo comercial. Por padrão, a oportunidade continua aberta para nova proposta.
+        </p>
+      </header>
+      <app-textarea-field
+        controlId="proposal-reject-reason"
+        label="Motivo obrigatório"
+        [rows]="4"
+        [error]="reasonError()"
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+        name="reason"
+      />
+      <label class="proposal-dialog__check">
+        <input
+          type="checkbox"
+          [ngModel]="markOpportunityAsLost()"
+          (ngModelChange)="markOpportunityAsLost.set($event)"
+          name="markLost"
+        />
+        <span>Também marcar a oportunidade como perdida</span>
+      </label>
+      <footer>
+        <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+          Cancelar
+        </button>
+        <button type="submit" class="ui-button ui-button--danger">Rejeitar proposta</button>
+      </footer>
+    </form>
+  </div>
+}

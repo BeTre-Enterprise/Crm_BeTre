@@ -1,0 +1,19 @@
+<div class="inline-message" [class]="'inline-message inline-message--' + severity()" [attr.role]="liveRole()">
+  <span class="inline-message__glyph" aria-hidden="true">{{ glyph() }}</span>
+
+  <div class="inline-message__body">
+    <span class="inline-message__severity">{{ severityLabel() }}:</span>
+
+    @if (title()) {
+      <strong>{{ title() }}</strong>
+    }
+    @if (message()) {
+      <p>{{ message() }}</p>
+    }
+    <ng-content />
+  </div>
+
+  <div class="inline-message__actions">
+    <ng-content select="[actions]" />
+  </div>
+</div>

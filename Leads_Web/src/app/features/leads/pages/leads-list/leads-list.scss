@@ -1,0 +1,166 @@
+.lead-queue {
+  display: grid;
+  gap: var(--density-section-gap);
+}
+
+.lead-queue__hint {
+  margin: calc(var(--space-2) * -1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.lead-queue__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/**
+ * O cartão é a linha em qualquer largura.
+ *
+ * A versão anterior era tabela e escondia interesse, origem, responsável e data abaixo de
+ * 860px — no celular sobrava nome e status, que não bastam para decidir nada. Cartão denso
+ * reflui; tabela só encolhe até ficar inútil.
+ */
+.lead-queue__card {
+  display: grid;
+  grid-template-columns: minmax(7rem, auto) minmax(0, 2.2fr) minmax(0, 1.2fr) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+.lead-queue__card--cold {
+  border-left: 3px solid var(--color-warning);
+}
+
+.lead-queue__card--saving {
+  opacity: 0.6;
+}
+
+.lead-queue__signals {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lead-queue__identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.lead-queue__identity-copy {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.lead-queue__identity-copy a {
+  color: var(--color-text-strong);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.lead-queue__identity-copy a:hover,
+.lead-queue__identity-copy a:focus-visible {
+  text-decoration: underline;
+}
+
+.lead-queue__identity-copy span {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
+}
+
+.lead-queue__identity-copy small {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.lead-queue__state {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+}
+
+.lead-queue__touch,
+.lead-queue__next {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lead-queue__card--cold .lead-queue__touch {
+  color: var(--color-warning-text);
+  font-weight: var(--font-weight-medium);
+}
+
+.lead-queue__owner,
+.lead-queue__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lead-queue__assign {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.lead-queue__assign-label {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.lead-queue__assign select {
+  max-width: 100%;
+  padding: 0.3rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 1180px) {
+  .lead-queue__card {
+    grid-template-columns: minmax(7rem, auto) minmax(0, 2fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .lead-queue__owner,
+  .lead-queue__actions {
+    grid-column: span 3;
+  }
+}
+
+@media (max-width: 860px) {
+    .lead-queue__card {
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+  }
+
+  .lead-queue__owner,
+  .lead-queue__actions {
+    grid-column: auto;
+  }
+
+  .lead-queue__signals {
+    justify-content: space-between;
+  }
+
+  .lead-queue__assign,
+  .lead-queue__assign select {
+    width: 100%;
+  }
+}

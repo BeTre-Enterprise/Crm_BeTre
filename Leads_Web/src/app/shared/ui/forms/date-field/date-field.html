@@ -1,0 +1,126 @@
+<app-form-field
+  [label]="label()"
+  [controlId]="controlId()"
+  [hint]="hint()"
+  [error]="errorMessage"
+  [required]="isRequired"
+>
+  <div class="date-field">
+    <!--
+      Continua `type="date"`: digitação com máscara, validação e formato pela locale seguem
+      sendo do navegador. O que o CSS esconde é apenas o ícone que abriria o calendário dele.
+    -->
+    <input
+      class="date-field__input"
+      [id]="controlId()"
+      type="date"
+      [value]="value() ?? ''"
+      [disabled]="disabled()"
+      [readOnly]="readOnly()"
+      [attr.min]="min()"
+      [attr.max]="max()"
+      [attr.aria-invalid]="errorMessage ? 'true' : null"
+      [attr.aria-describedby]="
+        errorMessage ? controlId() + '-error' : hint() ? controlId() + '-hint' : null
+      "
+      [attr.aria-required]="isRequired ? 'true' : null"
+      (input)="emit($any($event.target).value || null)"
+      (blur)="touch()"
+    />
+
+    <button
+      #trigger
+      type="button"
+      class="date-field__trigger"
+      [disabled]="disabled() || readOnly()"
+      [attr.aria-expanded]="open()"
+      aria-haspopup="dialog"
+      [attr.aria-label]="'Abrir calendário de ' + label()"
+      (click)="toggle()"
+    >
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <rect x="2" y="3" width="12" height="11" rx="2" stroke="currentColor" stroke-width="1.4" />
+        <path d="M2 6.5h12M5.5 2v2.5M10.5 2v2.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+</app-form-field>
+
+@if (open()) {
+  <div
+    class="date-calendar"
+    role="dialog"
+    [attr.aria-label]="'Calendário de ' + label()"
+    [style.top.px]="position()?.top"
+    [style.left.px]="position()?.left"
+  >
+    <div class="date-calendar__head">
+      <button type="button" class="date-calendar__nav" aria-label="Mês anterior" (click)="shiftMonth(-1)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M9 2.5 4.5 7 9 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+      <strong class="date-calendar__month" aria-live="polite">{{ monthLabel() }}</strong>
+      <button type="button" class="date-calendar__nav" aria-label="Próximo mês" (click)="shiftMonth(1)">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M5 2.5 9.5 7 5 11.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+
+    <!--
+      A grade inteira é um único alvo de tabulação e a célula ativa é anunciada por
+      `aria-activedescendant` — o padrão APG para grade de datas. Uma tabulação por dia
+      custaria 42 para atravessar um mês.
+    -->
+    <div
+      #grid
+      class="date-calendar__grid"
+      role="grid"
+      tabindex="0"
+      [attr.aria-activedescendant]="cellId(activeIso())"
+      (keydown)="onGridKeydown($event)"
+    >
+      <div class="date-calendar__weekdays" role="row">
+        @for (weekday of weekdays; track weekday) {
+          <span role="columnheader" [attr.aria-label]="weekday">{{ weekday.charAt(0) }}</span>
+        }
+      </div>
+
+      @for (week of weeks(); track $index) {
+        <div class="date-calendar__week" role="row">
+          @for (cell of week; track cell.iso) {
+            <!--
+              O teclado vive na grade (setas, PageUp/PageDown, Home/End, Enter, Escape) e a
+              celula ativa e anunciada por aria-activedescendant, como manda o padrao APG de
+              grade de datas. Celula com handler proprio de tecla e foco proprio quebraria
+              esse contrato — e custaria 42 tabuladas para atravessar um mes.
+            -->
+            <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+            <span
+              role="gridcell"
+              class="date-calendar__day"
+              [id]="cellId(cell.iso)"
+              [class.date-calendar__day--outside]="cell.outside"
+              [class.date-calendar__day--today]="cell.today"
+              [class.date-calendar__day--selected]="cell.selected"
+              [class.date-calendar__day--active]="cell.iso === activeIso()"
+              [class.date-calendar__day--disabled]="cell.disabled"
+              [attr.aria-selected]="cell.selected"
+              [attr.aria-disabled]="cell.disabled ? 'true' : null"
+              [attr.aria-label]="dayLabel(cell)"
+              (click)="choose(cell)"
+            >
+              {{ cell.day }}
+            </span>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="date-calendar__actions">
+      <button type="button" class="date-calendar__action" (click)="clear()">Limpar</button>
+      <button type="button" class="date-calendar__action" (click)="chooseToday()">Hoje</button>
+    </div>
+  </div>
+}

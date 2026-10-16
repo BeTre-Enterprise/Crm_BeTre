@@ -1,0 +1,349 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.opps-list {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.opps-list__header-actions,
+.opps-filters__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.opps-list__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.opps-list__summary-item {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.opps-list__summary-item--primary {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze);
+}
+
+.opps-list__summary-item span {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.opps-list__summary-item strong {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 760;
+}
+
+.opps-list__summary-item small {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.opps-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: end;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-4);
+}
+
+.opps-filters__grid {
+  display: grid;
+  grid-template-columns:
+    minmax(15rem, 2fr) minmax(10rem, 1fr) minmax(11rem, 1fr)
+    minmax(9rem, 0.9fr) minmax(7.5rem, 0.72fr) minmax(7.5rem, 0.72fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.opps-filters__button {
+  min-width: 6.75rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  padding: 0 var(--space-4);
+  font-size: 0.82rem;
+  font-weight: 760;
+}
+
+.opps-filters__button--primary {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-on-accent);
+}
+
+.opps-filters__actions {
+  padding-bottom: 0.05rem;
+  white-space: nowrap;
+}
+
+.opps-list__opportunity-cell {
+  display: flex;
+  min-width: 16rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.opps-list__opportunity-copy {
+  min-width: 0;
+}
+
+.opps-list__opportunity-copy strong,
+.opps-list__opportunity-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.opps-list__opportunity-copy strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.opps-list__opportunity-copy span,
+.opps-list__date-cell {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.opps-list__stage-pill {
+  display: grid;
+  width: fit-content;
+  min-width: 5.8rem;
+  height: 1.65rem;
+  place-items: center;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 760;
+  line-height: 1;
+}
+
+.opps-list__stage-pill {
+  background: var(--color-info-haze);
+  color: var(--color-info-text);
+}
+
+.opps-list__text-cell {
+  max-width: 12rem;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.opps-list__category-cell strong,
+.opps-list__category-cell span {
+  display: block;
+  white-space: nowrap;
+}
+
+.opps-list__category-cell span {
+  color: var(--color-text-muted);
+  font-size: 0.74rem;
+}
+
+.opps-list__money-cell {
+  color: var(--color-text-strong);
+  white-space: nowrap;
+  font-weight: 760;
+}
+
+.opps-list__date-cell,
+.opps-list__owner-cell {
+  white-space: nowrap;
+}
+
+.opps-list__action-heading,
+.opps-list__action-cell {
+  width: 5rem;
+  text-align: right;
+}
+
+:host ::ng-deep .opps-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .opps-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/*
+ * `overflow: visible` aqui desativava a rolagem que o shell cria, para deixar o hovercard do
+ * responsavel escapar da tabela (dai o rodizio de z-index logo abaixo). O efeito colateral era
+ * pior que o ganho: a tabela precisa de 1280px de largura minima numa coluna de 1124, entao ela
+ * simplesmente vazava e era cortada pelo `overflow-x: hidden` do <main> - as ultimas colunas
+ * ficavam inalcancaveis, sem barra de rolagem que chegasse ate elas.
+ *
+ * A rolagem volta. O hovercard passa a ser cortado na borda da tabela, o que e uma perda real,
+ * mas menor: ele mostra rotulo, e-mail e papeis do responsavel, e nada disso e acessivel APENAS
+ * por ali. Resolver os dois ao mesmo tempo exige posicionar o hovercard em coordenadas de
+ * viewport (como o menu do Listbox faz), o que e trabalho para o proprio `app-owner-avatar`.
+ */
+:host ::ng-deep .opps-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__table table {
+  width: 100%;
+  min-width: 1280px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__table thead th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-weight: 760;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__table td {
+  height: 3.45rem;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__table tbody tr,
+:host ::ng-deep .opps-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+:host ::ng-deep .opps-list .data-table-shell__table tbody tr:hover {
+  z-index: 20;
+}
+
+:host ::ng-deep .opps-list .opps-list__owner-cell:hover {
+  z-index: 50;
+}
+
+@media (max-width: 1320px) {
+  .opps-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .opps-filters__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1100px) {
+  .opps-list__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .opps-filters__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .opps-list__header-actions,
+  .opps-filters__actions {
+    justify-content: stretch;
+  }
+
+  .opps-list__header-actions > *,
+  .opps-filters__button {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 560px) {
+  /*
+   * Duas colunas, nao uma. Empilhados, os quatro indicadores somavam ~430px; com o cabecalho e
+   * os dois botoes acima deles, eram ~810px de moldura num telefone de 844px - uma tela cheia
+   * de rolagem antes da primeira oportunidade. Em duas colunas densas isso cai pela metade e a
+   * lista comeca acima da dobra.
+   */
+  .opps-list__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .opps-list__summary-item {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .opps-list__summary-item strong {
+    font-size: 1rem;
+  }
+
+  /* A frase de apoio ("8 oportunidades exibidas", "valor x probabilidade") e contexto util no
+     desktop e ruido no telefone, onde ela quase dobra a altura de cada cartao. */
+  .opps-list__summary-item small {
+    display: none;
+  }
+
+  .opps-list__header-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  :host ::ng-deep .opps-list .data-table-shell__table {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  :host ::ng-deep .opps-list .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: auto;
+  }
+
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(3),
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(6),
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(7),
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(8),
+  :host ::ng-deep .opps-list .data-table-shell__table :is(th, td):nth-child(9) {
+    display: none;
+  }
+
+  .opps-list__opportunity-cell {
+    min-width: 0;
+  }
+
+  .opps-list__stage-pill {
+    min-width: 0;
+    max-width: 7rem;
+    padding-inline: var(--space-2);
+    white-space: nowrap;
+  }
+}

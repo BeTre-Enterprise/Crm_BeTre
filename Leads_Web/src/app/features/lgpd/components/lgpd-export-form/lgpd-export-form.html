@@ -1,0 +1,21 @@
+<form class="lgpd-form" [formGroup]="form" (ngSubmit)="submit()">
+  <div>
+    <span>Exportação</span>
+    <h2>Buscar dados do titular</h2>
+    <p>Informe o e-mail para consolidar os dados pessoais estruturados retornados pela API.</p>
+  </div>
+
+  <app-form-error-summary [errors]="errors" />
+
+  <div class="lgpd-form__query">
+    <app-text-field
+      controlId="lgpd-export-email"
+      label="E-mail do titular"
+      type="email"
+      placeholder="titular@empresa.com"
+      formControlName="email"
+    />
+
+    <button type="submit" class="ui-button ui-button--primary">Exportar dados</button>
+  </div>
+</form>

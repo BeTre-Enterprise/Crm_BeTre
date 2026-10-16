@@ -1,0 +1,60 @@
+@if (quickCreate.isOpen()) {
+  <div class="quick-drawer-shell">
+    <button
+      type="button"
+      class="quick-drawer__backdrop"
+      aria-label="Fechar criação rápida"
+      (click)="close()"
+    ></button>
+
+    <aside
+      class="quick-drawer"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="title()"
+      appOverlayHost
+      (dismissed)="close()"
+    >
+      <header class="quick-drawer__header">
+        <h1>{{ title() }}</h1>
+        <button type="button" class="quick-drawer__close" (click)="close()">Fechar</button>
+      </header>
+
+      <div class="quick-drawer__body">
+        @if (created(); as result) {
+          <!--
+            Depois de salvar, quem decide para onde ir é a pessoa. Navegar sozinho desfaria o
+            trabalho de quem abriu a gaveta justamente para não sair de onde estava.
+          -->
+          <p class="quick-drawer__done">
+            <strong>{{ result.label }}</strong> foi criado(a).
+          </p>
+
+          <div class="quick-drawer__done-actions">
+            <button type="button" class="ui-button ui-button--primary" (click)="openCreated()">
+              Abrir agora
+            </button>
+            <button type="button" class="ui-button ui-button--secondary" (click)="close()">
+              Continuar onde eu estava
+            </button>
+          </div>
+        } @else {
+          @switch (kind()) {
+            @case ('company') {
+              <app-company-quick-form (created)="onCreated($event)" />
+            }
+            @case ('contact') {
+              <app-contact-quick-form [context]="context()" (created)="onCreated($event)" />
+            }
+            @case ('activity') {
+              <app-activity-quick-form [context]="context()" (created)="onCreated($event)" />
+            }
+            @case ('opportunity') {
+              <app-opportunity-quick-form [context]="context()" (created)="onCreated($event)" />
+            }
+          }
+        }
+      </div>
+    </aside>
+  </div>
+}

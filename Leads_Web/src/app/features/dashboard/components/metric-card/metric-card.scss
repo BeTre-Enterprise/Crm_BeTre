@@ -1,0 +1,91 @@
+.metric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+.metric__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.metric__label {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* O símbolo acompanha a cor, nunca a substitui: sem ele, o tom seria a única informação — e
+   ela desaparece para quem não distingue as cores. */
+.metric__tone {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.metric[data-tone='good'] .metric__tone {
+  background: var(--color-success-muted);
+  color: var(--color-success-text);
+}
+
+.metric[data-tone='bad'] .metric__tone,
+.metric[data-tone='attention'] .metric__tone {
+  background: var(--color-danger-muted);
+  color: var(--color-danger-text);
+}
+
+.metric[data-tone='attention'] .metric__tone {
+  background: var(--color-warning-muted);
+  color: var(--color-warning-text);
+}
+
+.metric__value {
+  color: var(--color-text-strong);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.metric__empty {
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.metric__support {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 0.78rem;
+}
+
+.metric__definition {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
+}
+
+.metric__link {
+  justify-self: start;
+  margin-top: var(--space-1);
+  color: var(--color-brand-strong);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.metric__link:hover {
+  text-decoration: underline;
+}

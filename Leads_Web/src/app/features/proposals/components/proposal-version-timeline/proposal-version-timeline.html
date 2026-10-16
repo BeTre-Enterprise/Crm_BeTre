@@ -1,0 +1,54 @@
+<section class="version-timeline">
+  <header>
+    <span>Negociação</span>
+    <h2>Versões desta proposta</h2>
+    <p>
+      Cada versão é um documento que saiu da empresa e não muda mais. A rodada seguinte nasce dela,
+      com o motivo registrado.
+    </p>
+  </header>
+
+  @if (steps().length) {
+    <ol class="version-timeline__list">
+      @for (step of steps(); track step.id) {
+        <li class="version-step" [class.version-step--current]="step.isCurrent">
+          <div class="version-step__marker" aria-hidden="true"></div>
+
+          <div class="version-step__body">
+            <div class="version-step__head">
+              <strong>v{{ step.version }}</strong>
+              <app-proposal-status-badge [status]="step.status" />
+              @if (step.isCurrent) {
+                <span class="version-step__current" aria-label="Versão aberta nesta tela">
+                  nesta tela
+                </span>
+              }
+            </div>
+
+            <p class="version-step__headline">{{ step.headline }}</p>
+
+            @if (step.detail) {
+              <p class="version-step__detail">{{ step.detail }}</p>
+            }
+
+            @if (step.derivedFrom !== null) {
+              <p class="version-step__lineage">Aberta a partir da v{{ step.derivedFrom }}.</p>
+            }
+
+            <div class="version-step__meta">
+              <span>{{ step.finalPrice | money: step.currency }}</span>
+              @if (step.happenedAt) {
+                <span>{{ step.happenedAt | dateValue }}</span>
+              }
+              @if (!step.isCurrent && step.id) {
+                <a [routerLink]="['/app/proposals', step.id]">Abrir versão</a>
+              }
+            </div>
+          </div>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="soft-empty">Esta é a primeira versão do negócio.</div>
+  }
+</section>

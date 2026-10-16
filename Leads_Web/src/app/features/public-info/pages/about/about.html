@@ -1,0 +1,28 @@
+<main class="about" aria-labelledby="about-title">
+  <section class="about__panel">
+    <p class="about__eyebrow">BeTre Tech</p>
+    <h1 id="about-title">{{ branding.productName }}</h1>
+    <p class="about__lead">
+      {{ branding.productName }} e uma aplicacao privada de gestao comercial da BeTre Tech.
+    </p>
+    <p>
+      O sistema apoia operacoes B2B com leads, empresas, contatos, oportunidades,
+      pipeline, atividades, estimativas, propostas, usuarios e rotinas de LGPD.
+    </p>
+    <dl class="about__facts" aria-label="Informacoes publicas da aplicacao">
+      <div>
+        <dt>Tipo</dt>
+        <dd>CRM privado / software comercial B2B</dd>
+      </div>
+      <div>
+        <dt>Aplicacao</dt>
+        <dd>{{ branding.appUrl }}</dd>
+      </div>
+      <div>
+        <dt>Dominio oficial</dt>
+        <dd>{{ branding.siteUrl }}</dd>
+      </div>
+    </dl>
+    <a class="about__login" routerLink="/login">Acessar login</a>
+  </section>
+</main>

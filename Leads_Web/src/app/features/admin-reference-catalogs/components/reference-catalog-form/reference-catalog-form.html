@@ -1,0 +1,76 @@
+<div class="catalog-form__scrim" (click)="cancel()" aria-hidden="true"></div>
+
+<aside
+  appOverlayHost
+  (appOverlayHostDismissed)="cancel()"
+  class="catalog-form"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="heading()"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <header class="catalog-form__header">
+      <p class="catalog-form__eyebrow">{{ catalog().title }}</p>
+      <h2>{{ heading() }}</h2>
+    </header>
+
+    <div class="catalog-form__body">
+      @if (catalog().hasCode) {
+        <app-text-field
+          formControlName="code"
+          label="Código"
+          controlId="catalog-code"
+          [readOnly]="isEdit()"
+          [hint]="
+            isEdit()
+              ? 'O código não muda: é a chave que o histórico usa para reconhecer este registro.'
+              : 'Identificador estável, sem acento e sem espaço. Ele sobrevive a uma renomeação.'
+          "
+          placeholder="ex.: indicacao"
+        />
+      }
+
+      <app-text-field
+        formControlName="name"
+        label="Nome"
+        controlId="catalog-name"
+        [required]="true"
+        [error]="fieldError()"
+        placeholder="Como aparece nas listas"
+      />
+
+      <app-textarea-field
+        formControlName="description"
+        label="Descrição"
+        controlId="catalog-description"
+        [rows]="3"
+        hint="Explique quando este registro deve ser escolhido."
+      />
+
+      @if (catalog().hasSortOrder) {
+        <app-text-field
+          formControlName="sortOrder"
+          label="Ordem de exibição"
+          controlId="catalog-order"
+          type="number"
+          hint="Menor aparece primeiro. Empate é desfeito pelo nome."
+        />
+      }
+    </div>
+
+    <footer class="catalog-form__footer">
+      <app-action-button
+        label="Cancelar"
+        tone="neutral"
+        [disabled]="saving()"
+        (pressed)="cancel()"
+      />
+      <app-action-button
+        [label]="saving() ? 'Salvando...' : 'Salvar'"
+        tone="brand"
+        type="submit"
+        [disabled]="saving()"
+      />
+    </footer>
+  </form>
+</aside>

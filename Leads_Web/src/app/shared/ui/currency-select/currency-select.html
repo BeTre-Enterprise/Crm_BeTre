@@ -1,0 +1,11 @@
+<app-listbox
+  class="currency-select"
+  controlId="currency-select"
+  ariaLabel="Moeda"
+  [options]="listboxOptions"
+  [value]="value"
+  [disabled]="disabled"
+  [placeholder]="null"
+  (valueChange)="update($event)"
+  (touched)="touch()"
+/>

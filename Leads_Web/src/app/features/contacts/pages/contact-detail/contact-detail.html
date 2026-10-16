@@ -1,0 +1,401 @@
+<section class="contact-detail">
+  @if (loading()) {
+    <app-loading-state message="Carregando contato"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (overview(); as person) {
+    <div class="contact-detail__hero">
+      <app-page-header
+        [eyebrow]="person.title || 'Contato'"
+        [title]="person.name || 'Contato comercial'"
+        [description]="person.company.tradeName || person.company.name"
+      >
+        @if (person.isPrimary) {
+          <app-status-pill actions label="Contato principal" tone="success" />
+        }
+        @if (person.company.isArchived) {
+          <app-status-pill actions label="Empresa arquivada" tone="muted" />
+        }
+
+        <a
+          actions
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/companies', person.company.id]"
+        >
+          Abrir empresa
+        </a>
+
+        <a
+          actions
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/contacts', id, 'edit']"
+          *appCan="'contacts.write'"
+          >Editar</a
+        >
+
+        <!-- Excluir sai da barra principal: é a única ação daqui que tira a pessoa do CRM, e
+             ficava do lado de "Editar" com o mesmo peso visual. -->
+        <div actions class="contact-detail__more">
+          <button
+            type="button"
+            class="ui-button ui-button--ghost"
+            [attr.aria-expanded]="moreActionsOpen()"
+            aria-haspopup="menu"
+            (click)="toggleMoreActions()"
+          >
+            Mais ações
+          </button>
+
+          @if (moreActionsOpen()) {
+            <div class="contact-detail__menu" role="menu">
+              <button
+                type="button"
+                role="menuitem"
+                class="contact-detail__menu-item contact-detail__menu-item--danger"
+                (click)="confirmDelete.set(true)"
+                *appCan="'contacts.delete'"
+              >
+                Excluir contato
+              </button>
+            </div>
+          }
+        </div>
+      </app-page-header>
+
+      <!-- As quatro perguntas da primeira tela: quem cuida, quanto está em jogo com esta
+           pessoa, quando falaram com ela e o que está marcado. -->
+      <dl class="contact-detail__signals">
+        <div>
+          <dt>Responsável</dt>
+          <dd>{{ person.owner?.name || 'Sem responsável' }}</dd>
+        </div>
+        <div>
+          <dt>Em negociação</dt>
+          <dd>
+            <app-money-value [value]="person.metrics.openOpportunityValue"></app-money-value>
+            <small>{{ person.metrics.openOpportunityCount }} em aberto</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Última interação</dt>
+          <dd>{{ lastTouchLabel() }}</dd>
+        </div>
+        <div>
+          <dt>Próxima ação</dt>
+          <dd>{{ nextActivityLabel() }}</dd>
+        </div>
+      </dl>
+
+      <app-contact-channels
+        [email]="person.email"
+        [phone]="person.phone"
+        [whatsApp]="person.whatsApp"
+      ></app-contact-channels>
+    </div>
+
+    @if (duplicates().length) {
+      <app-duplicate-candidates-list
+        entityType="Contact"
+        [candidates]="duplicates()"
+        [canMerge]="auth.can('contacts.merge')"
+        (mergeRequested)="requestMerge($event)"
+      ></app-duplicate-candidates-list>
+    }
+
+    <app-contact-tabs [active]="activeTab()" (activeChange)="switchTab($event)"></app-contact-tabs>
+
+    @switch (activeTab()) {
+      @case ('summary') {
+        <div class="contact-detail__grid">
+          <section class="contact-detail__panel">
+            <h2>Vínculo</h2>
+            <dl class="contact-detail__facts">
+              <div>
+                <dt>Empresa</dt>
+                <dd>
+                  <a [routerLink]="['/app/companies', person.company.id]">
+                    {{ person.company.name }}
+                  </a>
+                </dd>
+              </div>
+              <div>
+                <dt>Cargo</dt>
+                <dd>{{ person.title || '-' }}</dd>
+              </div>
+              <div>
+                <dt>Papel</dt>
+                <dd>{{ person.isPrimary ? 'Contato principal' : 'Contato da conta' }}</dd>
+              </div>
+              <div>
+                <dt>Cadastrado em</dt>
+                <dd>{{ person.createdAt | dateTime }}</dd>
+              </div>
+              <div>
+                <dt>Atualizado em</dt>
+                <dd>{{ person.updatedAt || person.createdAt | dateTime }}</dd>
+              </div>
+            </dl>
+            @if (person.notes) {
+              <p class="contact-detail__notes">{{ person.notes }}</p>
+            }
+          </section>
+
+          <!-- Era "Relacionamento", nome que a aba nova passou a usar para outra coisa. Estes
+               cinco números não são relacionamento: são quanto material existe sobre a pessoa
+               no CRM. Dois títulos iguais na mesma tela custam mais do que um título feio. -->
+          <section class="contact-detail__panel">
+            <h2>Movimentação</h2>
+            <dl class="contact-detail__facts">
+              <div>
+                <dt>Negócios em aberto</dt>
+                <dd>{{ person.metrics.openOpportunityCount }}</dd>
+              </div>
+              <div>
+                <dt>Negócios ganhos</dt>
+                <dd>{{ person.metrics.wonOpportunityCount }}</dd>
+              </div>
+              <div>
+                <dt>Atividades em aberto</dt>
+                <dd>
+                  {{ person.metrics.openActivityCount }}
+                  @if (person.metrics.overdueActivityCount) {
+                    <small>{{ person.metrics.overdueActivityCount }} atrasada(s)</small>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>Notas</dt>
+                <dd>{{ person.metrics.noteCount }}</dd>
+              </div>
+              <div>
+                <dt>Arquivos</dt>
+                <dd>{{ person.metrics.attachmentCount }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="contact-detail__panel">
+            <header class="contact-detail__panel-header">
+              <h2>Próximos passos</h2>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/activities/new']"
+                [queryParams]="{ contactId: id, companyId: person.company.id }"
+                *appCan="'activities.write'"
+              >
+                Nova atividade
+              </a>
+            </header>
+
+            @if (person.upcomingActivities.length) {
+              <ul class="contact-detail__list">
+                @for (activity of person.upcomingActivities; track activity.id) {
+                  <li>
+                    <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                    <small>
+                      {{ activity.type }} ·
+                      {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                    </small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                title="Nada agendado"
+                message="Marque a próxima conversa para o relacionamento não esfriar."
+              ></app-empty-state>
+            }
+          </section>
+
+          @if (person.leads.length) {
+            <section class="contact-detail__panel">
+              <h2>De onde veio</h2>
+              <ul class="contact-detail__list">
+                @for (lead of person.leads; track lead.id) {
+                  <li>
+                    <a [routerLink]="['/app/leads', lead.id]">{{ lead.name }}</a>
+                    <small>{{ lead.status }} · {{ lead.createdAt | dateTime }}</small>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+
+      @case ('opportunities') {
+        <section class="contact-detail__panel">
+          <header class="contact-detail__panel-header">
+            <div>
+              <h2>Oportunidades</h2>
+              <!-- Participação, não posse: a pessoa aparece aqui como contato principal do
+                   negócio ou porque alguém registrou uma atividade dela nele. -->
+              <p>Negócios em que esta pessoa participa.</p>
+            </div>
+            <a
+              class="ui-button ui-button--primary"
+              [routerLink]="['/app/opportunities/new']"
+              [queryParams]="{ companyId: person.company.id, contactId: id }"
+              *appCan="'opportunities.write'"
+            >
+              Nova oportunidade
+            </a>
+          </header>
+
+          @if (person.openOpportunities.length || person.closedOpportunities.length) {
+            <h3 class="contact-detail__subtitle">Em aberto</h3>
+            @if (person.openOpportunities.length) {
+              <div class="contact-detail__cards">
+                @for (opportunity of person.openOpportunities; track opportunity.id) {
+                  <article class="contact-detail__card">
+                    <header>
+                      <strong>{{ opportunity.title }}</strong>
+                      <app-money-value [value]="opportunity.expectedValue"></app-money-value>
+                    </header>
+                    <p>{{ opportunity.stageName || 'Sem etapa' }}</p>
+                    <small>
+                      {{ probabilityPercent(opportunity.probability) }}% ·
+                      {{
+                        opportunity.expectedCloseDate
+                          ? (opportunity.expectedCloseDate | dateTime)
+                          : 'Sem previsão'
+                      }}
+                    </small>
+                    <footer>
+                      <a
+                        class="ui-button ui-button--secondary"
+                        [routerLink]="['/app/opportunities', opportunity.id]"
+                      >
+                        Abrir
+                      </a>
+                    </footer>
+                  </article>
+                }
+              </div>
+            } @else {
+              <p class="contact-detail__muted">Nenhum negócio em aberto com esta pessoa.</p>
+            }
+
+            @if (person.closedOpportunities.length) {
+              <h3 class="contact-detail__subtitle">Fechados</h3>
+              <!-- Contato histórico não some do que ele participou: o negócio fechado continua
+                   listado aqui mesmo quando a pessoa não é mais o interlocutor da conta. -->
+              <ul class="contact-detail__list">
+                @for (opportunity of person.closedOpportunities; track opportunity.id) {
+                  <li>
+                    <a [routerLink]="['/app/opportunities', opportunity.id]">
+                      {{ opportunity.title }}
+                    </a>
+                    <small>{{ opportunity.status }}</small>
+                  </li>
+                }
+              </ul>
+            }
+
+            <a
+              class="contact-detail__see-all"
+              [routerLink]="['/app/opportunities']"
+              [queryParams]="{ companyId: person.company.id }"
+            >
+              Ver todas as oportunidades da conta
+            </a>
+          } @else {
+            <app-empty-state
+              title="Sem oportunidades"
+              message="Esta pessoa ainda não participa de nenhum negócio registrado."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('activities') {
+        <section class="contact-detail__panel">
+          <header class="contact-detail__panel-header">
+            <div>
+              <h2>Atividades</h2>
+              <p>O que está agendado com esta pessoa.</p>
+            </div>
+            <a
+              class="ui-button ui-button--primary"
+              [routerLink]="['/app/activities/new']"
+              [queryParams]="{ contactId: id, companyId: person.company.id }"
+              *appCan="'activities.write'"
+            >
+              Nova atividade
+            </a>
+          </header>
+
+          @if (person.upcomingActivities.length) {
+            <ul class="contact-detail__list">
+              @for (activity of person.upcomingActivities; track activity.id) {
+                <li>
+                  <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                  <small>
+                    {{ activity.type }} ·
+                    {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                  </small>
+                </li>
+              }
+            </ul>
+
+            <a
+              class="contact-detail__see-all"
+              [routerLink]="['/app/activities']"
+              [queryParams]="{ contactId: id }"
+            >
+              Ver a agenda completa da pessoa
+            </a>
+          } @else {
+            <app-empty-state
+              title="Nada agendado"
+              message="Marque a próxima conversa para o relacionamento não esfriar."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('relationship') {
+        <!-- As datas primeiro: quem abre esta aba normalmente quer mandar uma felicitação, e
+             a pergunta seguinte — se pode mandar — está logo abaixo, na mesma tela. -->
+        <div class="contact-detail__relationship">
+          <app-important-dates-panel owner="Contact" [ownerId]="id"></app-important-dates-panel>
+          <app-communication-preferences-panel
+            [contactId]="id"
+          ></app-communication-preferences-panel>
+        </div>
+      }
+
+      @case ('files') {
+        <app-entity-attachments-panel [context]="entityContext()"></app-entity-attachments-panel>
+      }
+
+      @case ('history') {
+        <!-- Timeline e notas juntas: as duas respondem "o que aconteceu", e separá-las em
+             abas obrigava a alternar para reconstruir a mesma história. -->
+        <div class="contact-detail__history">
+          <app-entity-timeline-panel [context]="entityContext()"></app-entity-timeline-panel>
+          <app-entity-notes-panel [context]="entityContext()"></app-entity-notes-panel>
+        </div>
+      }
+    }
+
+    <app-confirm-dialog
+      [open]="confirmDelete()"
+      title="Excluir contato"
+      message="Esta ação remove o contato da operação. Confirme apenas se ele não deve mais aparecer no CRM."
+      confirmText="Excluir"
+      tone="danger"
+      (cancelled)="confirmDelete.set(false)"
+      (confirmed)="deleteContact()"
+    ></app-confirm-dialog>
+
+    <app-merge-workbench
+      entityType="Contact"
+      [currentId]="id"
+      [candidate]="mergeCandidate()"
+      [canMerge]="auth.can('contacts.merge')"
+      (cancelled)="mergeCandidate.set(null)"
+      (merged)="onMerged()"
+    ></app-merge-workbench>
+  }
+</section>

@@ -1,0 +1,277 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.contacts-list {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.contacts-list__summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.contacts-list__summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.contacts-list__summary-item--primary {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze);
+}
+
+.contacts-list__summary-item span {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contacts-list__summary-item strong {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 760;
+}
+
+.contacts-filters {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-4);
+}
+
+.contacts-filters__grid {
+  display: grid;
+  grid-template-columns: minmax(18rem, 2fr) minmax(13rem, 1fr) minmax(12rem, 1fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.contacts-filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.contacts-filters__button {
+  min-width: 6.75rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  padding: 0 var(--space-4);
+  font-size: 0.82rem;
+  font-weight: 760;
+}
+
+.contacts-filters__button--primary {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-on-accent);
+}
+
+.contacts-list__contact-cell {
+  display: flex;
+  min-width: 14rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.contacts-list__contact-copy {
+  min-width: 0;
+}
+
+.contacts-list__contact-copy strong,
+.contacts-list__contact-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contacts-list__contact-copy strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.contacts-list__contact-copy span,
+.contacts-list__date-cell {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.contacts-list__company-link {
+  display: inline-block;
+  max-width: 13rem;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 0.82rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.contacts-list__text-cell {
+  max-width: 13rem;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.contacts-list__company-link:hover {
+  color: var(--color-brand-strong);
+}
+
+.contacts-list__empty-cell {
+  color: var(--color-text-muted);
+}
+
+.contacts-list__date-cell,
+.contacts-list__owner-cell {
+  white-space: nowrap;
+}
+
+.contacts-list__action-heading,
+.contacts-list__action-cell {
+  width: 5rem;
+  text-align: right;
+}
+
+:host ::ng-deep .contacts-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table table {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table thead th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-weight: 760;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table td {
+  height: 3.45rem;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table tbody tr,
+:host ::ng-deep .contacts-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+:host ::ng-deep .contacts-list .data-table-shell__table tbody tr:hover {
+  z-index: 20;
+}
+
+:host ::ng-deep .contacts-list .contacts-list__owner-cell:hover {
+  z-index: 50;
+}
+
+@media (max-width: 980px) {
+  .contacts-list__summary,
+  .contacts-filters__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contacts-filters__actions {
+    justify-content: stretch;
+  }
+
+  .contacts-filters__button {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .contacts-list .data-table-shell__table {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  :host ::ng-deep .contacts-list .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: fixed;
+  }
+
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(3),
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(4),
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(6),
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(7),
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(8) {
+    display: none;
+  }
+
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(1) {
+    width: 52%;
+  }
+
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(2) {
+    width: 32%;
+  }
+
+  :host ::ng-deep .contacts-list .data-table-shell__table :is(th, td):nth-child(9) {
+    width: 16%;
+    padding-inline: 0.35rem;
+  }
+
+  .contacts-list__contact-cell {
+    min-width: 0;
+  }
+
+  .contacts-list__company-link {
+    max-width: 100%;
+  }
+
+  .contacts-list__action-cell {
+    width: auto;
+  }
+}

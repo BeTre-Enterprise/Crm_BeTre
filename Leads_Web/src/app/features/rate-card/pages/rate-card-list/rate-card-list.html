@@ -1,0 +1,102 @@
+<section class="rate-card-list">
+  <app-page-header
+    eyebrow="Comercial"
+    title="Tabela de preços"
+    description="Valores por hora com vigência para compor estimativas e snapshots comerciais."
+  >
+    @if (auth.can('catalog.write')) {
+      <a actions class="ui-button ui-button--primary" routerLink="/app/rate-card/new">
+        <span aria-hidden="true">+</span>
+        Novo preço
+      </a>
+    }
+  </app-page-header>
+
+  <section class="rate-card-list__workspace">
+    <div class="rate-card-list__workspace-heading">
+      <div>
+        <span>Consulta comercial</span>
+        <h2>Preços por papel e vigência</h2>
+      </div>
+      <p>Filtre a tabela para conferir os valores usados na composição de estimativas.</p>
+    </div>
+
+    <form class="rate-card-list__filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+      <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+        <app-labor-role-select
+          [value]="filters.controls.laborRoleId.value"
+          label="Papel"
+          emptyLabel="Todos os papéis"
+          (valueChange)="roleChanged($event)"
+        />
+        <app-text-field
+          controlId="currency"
+          label="Moeda"
+          [maxLength]="3"
+          formControlName="currency"
+        />
+        <app-date-field
+          controlId="referenceDate"
+          label="Data de referência"
+          formControlName="referenceDate"
+        />
+        <app-select-field
+          controlId="status"
+          label="Status"
+          emptyLabel="Todos"
+          [options]="statusOptions"
+          formControlName="status"
+        />
+      </app-filter-bar>
+    </form>
+  </section>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!visibleRows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="visibleTotal()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    emptyTitle="Nenhum preço encontrado"
+    emptyMessage="Cadastre preços por papel e vigência para alimentar estimativas."
+    (pageChange)="changePage($event)"
+  >
+    <table table>
+      <thead>
+        <tr>
+          <th>Papel</th>
+          <th>Valor hora</th>
+          <th>Vigência</th>
+          <th>Status</th>
+          <th>Notas</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (rate of visibleRows(); track rate.id) {
+          <tr>
+            <td class="rate-card-list__role">
+              <strong>{{ rate.laborRoleName || rate.laborRoleId }}</strong>
+              <span>{{ rate.currency }}</span>
+            </td>
+            <td><app-money-value [value]="rate.hourlyRate" [currency]="rate.currency" /></td>
+            <td>
+              {{ rate.validFrom | dateValue }} -
+              {{ rate.validTo ? (rate.validTo | dateValue) : 'sem fim' }}
+            </td>
+            <td><app-rate-card-status-badge [status]="status(rate)" /></td>
+            <td class="rate-card-list__notes">{{ rate.notes || 'Sem observações' }}</td>
+            <td>
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/rate-card', rate.id]"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

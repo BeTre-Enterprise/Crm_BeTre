@@ -1,0 +1,91 @@
+<section class="lead-form-page">
+  <app-page-header
+    eyebrow="Leads"
+    [title]="isEdit ? 'Editar lead administrativo' : 'Criar lead interno'"
+    description="Use este formulário para registros comerciais internos sem passar pelo endpoint público."
+  ></app-page-header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando lead"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <form class="lead-form" [formGroup]="form" (ngSubmit)="save()">
+      <app-form-error-summary [errors]="formErrors()"></app-form-error-summary>
+
+      <app-duplicate-alert
+        entityType="Lead"
+        [result]="duplicates()"
+        [checking]="checkingDuplicates()"
+      />
+
+      <section class="lead-form__panel">
+        <header class="lead-form__section">
+          <span>Identificação</span>
+          <h2>Contato e interesse</h2>
+          <p>Registre os dados essenciais para a triagem comercial.</p>
+        </header>
+
+        <div class="lead-form__grid">
+          <app-text-field
+            controlId="lead-form-name"
+            label="Nome"
+            formControlName="name"
+            autocomplete="name"
+          />
+          <app-text-field
+            controlId="lead-form-email"
+            label="E-mail"
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+          />
+          <app-text-field
+            controlId="lead-form-phone"
+            label="Telefone"
+            type="tel"
+            inputMode="tel"
+            [maxLength]="15"
+            formControlName="phone"
+            autocomplete="tel"
+          />
+          <app-text-field
+            controlId="lead-form-company"
+            label="Empresa"
+            formControlName="company"
+            autocomplete="organization"
+          />
+          <app-text-field controlId="lead-form-service" label="Serviço" formControlName="service" />
+          <app-text-field controlId="lead-form-subject" label="Assunto" formControlName="subject" />
+          <app-owner-select
+            id="lead-form-owner"
+            label="Responsável"
+            emptyLabel="Sem responsável"
+            hint="Responsável que fará a triagem deste lead."
+            formControlName="ownerUserId"
+          ></app-owner-select>
+        </div>
+      </section>
+
+      <section class="lead-form__panel lead-form__panel--context">
+        <header class="lead-form__section">
+          <span>Contexto</span>
+          <h2>Mensagem recebida</h2>
+        </header>
+        <app-textarea-field
+          controlId="lead-form-message"
+          label="Mensagem"
+          formControlName="message"
+          [rows]="4"
+        />
+      </section>
+
+      <footer>
+        <a class="ui-button ui-button--secondary" routerLink="/app/leads">Cancelar</a>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar lead' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

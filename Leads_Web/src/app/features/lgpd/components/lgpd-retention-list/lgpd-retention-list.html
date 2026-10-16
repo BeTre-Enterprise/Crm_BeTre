@@ -1,0 +1,38 @@
+@if (policies.length) {
+  <div class="retention-list">
+    @for (
+      policy of policies;
+      track policy.entityType + '-' + policy.dataType + '-' + policy.source
+    ) {
+      <article>
+        <header>
+          <app-status-pill
+            [label]="policy.enabled ? 'Ativa' : 'Inativa'"
+            [tone]="policy.enabled ? 'success' : 'muted'"
+          />
+          <h3>{{ label(policy) }}</h3>
+        </header>
+
+        <dl>
+          <div>
+            <dt>Retenção</dt>
+            <dd>{{ policy.retentionDays ?? '-' }} dias</dd>
+          </div>
+          <div>
+            <dt>Ação</dt>
+            <dd>{{ actionLabel(policy) }}</dd>
+          </div>
+          <div>
+            <dt>Fonte</dt>
+            <dd>{{ policy.source || '-' }}</dd>
+          </div>
+        </dl>
+      </article>
+    }
+  </div>
+} @else {
+  <app-empty-state
+    title="Nenhuma política configurada"
+    message="A API não retornou políticas de retenção para consulta administrativa."
+  />
+}

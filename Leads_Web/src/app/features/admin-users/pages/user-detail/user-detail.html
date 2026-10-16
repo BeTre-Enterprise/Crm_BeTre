@@ -1,0 +1,139 @@
+<app-page-header
+  eyebrow="Usuário"
+  title="Gestão de usuário"
+  description="Controle acesso, papéis e ciclo de vida dos usuários internos."
+/>
+
+@if (loading()) {
+  <app-loading-state label="Carregando usuário..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (user(); as currentUser) {
+  <section class="user-hero">
+    <div>
+      <span class="user-hero__eyebrow">Conta administrativa</span>
+      <h2>{{ currentUser.name }}</h2>
+      <p>{{ currentUser.email }}</p>
+      <app-user-roles-display [roles]="currentUser.roles" />
+    </div>
+
+    <div class="user-hero__actions">
+      <app-user-status-badge [active]="currentUser.isActive" />
+      @if (canManage()) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/users', currentUser.id, 'edit']"
+        >
+          Editar
+        </a>
+        @if (currentUser.isActive) {
+          <button
+            class="ui-button ui-button--danger"
+            type="button"
+            (click)="deactivateOpen.set(true)"
+          >
+            Desativar
+          </button>
+        } @else {
+          <button
+            class="ui-button ui-button--primary"
+            type="button"
+            (click)="activateOpen.set(true)"
+          >
+            Ativar
+          </button>
+        }
+      }
+      @if (canReissueAccess()) {
+        <button class="ui-button ui-button--secondary" type="button" (click)="resetOpen.set(true)">
+          Reemitir acesso
+        </button>
+      }
+      @if (canDeleteUser()) {
+        <button class="ui-button ui-button--danger" type="button" (click)="deleteOpen.set(true)">
+          Excluir
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (actionError()) {
+    <div class="user-alert" role="alert">{{ actionError() }}</div>
+  }
+
+  @if (deleteBlocker(); as blocker) {
+    <p class="user-blocker">
+      <strong>Exclusão indisponível.</strong>
+      {{ blocker }}
+    </p>
+  }
+
+  <!--
+    Nome, e-mail, papéis e status já aparecem no cabeçalho logo acima. Aqui ficam apenas os
+    campos que ele NÃO mostra — repetir os quatro em cartões grandes era o que fazia esta tela
+    dizer a mesma coisa duas vezes.
+  -->
+  <app-description-list>
+    <app-description-item label="Criado em">
+      {{ currentUser.createdAt | dateTime }}
+    </app-description-item>
+    <app-description-item label="Última atualização">
+      {{ currentUser.updatedAt | dateTime }}
+    </app-description-item>
+  </app-description-list>
+
+  @if (access(); as effectiveAccess) {
+    <app-user-access-panel [access]="effectiveAccess" />
+  }
+
+  <app-user-access-history
+    [events]="historyEvents()"
+    [loading]="historyLoading()"
+    [unavailable]="!canReadHistory()"
+  />
+
+  <app-confirm-dialog
+    [open]="activateOpen()"
+    title="Ativar usuário"
+    message="O usuário poderá acessar o CRM novamente com suas credenciais."
+    confirmText="Ativar"
+    (confirmed)="activate()"
+    (cancelled)="activateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deactivateOpen()"
+    title="Desativar usuário"
+    [message]="
+      'O acesso será bloqueado. Histórico, responsabilidade sobre registros e auditoria permanecem preservados, e as sessões abertas caem no próximo refresh.' +
+      deactivateWarning()
+    "
+    confirmText="Desativar"
+    tone="danger"
+    (confirmed)="deactivate()"
+    (cancelled)="deactivateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    title="Excluir usuário"
+    message="Remove o usuário e seus papéis. Só é aceita para cadastros sem histórico no CRM — quem já assinou proposta, atendeu lead ou aparece na auditoria fica preso ao registro, e a API recusa dizendo o que prende. Nesses casos, desative."
+    confirmText="Excluir"
+    tone="danger"
+    (confirmed)="deleteUser()"
+    (cancelled)="deleteOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="resetOpen()"
+    title="Reemitir acesso"
+    [message]="
+      'Enviamos um link de uso único para ' +
+      currentUser.email +
+      '. A senha atual deixa de valer imediatamente e as sessões abertas são encerradas. Nenhuma senha é escolhida ou exibida por aqui.'
+    "
+    confirmText="Enviar link"
+    (confirmed)="resetPassword()"
+    (cancelled)="resetOpen.set(false)"
+  />
+}

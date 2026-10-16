@@ -1,0 +1,97 @@
+<section class="company-form-page">
+  <app-page-header
+    eyebrow="Empresas"
+    [title]="isEdit ? 'Editar conta comercial' : 'Criar conta comercial'"
+    description="Registre a empresa como centro de relacionamento para contatos, oportunidades e histórico."
+  ></app-page-header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando empresa"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <form class="company-form" [formGroup]="form" (ngSubmit)="save()">
+      <app-form-error-summary [errors]="formErrors()"></app-form-error-summary>
+
+      <app-duplicate-alert
+        entityType="Company"
+        [result]="duplicates()"
+        [checking]="checkingDuplicates()"
+      />
+
+      <section class="company-form__panel">
+        <header class="company-form__header">
+          <span>Identificação</span>
+          <h2>Dados da conta</h2>
+          <p>Centralize identidade, classificação e responsável comercial.</p>
+        </header>
+        <div class="company-form__grid">
+          <app-text-field
+            controlId="company-name"
+            label="Nome legal"
+            formControlName="name"
+            autocomplete="organization"
+          />
+          <app-text-field
+            controlId="company-trade"
+            label="Nome fantasia"
+            formControlName="tradeName"
+          />
+          <app-text-field
+            controlId="company-cnpj"
+            label="CNPJ"
+            formControlName="cnpj"
+            inputMode="numeric"
+            [maxLength]="18"
+          />
+          <app-text-field
+            controlId="company-website"
+            label="Website"
+            type="url"
+            formControlName="website"
+            autocomplete="url"
+          />
+          <app-select-field
+            controlId="company-industry"
+            label="Indústria"
+            formControlName="industry"
+            [options]="industryChoices()"
+          />
+          <app-select-field
+            controlId="company-size"
+            label="Porte"
+            formControlName="sizeRange"
+            [options]="sizeRangeChoices()"
+          />
+          <app-owner-select
+            id="company-owner"
+            label="Responsável"
+            emptyLabel="Sem responsável"
+            hint="Responsável comercial pela conta."
+            formControlName="ownerUserId"
+          ></app-owner-select>
+        </div>
+      </section>
+
+      <section class="company-form__panel">
+        <header class="company-form__header">
+          <span>Relacionamento</span>
+          <h2>Contexto comercial</h2>
+        </header>
+        <app-textarea-field
+          controlId="company-notes"
+          label="Notas da conta"
+          formControlName="notes"
+          [rows]="4"
+        />
+      </section>
+
+      <footer>
+        <a class="ui-button ui-button--secondary" routerLink="/app/companies">Cancelar</a>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar empresa' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

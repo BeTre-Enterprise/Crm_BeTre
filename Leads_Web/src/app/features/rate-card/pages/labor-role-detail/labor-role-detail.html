@@ -1,0 +1,146 @@
+<app-page-header
+  eyebrow="Papel de trabalho"
+  title="Detalhe do papel"
+  description="Quem executa a hora. O quanto ela custa fica na Tabela de preços."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando papel de trabalho"></app-loading-state>
+} @else if (role(); as role) {
+  <section class="role-hero" [class.role-hero--inactive]="!role.isActive">
+    <div>
+      <span>Papel de trabalho</span>
+      <h1>{{ role.name }}</h1>
+      <p>{{ role.description || 'Sem descrição operacional cadastrada.' }}</p>
+    </div>
+    <div class="role-hero__actions">
+      <app-labor-role-status-badge [active]="role.isActive" />
+      @if (auth.can('catalog.write')) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/labor-roles', role.id, 'edit']"
+        >
+          Editar
+        </a>
+        @if (role.isActive) {
+          <!--
+            Inativar é reversível e por isso é secundária, não destrutiva. As duas ações
+            dividiam o mesmo botão vermelho, e a que tem volta parecia a perigosa.
+          -->
+          <button
+            class="ui-button ui-button--secondary"
+            type="button"
+            [disabled]="working()"
+            (click)="deactivateOpen.set(true)"
+          >
+            Inativar
+          </button>
+        } @else {
+          <button
+            class="ui-button ui-button--primary"
+            type="button"
+            [disabled]="working()"
+            (click)="activateOpen.set(true)"
+          >
+            Reativar
+          </button>
+        }
+      }
+      @if (auth.can('catalog.delete')) {
+        <button
+          class="ui-button ui-button--danger"
+          type="button"
+          [disabled]="working()"
+          (click)="deleteOpen.set(true)"
+        >
+          Excluir
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (!role.isActive) {
+    <p class="role-note" role="status">
+      Papel inativo: ele não entra em estimativas nem em faixas de preço novas. As estimativas que
+      já o citam continuam mostrando o papel e o valor/hora que aplicaram.
+    </p>
+  }
+
+  <section class="detail-grid">
+    <article class="detail-card">
+      <span>Nível</span>
+      <strong>{{ role.level || '-' }}</strong>
+    </article>
+    <article class="detail-card">
+      <span>Criado em</span>
+      <strong>{{ role.createdAt | dateTime }}</strong>
+    </article>
+    <article class="detail-card">
+      <span>Atualizado em</span>
+      <strong>{{ role.updatedAt ? (role.updatedAt | dateTime) : '-' }}</strong>
+    </article>
+  </section>
+
+  <!--
+    O papel não guarda preço. A microcópia existe porque as duas telas ficam lado a lado no
+    menu e a diferença entre elas não é óbvia por nome.
+  -->
+  <section class="role-pricing-hint">
+    <div>
+      <strong>Quanto custa a hora deste papel?</strong>
+      <p>
+        O papel define <em>quem</em> executa; a Tabela de preços define <em>quanto</em> a hora dele
+        custou em cada período. Um mesmo papel tem vários preços ao longo do tempo, e é a tabela que
+        diz qual valia quando cada estimativa foi montada.
+      </p>
+    </div>
+    <a
+      class="ui-button ui-button--secondary"
+      routerLink="/app/rate-card"
+      [queryParams]="{ laborRoleId: role.id }"
+    >
+      Ver preços deste papel
+    </a>
+  </section>
+
+  <app-confirm-dialog
+    [open]="deactivateOpen()"
+    title="Inativar papel?"
+    message="O papel para de ser oferecido em estimativas e faixas de preço novas."
+    [impact]="[
+      'As estimativas que já o citam continuam mostrando o papel e o valor aplicado.',
+      'Você pode reativá-lo a qualquer momento.',
+    ]"
+    confirmText="Inativar"
+    (confirmed)="deactivate()"
+    (cancelled)="deactivateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="activateOpen()"
+    title="Reativar papel?"
+    message="O papel volta a ser oferecido em composições novas."
+    confirmText="Reativar"
+    (confirmed)="activate()"
+    (cancelled)="activateOpen.set(false)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    [title]="'Excluir ' + role.name"
+    message="Excluir remove o cadastro da tabela. Ele existe para corrigir um papel criado por engano."
+    [impact]="deleteImpact()"
+    confirmText="Excluir"
+    tone="danger"
+    [requireReason]="true"
+    reasonLabel="Motivo da exclusão"
+    reasonHint="Fica registrado na auditoria. Depois da exclusão, é o que sobra para explicar."
+    (confirmed)="remove($event)"
+    (cancelled)="deleteOpen.set(false)"
+  />
+} @else {
+  <div class="detail-card" role="alert">
+    {{ errorMessage() || 'Papel não encontrado.' }}
+    <button class="ui-button ui-button--secondary" type="button" (click)="goBack()">Voltar</button>
+  </div>
+}

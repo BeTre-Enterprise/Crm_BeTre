@@ -1,0 +1,11 @@
+.description-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.description-list--stack {
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}

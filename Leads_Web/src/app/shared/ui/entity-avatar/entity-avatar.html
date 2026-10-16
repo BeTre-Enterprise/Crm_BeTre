@@ -1,0 +1,18 @@
+@if (normalizedInitials) {
+  <div
+    class="entity-avatar entity-avatar--{{ size }}"
+    [attr.data-tone]="resolvedTone"
+    [title]="resolvedLabel"
+    [attr.aria-label]="resolvedLabel"
+  >
+    {{ normalizedInitials }}
+  </div>
+} @else {
+  <div
+    class="entity-avatar-empty entity-avatar-empty--{{ size }}"
+    [title]="resolvedLabel || 'Sem identificação'"
+    [attr.aria-label]="resolvedLabel || 'Sem identificação'"
+  >
+    -
+  </div>
+}

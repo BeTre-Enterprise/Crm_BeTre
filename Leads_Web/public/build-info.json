@@ -1,0 +1,13 @@
+{
+  "app": "Crm_BeTre",
+  "frontendCommit": "7aebdc7",
+  "release": "crm033-dashboard-timeline-ux",
+  "publishedAt": "2026-06-25",
+  "notes": [
+    "dashboard clean/completo",
+    "quick actions",
+    "sidebar recolhivel",
+    "global search without global loader",
+    "opportunity commercial timeline"
+  ]
+}

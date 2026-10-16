@@ -1,0 +1,100 @@
+<section class="service-catalog-list">
+  <app-page-header
+    eyebrow="Comercial"
+    title="Catálogo de serviços"
+    description="Serviços padronizados para propostas, escopos recorrentes e composição de ofertas BeTre."
+  >
+    <a actions class="ui-button ui-button--secondary" routerLink="/app/rate-card">
+      Tabela de preços
+    </a>
+    @if (auth.can('catalog.write')) {
+      <a actions class="ui-button ui-button--primary" routerLink="/app/service-catalog/new">
+        <span aria-hidden="true">+</span>
+        Novo serviço
+      </a>
+    }
+  </app-page-header>
+
+  <form [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+      <app-text-field
+        controlId="query"
+        label="Buscar"
+        placeholder="Código, nome, descrição ou tag"
+        formControlName="query"
+      />
+      <app-select-field
+        controlId="category"
+        label="Categoria"
+        emptyLabel="Todas"
+        [options]="categoryOptions"
+        formControlName="category"
+      />
+      <app-select-field
+        controlId="isActive"
+        label="Situação"
+        emptyLabel="Todos"
+        [options]="activeOptions"
+        formControlName="isActive"
+      />
+    </app-filter-bar>
+  </form>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!rows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    emptyTitle="Nenhum serviço no catálogo"
+    emptyMessage="Cadastre serviços reutilizáveis para acelerar propostas e padronizar ofertas."
+    (pageChange)="changePage($event)"
+  >
+    <table table>
+      <thead>
+        <tr>
+          <th>Serviço</th>
+          <th>Categoria</th>
+          <th>Unidade</th>
+          <th>Tags</th>
+          <th>Situação</th>
+          <th>Criado em</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of rows(); track item.id) {
+          <tr>
+            <td>
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.code }} · {{ item.description || 'Sem descrição curta' }}</span>
+            </td>
+            <td>{{ categoryLabel(item.category) }}</td>
+            <td>{{ unitLabel(item.defaultUnit) }}</td>
+            <td>
+              @if (tags(item).length) {
+                <div class="service-catalog-list__tags">
+                  @for (tag of tags(item); track tag) {
+                    <span>{{ tag }}</span>
+                  }
+                </div>
+              } @else {
+                -
+              }
+            </td>
+            <td><app-service-catalog-status-badge [active]="item.isActive" /></td>
+            <td>{{ item.createdAt | dateValue }}</td>
+            <td>
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/service-catalog', item.id]"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

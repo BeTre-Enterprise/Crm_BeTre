@@ -1,0 +1,166 @@
+<section class="estimates-list">
+  <app-page-header
+    eyebrow="Comercial"
+    title="Estimativas"
+    description="Orçamentos comerciais com linha clara entre serviços, horas e valores. Pode virar proposta em um clique."
+  >
+    <a actions class="ui-button" routerLink="/app/service-catalog">
+      <span aria-hidden="true">▦</span>
+      Catálogo de serviços
+    </a>
+    @if (auth.can('estimates.write')) {
+      <a actions class="ui-button ui-button--primary" routerLink="/app/estimates/new">
+        <span aria-hidden="true">+</span>
+        Nova estimativa
+      </a>
+    }
+  </app-page-header>
+
+  <div class="estimates-list__metrics" aria-label="Resumo de estimativas">
+    <article class="estimates-list__metric estimates-list__metric--primary">
+      <span>Estimativas ativas</span>
+      <strong>{{ activeCount() }}</strong>
+      <small>em rascunho</small>
+    </article>
+    <article class="estimates-list__metric">
+      <span>Valor enviado</span>
+      <strong>{{ sentValue() | money }}</strong>
+      <small>{{ rows().length }} estimativas</small>
+    </article>
+    <article class="estimates-list__metric">
+      <span>Aprovados</span>
+      <strong>{{ approvedValue() | money }}</strong>
+      <small>{{ approvedCount() }} estimativas</small>
+    </article>
+    <article class="estimates-list__metric">
+      <span>Taxa de aprovação</span>
+      <strong>{{ winRate() }}%</strong>
+      <small>aprovados / listados</small>
+    </article>
+  </div>
+
+  <nav class="estimates-tabs" aria-label="Filtro por status">
+    <button
+      type="button"
+      class="estimates-tab"
+      [class.estimates-tab--active]="!filters.controls.status.value"
+      (click)="filters.controls.status.setValue(''); applyFilters()"
+    >
+      Todos · {{ total() }}
+    </button>
+    <button
+      type="button"
+      class="estimates-tab"
+      [class.estimates-tab--active]="filters.controls.status.value === 'Draft'"
+      (click)="filters.controls.status.setValue('Draft'); applyFilters()"
+    >
+      Rascunho · {{ draftCount() }}
+    </button>
+    <button
+      type="button"
+      class="estimates-tab"
+      [class.estimates-tab--active]="filters.controls.status.value === 'Approved'"
+      (click)="filters.controls.status.setValue('Approved'); applyFilters()"
+    >
+      Aprovados · {{ approvedCount() }}
+    </button>
+  </nav>
+
+  <form class="estimates-filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+    <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+      <app-opportunity-select
+        formControlName="opportunityId"
+        label="Oportunidade"
+        emptyLabel="Todas"
+      />
+      <app-select-field
+        controlId="status"
+        label="Status"
+        emptyLabel="Todos"
+        [options]="statusOptions"
+        formControlName="status"
+      />
+    </app-filter-bar>
+  </form>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!rows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    [sortBy]="sortBy()"
+    [sortDir]="sortDir()"
+    emptyTitle="Nenhuma estimativa encontrada"
+    emptyMessage="Crie uma estimativa a partir de uma oportunidade para iniciar a precificação comercial."
+    (pageChange)="changePage($event)"
+    (sortChange)="changeSort($event)"
+  >
+    <table table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th
+            app-sortable-header
+            column="createdAt"
+            [sortBy]="sortBy()"
+            [sortDir]="sortDir()"
+            (sortChange)="changeSort($event)"
+          >
+            Estimativa
+          </th>
+          <th class="estimates-list__status-heading">Status</th>
+          <th>Horas</th>
+          <th>Total</th>
+          <th class="estimates-list__owner-heading">Responsável</th>
+          <th>Versão</th>
+          <th>Criado</th>
+          <th>Atualizado</th>
+          <th>Válido até</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (estimate of rows(); track estimate.id) {
+          <tr>
+            <td class="estimates-list__code">{{ code(estimate) }}</td>
+            <td>
+              <a class="estimates-list__estimate" [routerLink]="['/app/estimates', estimate.id]">
+                <strong>{{ title(estimate) }}</strong>
+                <span>{{ subtitle(estimate) }}</span>
+              </a>
+            </td>
+            <td class="estimates-list__status">
+              <app-estimate-status-badge [status]="estimate.status" />
+            </td>
+            <td>{{ estimate.totalHours ?? 0 }}h</td>
+            <td class="estimates-list__money">
+              {{ estimate.finalPrice ?? estimate.totalPrice ?? 0 | money: estimate.currency }}
+            </td>
+            <td class="estimates-list__owner-cell">
+              <app-owner-avatar
+                [ownerId]="ownerId(estimate)"
+                [label]="ownerLabel(estimate)"
+                [email]="ownerEmail(estimate)"
+                [roles]="ownerRoles(estimate)"
+              />
+            </td>
+            <td>v{{ estimate.version ?? '-' }}</td>
+            <td>{{ estimate.createdAt | dateValue }}</td>
+            <td>{{ (estimate.updatedAt || estimate.createdAt) | dateTime }}</td>
+            <td>{{ estimate.validUntil | dateValue }}</td>
+            <td class="estimates-list__action">
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/estimates', estimate.id]"
+                [ariaLabel]="'Abrir estimativa ' + title(estimate)"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

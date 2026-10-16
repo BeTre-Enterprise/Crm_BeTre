@@ -1,0 +1,88 @@
+<!-- A coluna precisa de nome: sem ele, um leitor de tela encontra seis regiões idênticas e
+     a pessoa não sabe em qual etapa está. O nome visível é um `span` dentro do cabeçalho, que
+     não nomeia a seção. -->
+<section
+  class="kanban-column"
+  [attr.aria-label]="'Etapa ' + (column.stageName || 'Sem etapa')"
+  [class.kanban-column--drop-target]="isDropTarget()"
+  (dragover)="onDragOver($event)"
+  (dragleave)="onDragLeave()"
+  (drop)="onDrop($event)"
+>
+  <header class="kanban-col-header">
+    <div class="kanban-col-header__left">
+      <span class="kanban-col-header__dot" [style.background]="stageColor()"></span>
+      <div class="kanban-col-header__text">
+        <!-- Caixa alta é apresentação e fica no CSS: no DOM, "DISCOVERY" leva alguns
+             leitores de tela a soletrar letra por letra. -->
+        <span class="kanban-col-header__name">{{ column.stageName || 'Sem etapa' }}</span>
+        @if (column.stageDescription) {
+          <span class="kanban-col-header__description">{{ column.stageDescription }}</span>
+        }
+      </div>
+      <span class="kanban-col-header__count" [style.background]="stageColor()">{{
+        totalCount()
+      }}</span>
+    </div>
+    @if (canMove) {
+      <button
+        type="button"
+        class="kanban-col-header__add"
+        aria-label="Adicionar oportunidade nesta etapa"
+        (click)="addOpportunity()"
+      >
+        +
+      </button>
+    }
+  </header>
+
+  <div class="kanban-col-metrics">
+    <app-money-value
+      [value]="column.metrics?.expectedValueTotal"
+      data-tip="Soma dos valores esperados neste estágio"
+    ></app-money-value>
+    <span class="kanban-col-metrics__sep" aria-hidden="true">·</span>
+    <span
+      class="kanban-col-metrics__weighted"
+      data-tip="Valor ponderado pela probabilidade de fechamento de cada oportunidade nesta etapa"
+      >{{ weightedText() }}</span
+    >
+  </div>
+
+  <!-- A lista rola, então precisa ser alcançável pelo teclado: quem não usa mouse não tinha
+       como ver as oportunidades abaixo do corte da coluna. -->
+  <div
+    class="kanban-col-cards"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="'Oportunidades em ' + (column.stageName || 'Sem etapa')"
+  >
+    @if (items().length === 0) {
+      <app-empty-state
+        density="compact"
+        title="Sem oportunidades"
+        message="Nenhuma oportunidade nesta etapa."
+      ></app-empty-state>
+    } @else {
+      @for (item of items(); track item.id) {
+        <app-opportunity-board-card
+          [item]="item"
+          [canMove]="canMove"
+          [dragging]="draggingItem?.id === item.id"
+          (moveRequested)="
+            moveRequested.emit({ item: $event, currentStageId: $event.stageId || null })
+          "
+          (dragStarted)="dragStarted.emit($event)"
+          (dragEnded)="dragEnded.emit()"
+        ></app-opportunity-board-card>
+      }
+
+      <!-- A coluna mostra o que ficou de fora do limite em vez de fingir que acabou. -->
+      @if (totalCount() > items().length) {
+        <p class="kanban-col-cards__more">
+          + {{ totalCount() - items().length }} nesta etapa. Refine os filtros para alcançá-los.
+        </p>
+      }
+    }
+  </div>
+</section>

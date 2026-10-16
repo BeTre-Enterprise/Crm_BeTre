@@ -1,0 +1,156 @@
+.rich-editor {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.rich-editor {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.rich-editor__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-divider);
+  background: color-mix(in srgb, var(--color-surface-elev) 88%, var(--color-brand-deep));
+  padding: var(--space-2);
+}
+
+.rich-editor__toolbar button {
+  min-height: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  padding: 0.35rem 0.65rem;
+  font-weight: 800;
+}
+
+.rich-editor__toolbar button:hover:not(:disabled) {
+  border-color: var(--color-border-strong);
+  background: var(--color-brand-haze);
+}
+
+.rich-editor__toolbar button:nth-of-type(n + 7):not(:disabled) {
+  color: var(--color-brand-strong);
+}
+
+.rich-editor__toolbar button:disabled {
+  cursor: not-allowed;
+  opacity: 0.38;
+}
+
+.rich-editor__divider {
+  width: 1px;
+  min-height: 2rem;
+  background: var(--color-divider);
+}
+
+.rich-editor__surface {
+  min-height: 14rem;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  overscroll-behavior-inline: contain;
+  padding: var(--space-3);
+  color: var(--color-text);
+  outline: 0;
+}
+
+.rich-editor__surface:focus-visible {
+  outline: 0;
+}
+
+.rich-editor__surface:focus {
+  box-shadow: inset 0 0 0 1px var(--color-brand);
+}
+
+.rich-editor__surface:empty::before {
+  color: var(--color-text-muted);
+  content: attr(data-placeholder);
+}
+
+:host ::ng-deep .rich-editor__surface h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.05rem;
+}
+
+:host ::ng-deep .rich-editor__surface p,
+:host ::ng-deep .rich-editor__surface ul,
+:host ::ng-deep .rich-editor__surface ol {
+  margin: 0 0 var(--space-2);
+}
+
+:host ::ng-deep .rich-editor__surface table {
+  width: max-content;
+  max-width: none;
+  min-width: 30rem;
+  margin: var(--space-2) 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-border-strong) 62%, var(--color-brand));
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+:host ::ng-deep .rich-editor__surface th,
+:host ::ng-deep .rich-editor__surface td {
+  min-width: 8rem;
+  border-right: 1px solid color-mix(in srgb, var(--color-border-strong) 68%, var(--color-brand));
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border-strong) 68%, var(--color-brand));
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+:host ::ng-deep .rich-editor__surface :is(th, td):last-child {
+  border-right: 0;
+}
+
+:host ::ng-deep .rich-editor__surface tr:last-child td {
+  border-bottom: 0;
+}
+
+:host ::ng-deep .rich-editor__surface th {
+  background: color-mix(in srgb, var(--color-brand-deep) 72%, var(--color-surface-elev-2));
+  color: var(--color-text-strong);
+  font-weight: 900;
+}
+
+:host ::ng-deep .rich-editor__surface td {
+  background: var(--color-surface-elev);
+}
+
+.rich-editor small {
+  display: block;
+  color: var(--color-text-muted);
+  padding: 0 var(--space-3) var(--space-3);
+}
+
+@media (max-width: 620px) {
+  .rich-editor__toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rich-editor__toolbar button {
+    min-width: 0;
+    padding-inline: var(--space-2);
+    font-size: 0.75rem;
+  }
+
+  .rich-editor__divider {
+    display: none;
+  }
+}

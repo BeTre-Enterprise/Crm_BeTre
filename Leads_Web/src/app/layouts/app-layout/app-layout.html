@@ -1,0 +1,38 @@
+<div
+  class="app-layout"
+  [class.app-layout--drawer-open]="sidebarOpen()"
+  [class.app-layout--sidebar-collapsed]="sidebarCollapsed()"
+>
+  <app-sidebar
+    class="app-layout__sidebar"
+    [class.app-layout__sidebar--open]="sidebarOpen()"
+    [collapsed]="sidebarCollapsed()"
+    appOverlayHost
+    [appOverlayHostActive]="sidebarOpen()"
+    (collapseToggle)="toggleSidebarCollapsed()"
+    (dismissed)="closeSidebar()"
+  />
+  <button
+    type="button"
+    class="app-layout__backdrop"
+    aria-label="Fechar menu"
+    [attr.aria-hidden]="!sidebarOpen()"
+    [tabIndex]="sidebarOpen() ? 0 : -1"
+    (click)="closeSidebar()"
+  ></button>
+
+  <div class="app-layout__workspace">
+    <app-header (menuToggle)="openSidebar()" />
+
+    <main class="app-layout__main" aria-label="Conteúdo principal" data-tour="page-content">
+      <router-outlet />
+    </main>
+  </div>
+
+  <app-tutorial-hub />
+
+  <!-- A gaveta sai do pacote inicial: ela só existe depois que alguém pede para criar. -->
+  @defer (when quickCreate.isOpen()) {
+    <app-quick-create-drawer />
+  }
+</div>

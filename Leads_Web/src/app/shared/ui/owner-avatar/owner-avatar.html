@@ -1,0 +1,65 @@
+@if (hasOwner()) {
+  @if (canOpenOwner()) {
+    <a
+      class="owner-avatar-trigger"
+      [class.owner-avatar-trigger--floating]="floatingTooltip()"
+      [routerLink]="ownerRoute()"
+      [attr.aria-label]="'Abrir responsável ' + ownerName()"
+      [style.--owner-tooltip-left.px]="tooltipLeft()"
+      [style.--owner-tooltip-top.px]="tooltipTop()"
+      (mouseenter)="positionTooltip($event)"
+      (mouseleave)="hideTooltip($event)"
+      (focus)="positionTooltip($event)"
+      (blur)="hideTooltip($event)"
+    >
+      <div class="owner-avatar" aria-hidden="true">
+        {{ displayInitials() }}
+      </div>
+
+      <div class="owner-tooltip" role="tooltip" [attr.popover]="floatingTooltip() ? 'manual' : null">
+        <div class="owner-tooltip__header">
+          <strong>{{ ownerName() }}</strong>
+          <span>{{ ownerEmail() }}</span>
+        </div>
+
+        <div class="owner-tooltip__meta">
+          <span>Roles</span>
+          <strong>{{ ownerRolesLabel() }}</strong>
+        </div>
+
+        <small>Clique para abrir em Usuários e Papéis</small>
+      </div>
+    </a>
+  } @else {
+    <span
+      class="owner-avatar-trigger owner-avatar-trigger--static"
+      [class.owner-avatar-trigger--floating]="floatingTooltip()"
+      [style.--owner-tooltip-left.px]="tooltipLeft()"
+      [style.--owner-tooltip-top.px]="tooltipTop()"
+      (mouseenter)="positionTooltip($event)"
+      (mouseleave)="hideTooltip($event)"
+      (focus)="positionTooltip($event)"
+    >
+      <div class="owner-avatar" aria-hidden="true">
+        {{ displayInitials() }}
+      </div>
+
+      <div class="owner-tooltip" role="tooltip" [attr.popover]="floatingTooltip() ? 'manual' : null">
+        <div class="owner-tooltip__header">
+          <strong>{{ ownerName() }}</strong>
+          <span>{{ ownerEmail() }}</span>
+        </div>
+
+        <div class="owner-tooltip__meta">
+          <span>Roles</span>
+          <strong>{{ ownerRolesLabel() }}</strong>
+        </div>
+      </div>
+    </span>
+  }
+
+  <span class="u-sr-only">{{ ownerName() }}</span>
+} @else {
+  <div class="owner-avatar-empty" [title]="emptyLabel()" aria-hidden="true">-</div>
+  <span class="u-sr-only">{{ emptyLabel() }}</span>
+}

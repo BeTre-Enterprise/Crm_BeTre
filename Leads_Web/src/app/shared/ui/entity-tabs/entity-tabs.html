@@ -1,0 +1,16 @@
+<nav class="entity-tabs" role="tablist" [attr.aria-label]="ariaLabel">
+  @for (tab of tabs; track tab.id; let index = $index) {
+    <button
+      type="button"
+      role="tab"
+      class="entity-tabs__item"
+      [class.entity-tabs__item--active]="active === tab.id"
+      [attr.aria-selected]="active === tab.id"
+      [attr.tabindex]="active === tab.id ? 0 : -1"
+      (keydown)="onKeydown($event, index)"
+      (click)="activeChange.emit(tab.id)"
+    >
+      {{ tab.label }}
+    </button>
+  }
+</nav>

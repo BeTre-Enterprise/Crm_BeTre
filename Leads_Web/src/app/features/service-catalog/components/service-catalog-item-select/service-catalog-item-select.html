@@ -1,0 +1,8 @@
+<app-listbox
+  controlId="service-catalog-item-select"
+  [options]="listboxOptions()"
+  [value]="value"
+  [disabled]="disabled || loading()"
+  (valueChange)="update($event)"
+  (touched)="onTouched()"
+/>

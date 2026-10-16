@@ -1,0 +1,429 @@
+.company-detail {
+  display: grid;
+  max-width: 100%;
+  min-width: 0;
+  gap: var(--space-5);
+}
+
+.company-detail__hero {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 0 0, var(--color-brand-haze-strong), transparent 300px),
+    var(--color-surface-elev);
+  box-shadow: 0 22px 64px var(--color-border);
+  padding: var(--space-6);
+}
+
+.company-detail__hero--archived {
+  background: var(--color-surface);
+}
+
+.company-detail__stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.company-detail__stats span {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  padding: 0.75rem 0.9rem;
+}
+
+.company-detail__stats strong {
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.company-detail__panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.company-detail__panel h2 {
+  margin-top: 0;
+  color: var(--color-text-strong);
+}
+
+.company-detail__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.company-detail__panel-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.company-detail__note-form {
+  display: flex;
+  min-width: min(34rem, 100%);
+  gap: var(--space-2);
+}
+
+.company-detail__note-form input {
+  min-height: var(--control-height-md);
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-3);
+}
+
+.company-detail__cards,
+.company-detail__notes {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.company-detail__cards article,
+.company-detail__notes article {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+
+.company-detail__cards--contacts {
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+}
+
+.company-detail__cards--projects {
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+}
+
+.company-detail__project-card header,
+.company-detail__project-card footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.company-detail__project-card header > div {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+
+.company-detail__project-card dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+
+.company-detail__project-card dt {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.company-detail__project-card dd {
+  margin: 0.2rem 0 0;
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.company-detail__project-card footer {
+  align-items: center;
+  margin-top: var(--space-2);
+}
+
+.company-detail__contact-card {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.company-detail__contact-card .ui-button {
+  justify-self: start;
+}
+
+.company-detail__cards span,
+.company-detail__cards small,
+.company-detail__notes small,
+.company-detail__timeline span {
+  color: var(--color-text-muted);
+}
+
+.company-detail__timeline {
+  display: grid;
+  gap: var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.company-detail__timeline li {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  border-left: 3px solid var(--color-accent);
+  padding-left: var(--space-4);
+}
+
+.company-detail__timeline p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .company-detail {
+    gap: var(--space-4);
+  }
+
+  .company-detail__hero,
+  .company-detail__panel {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+
+  .company-detail__hero > *,
+  .company-detail__panel > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .company-detail__stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company-detail__hero :is(.ui-button, button, a),
+  .company-detail__panel-header .ui-button,
+  .company-detail__contact-card .ui-button {
+    width: 100%;
+  }
+
+  .company-detail__panel-header,
+  .company-detail__note-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .company-detail__cards--contacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company-detail__cards--projects,
+  .company-detail__project-card dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .company-detail__project-card header,
+  .company-detail__project-card footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .company-detail__cards article,
+  .company-detail__notes article {
+    padding: var(--space-3);
+  }
+}
+
+/**
+ * As quatro perguntas da primeira tela.
+ *
+ * De quem é, quanto está em jogo, quando foi a última conversa e o que está marcado. Estavam
+ * espalhadas entre abas, e a pessoa somava o estado da conta de cabeça.
+ */
+.company-detail__signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.company-detail__signals div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.company-detail__signals dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.company-detail__signals dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.company-detail__signals small {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.company-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-4);
+}
+
+.company-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.company-detail__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.company-detail__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.company-detail__facts small {
+  color: var(--color-warning-text);
+}
+
+.company-detail__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.company-detail__list li {
+  display: grid;
+  gap: 0.1rem;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.company-detail__list small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.company-detail__card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.company-detail__card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.company-detail__card p,
+.company-detail__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.company-detail__card small {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.company-detail__subtitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.company-detail__see-all {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--color-brand-text);
+}
+
+.company-detail__notes {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+.company-detail__history {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/** Ações destrutivas atrás de um menu: elas não competem com "Editar". */
+.company-detail__more {
+  position: relative;
+}
+
+.company-detail__menu {
+  position: absolute;
+  right: 0;
+  z-index: var(--z-overlay);
+  min-width: 14rem;
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev-2);
+  box-shadow: var(--shadow-md);
+}
+
+.company-detail__menu-item {
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.company-detail__menu-item:hover,
+.company-detail__menu-item:focus-visible {
+  background: var(--color-surface-hover);
+}
+
+.company-detail__menu-item--danger {
+  color: var(--color-danger-text);
+}

@@ -1,0 +1,231 @@
+<app-page-header
+  eyebrow="Administração"
+  [title]="catalog().title"
+  [description]="catalog().description"
+/>
+
+<nav class="catalog-tabs" aria-label="Catálogos de referência">
+  @for (tab of tabs; track tab.slug) {
+    <a
+      class="catalog-tabs__link"
+      [routerLink]="['/app/reference-catalogs', tab.slug]"
+      [class.catalog-tabs__link--current]="tab.slug === catalog().slug"
+      [attr.aria-current]="tab.slug === catalog().slug ? 'page' : null"
+    >
+      {{ tab.tab }}
+    </a>
+  }
+</nav>
+
+<section class="catalog-toolbar">
+  <app-text-field
+    class="catalog-toolbar__search"
+    [formControl]="searchControl"
+    label="Buscar"
+    controlId="catalog-search"
+    type="search"
+    placeholder="Nome, código ou descrição"
+  />
+
+  <fieldset class="catalog-toolbar__filter">
+    <legend>Situação</legend>
+    @for (
+      option of [
+        { value: 'all', label: 'Todas' },
+        { value: 'active', label: 'Ativas' },
+        { value: 'inactive', label: 'Inativas' },
+      ];
+      track option.value
+    ) {
+      <label>
+        <input
+          type="radio"
+          name="catalog-active"
+          [value]="option.value"
+          [checked]="activeFilter() === option.value"
+          (change)="setFilter($any(option.value))"
+        />
+        <span>{{ option.label }}</span>
+      </label>
+    }
+  </fieldset>
+
+  <app-action-button
+    *appCan="writeCapability"
+    [label]="'Nova ' + catalog().singular"
+    tone="brand"
+    (pressed)="openCreate()"
+  />
+</section>
+
+@if (catalog().hasReorder) {
+  <p class="catalog-hint">
+    A ordem desenha o funil. Arraste uma linha ou use os botões de mover — reordenar exige a lista
+    completa, então limpe a busca e o filtro antes.
+  </p>
+}
+
+<app-data-table-shell
+  [loading]="loading()"
+  [empty]="visible().length === 0"
+  [filtered]="filtered()"
+  [errorMessage]="errorMessage()"
+  [totalItems]="visible().length"
+  [pageSize]="visible().length || 1"
+  [emptyTitle]="'Nenhum registro cadastrado'"
+  [emptyMessage]="'Cadastre o primeiro para que ele apareça nas listas do CRM.'"
+>
+  <table table class="catalog-table">
+    <caption class="catalog-table__caption">
+      {{
+        catalog().title
+      }}
+    </caption>
+    <thead>
+      <tr>
+        @if (catalog().hasSortOrder) {
+          <th scope="col" class="catalog-table__order">Ordem</th>
+        }
+        <th scope="col">Nome</th>
+        @if (catalog().hasCode) {
+          <th scope="col">Código</th>
+        }
+        <th scope="col">Situação</th>
+        <th scope="col" class="catalog-table__actions">Ações</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (item of visible(); track item.id; let index = $index) {
+        <tr
+          [class.catalog-table__row--inactive]="!item.isActive"
+          [class.catalog-table__row--dragging]="draggingId() === item.id"
+          [attr.draggable]="canReorder() ? 'true' : null"
+          (dragstart)="startDrag($event, item)"
+          (dragover)="dragOver($event, item)"
+          (drop)="drop($event, item)"
+          (dragend)="endDrag()"
+        >
+          @if (catalog().hasSortOrder) {
+            <td class="catalog-table__order">
+              <span>{{ item.sortOrder ?? 0 }}</span>
+              @if (canReorder()) {
+                <span class="catalog-table__move">
+                  <button
+                    type="button"
+                    class="ui-button ui-button--ghost"
+                    [disabled]="index === 0"
+                    [attr.aria-label]="'Mover ' + item.name + ' para cima'"
+                    (click)="move(item, -1)"
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-button ui-button--ghost"
+                    [disabled]="index === visible().length - 1"
+                    [attr.aria-label]="'Mover ' + item.name + ' para baixo'"
+                    (click)="move(item, 1)"
+                  >
+                    ↓
+                  </button>
+                </span>
+              }
+            </td>
+          }
+
+          <td>
+            <strong>{{ item.name }}</strong>
+            @if (item.description) {
+              <p class="catalog-table__description">{{ item.description }}</p>
+            }
+          </td>
+
+          @if (catalog().hasCode) {
+            <td>
+              <code>{{ item.code }}</code>
+            </td>
+          }
+
+          <td>
+            <app-status-pill
+              [label]="item.isActive ? 'Ativa' : 'Inativa'"
+              [tone]="item.isActive ? 'success' : 'muted'"
+            />
+          </td>
+
+          <td class="catalog-table__actions">
+            <app-action-button
+              *appCan="writeCapability"
+              label="Editar"
+              tone="neutral"
+              variant="table-link"
+              (pressed)="openEdit(item)"
+            />
+
+            @if (item.isActive) {
+              <app-action-button
+                *appCan="writeCapability"
+                label="Inativar"
+                tone="neutral"
+                variant="table-link"
+                (pressed)="requestDeactivate(item)"
+              />
+            } @else {
+              <app-action-button
+                *appCan="writeCapability"
+                label="Reativar"
+                tone="neutral"
+                variant="table-link"
+                (pressed)="activate(item)"
+              />
+            }
+
+            @if (canDelete()) {
+              <app-action-button
+                label="Excluir"
+                tone="danger"
+                variant="table-link"
+                (pressed)="requestDelete(item)"
+              />
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</app-data-table-shell>
+
+@if (formOpen()) {
+  <app-reference-catalog-form
+    [catalog]="catalog()"
+    [editing]="editing()"
+    [saving]="saving()"
+    [fieldError]="nameError()"
+    (submitted)="save($event)"
+    (cancelled)="closeForm()"
+  />
+}
+
+<app-confirm-dialog
+  [open]="deactivateTarget() !== null"
+  [title]="'Inativar ' + (deactivateTarget()?.name ?? '')"
+  message="O registro para de ser oferecido em lançamentos novos."
+  [impact]="[catalog().historyNote, 'Você pode reativá-lo a qualquer momento.']"
+  confirmText="Inativar"
+  (confirmed)="confirmDeactivate()"
+  (cancelled)="deactivateTarget.set(null)"
+/>
+
+<app-confirm-dialog
+  [open]="deleteTarget() !== null"
+  [title]="'Excluir ' + (deleteTarget()?.name ?? '')"
+  message="Excluir remove o cadastro da tabela. Ele existe para corrigir um registro criado por engano."
+  [impact]="deleteImpact()"
+  confirmText="Excluir"
+  tone="danger"
+  [requireReason]="true"
+  reasonLabel="Motivo da exclusão"
+  reasonHint="Fica registrado na auditoria. Depois da exclusão, é o que sobra para explicar."
+  (confirmed)="confirmDelete($event)"
+  (cancelled)="deleteTarget.set(null)"
+/>

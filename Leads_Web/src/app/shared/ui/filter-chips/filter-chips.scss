@@ -1,0 +1,58 @@
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.filter-chips__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--motion-ease-out),
+    border-color var(--motion-fast) var(--motion-ease-out),
+    color var(--motion-fast) var(--motion-ease-out);
+}
+
+.filter-chips__item:hover {
+  border-color: var(--color-border-interactive);
+  color: var(--color-text-strong);
+}
+
+.filter-chips__item:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* O recorte ativo nunca depende só da cor: o `aria-checked` carrega o estado para leitor de
+   tela, e o contraste de texto muda junto com o fundo para quem não distingue o matiz. */
+.filter-chips__item--active {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-text);
+}
+
+.filter-chips__count {
+  min-width: 1.35rem;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.filter-chips__item--active .filter-chips__count {
+  background: var(--color-brand-haze-strong);
+  color: var(--color-brand-text);
+}

@@ -1,0 +1,451 @@
+<section class="opportunity-detail">
+  @if (loading()) {
+    <app-loading-state message="Carregando oportunidade"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (overview(); as deal) {
+    <div class="opportunity-detail__hero" [class.opportunity-detail__hero--closed]="!isOpen()">
+      <header>
+        <div class="opportunity-detail__identity">
+          <a
+            class="opportunity-detail__eyebrow"
+            [routerLink]="['/app/companies', deal.company.id]"
+            >{{ deal.company.tradeName || deal.company.name }}</a
+          >
+          <h1>{{ deal.title }}</h1>
+          <div class="opportunity-detail__badges">
+            <app-opportunity-status-badge [status]="deal.status"></app-opportunity-status-badge>
+            <app-opportunity-stage-badge [stageName]="deal.stageName"></app-opportunity-stage-badge>
+            <span class="opportunity-detail__dwell">{{ stageDwellLabel() }}</span>
+          </div>
+        </div>
+
+        <div class="opportunity-detail__actions">
+          <a
+            class="ui-button ui-button--secondary"
+            [routerLink]="['/app/opportunities', id, 'edit']"
+            *appCan="'opportunities.write'"
+            >Editar</a
+          >
+
+          @if (isOpen()) {
+            <button
+              type="button"
+              class="ui-button ui-button--secondary"
+              (click)="moveOpen.set(true)"
+              *appCan="'opportunities.move-stage'"
+            >
+              Mover etapa
+            </button>
+            <button
+              type="button"
+              class="ui-button ui-button--primary"
+              (click)="wonOpen.set(true)"
+              *appCan="'opportunities.close'"
+            >
+              Marcar ganha
+            </button>
+            <button
+              type="button"
+              class="ui-button ui-button--secondary"
+              (click)="lostOpen.set(true)"
+              *appCan="'opportunities.close'"
+            >
+              Marcar perdida
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="ui-button ui-button--primary"
+              (click)="reopen()"
+              *appCan="'opportunities.close'"
+            >
+              Reabrir
+            </button>
+          }
+
+          <!-- Excluir sai da barra principal: fechar um negócio é rotina, apagá-lo não. -->
+          <div class="opportunity-detail__more">
+            <button
+              type="button"
+              class="ui-button ui-button--ghost"
+              [attr.aria-expanded]="moreActionsOpen()"
+              aria-haspopup="menu"
+              (click)="toggleMoreActions()"
+            >
+              Mais ações
+            </button>
+
+            @if (moreActionsOpen()) {
+              <div class="opportunity-detail__menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="opportunity-detail__menu-item opportunity-detail__menu-item--danger"
+                  (click)="deleteOpen.set(true)"
+                  *appCan="'opportunities.delete'"
+                >
+                  Excluir oportunidade
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      </header>
+
+      <!-- O estado do negócio na primeira tela: quem cuida, quanto vale, quanto vale de
+           verdade (ponderado), quando fecha e o que está marcado. -->
+      <dl class="opportunity-detail__signals">
+        <div>
+          <dt>Responsável</dt>
+          <dd>{{ deal.owner?.name || 'Sem responsável' }}</dd>
+        </div>
+        <div>
+          <dt>Valor esperado</dt>
+          <dd><app-money-value [value]="deal.expectedValue"></app-money-value></dd>
+        </div>
+        <div>
+          <dt>Forecast ponderado</dt>
+          <dd>
+            @if (deal.weightedValue === null || deal.weightedValue === undefined) {
+              <!-- Sem valor ou sem probabilidade não existe forecast: número inventado aqui
+                   entraria no relatório como se fosse previsão. -->
+              <span class="opportunity-detail__unknown">Sem previsão</span>
+            } @else {
+              <app-money-value [value]="deal.weightedValue"></app-money-value>
+              <small>{{ probabilityPercent(deal.probability) }}% de chance</small>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Fechamento previsto</dt>
+          <dd>{{ deal.expectedCloseDate ? (deal.expectedCloseDate | dateValue) : 'Sem data' }}</dd>
+        </div>
+        <div>
+          <dt>Próxima ação</dt>
+          <dd>{{ nextActivityLabel() }}</dd>
+        </div>
+      </dl>
+
+      <!-- Negócio fechado não vira tela vazia: o desfecho fica escrito, com o motivo
+           estruturado à vista. -->
+      @if (!isOpen()) {
+        <p class="opportunity-detail__closure">
+          @if (deal.status === 'Won') {
+            Ganha em {{ deal.wonAt | dateTime }}.
+          } @else {
+            Perdida em {{ deal.lostAt | dateTime }} —
+            {{
+              deal.lossReasonName ||
+                'sem motivo
+            registrado'
+            }}.
+            @if (deal.lostReason) {
+              <span class="opportunity-detail__closure-detail">{{ deal.lostReason }}</span>
+            }
+          }
+        </p>
+      }
+    </div>
+
+    <app-opportunity-tabs
+      [active]="activeTab()"
+      (activeChange)="switchTab($event)"
+    ></app-opportunity-tabs>
+
+    @switch (activeTab()) {
+      @case ('summary') {
+        <div class="opportunity-detail__grid">
+          <section class="opportunity-detail__panel">
+            <h2>Diagnóstico</h2>
+            <dl class="opportunity-detail__facts">
+              <div>
+                <dt>Origem</dt>
+                <dd>{{ deal.sourceName || 'Não informada' }}</dd>
+              </div>
+              <div>
+                <dt>Categoria</dt>
+                <dd>{{ deal.categoryName || 'Sem categoria' }}</dd>
+              </div>
+              <div>
+                <dt>Recorrência</dt>
+                <dd>{{ recurrenceLabel(deal.revenueRecurrence) }}</dd>
+              </div>
+              <div>
+                <dt>Probabilidade</dt>
+                <dd>{{ probabilityPercent(deal.probability) }}%</dd>
+              </div>
+              <div>
+                <dt>Idade do negócio</dt>
+                <dd>{{ deal.metrics.ageInDays }} dia(s)</dd>
+              </div>
+              <div>
+                <dt>Na etapa atual</dt>
+                <dd>{{ deal.metrics.daysInCurrentStage }} dia(s)</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section class="opportunity-detail__panel">
+            <header class="opportunity-detail__panel-header">
+              <div>
+                <h2>Quem decide</h2>
+                <p>A conta e as pessoas que participam deste negócio.</p>
+              </div>
+            </header>
+
+            <dl class="opportunity-detail__facts">
+              <div>
+                <dt>Empresa</dt>
+                <dd>
+                  <a [routerLink]="['/app/companies', deal.company.id]">{{ deal.company.name }}</a>
+                </dd>
+              </div>
+              <div>
+                <dt>Contato principal</dt>
+                <dd>
+                  @if (deal.primaryContact; as contact) {
+                    <a [routerLink]="['/app/contacts', contact.id]">{{ contact.name }}</a>
+                  } @else {
+                    Sem contato principal
+                  }
+                </dd>
+              </div>
+            </dl>
+
+            @if (deal.involvedContacts.length) {
+              <h3 class="opportunity-detail__subtitle">Também envolvidos</h3>
+              <ul class="opportunity-detail__list">
+                @for (contact of deal.involvedContacts; track contact.id) {
+                  <li>
+                    <a [routerLink]="['/app/contacts', contact.id]">{{ contact.name }}</a>
+                    <small>{{ contact.title || 'Sem cargo informado' }}</small>
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+
+          <section class="opportunity-detail__panel">
+            <header class="opportunity-detail__panel-header">
+              <h2>Próximos passos</h2>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/activities/new']"
+                [queryParams]="{ opportunityId: id, companyId: deal.company.id }"
+                *appCan="'activities.write'"
+              >
+                Nova atividade
+              </a>
+            </header>
+
+            @if (deal.upcomingActivities.length) {
+              <ul class="opportunity-detail__list">
+                @for (activity of deal.upcomingActivities; track activity.id) {
+                  <li>
+                    <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                    <small>
+                      {{ activity.type }} ·
+                      {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                    </small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                title="Nada agendado"
+                message="Um negócio sem próxima ação para de andar: marque o próximo contato."
+              ></app-empty-state>
+            }
+          </section>
+
+          @if (deal.leads.length) {
+            <section class="opportunity-detail__panel">
+              <h2>De onde veio</h2>
+              <ul class="opportunity-detail__list">
+                @for (lead of deal.leads; track lead.id) {
+                  <li>
+                    <a [routerLink]="['/app/leads', lead.id]">{{ lead.name }}</a>
+                    <small>{{ lead.status }} · {{ lead.createdAt | dateTime }}</small>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        </div>
+      }
+
+      @case ('activities') {
+        <section class="opportunity-detail__panel">
+          <header class="opportunity-detail__panel-header">
+            <div>
+              <h2>Atividades</h2>
+              <p>O que está agendado para mover este negócio.</p>
+            </div>
+            <a
+              class="ui-button ui-button--primary"
+              [routerLink]="['/app/activities/new']"
+              [queryParams]="{ opportunityId: id, companyId: deal.company.id }"
+              *appCan="'activities.write'"
+            >
+              Nova atividade
+            </a>
+          </header>
+
+          @if (deal.upcomingActivities.length) {
+            <ul class="opportunity-detail__list">
+              @for (activity of deal.upcomingActivities; track activity.id) {
+                <li>
+                  <a [routerLink]="['/app/activities', activity.id]">{{ activity.subject }}</a>
+                  <small>
+                    {{ activity.type }} ·
+                    {{ activity.dueAt ? (activity.dueAt | dateTime) : 'Sem prazo' }}
+                  </small>
+                </li>
+              }
+            </ul>
+
+            <a
+              class="opportunity-detail__see-all"
+              [routerLink]="['/app/activities']"
+              [queryParams]="{ opportunityId: id }"
+            >
+              Ver a agenda completa do negócio
+            </a>
+          } @else {
+            <app-empty-state
+              title="Nada agendado"
+              message="Um negócio sem próxima ação para de andar: marque o próximo contato."
+            ></app-empty-state>
+          }
+        </section>
+      }
+
+      @case ('commercial') {
+        <!-- Lista e atalho, não o editor: a estimativa e a proposta têm tela própria, e
+             embutir o editor aqui duplicaria as regras de precificação. -->
+        <div class="opportunity-detail__grid">
+          <section class="opportunity-detail__panel">
+            <header class="opportunity-detail__panel-header">
+              <div>
+                <h2>Estimativas</h2>
+                <p>{{ deal.metrics.estimateCount }} no negócio.</p>
+              </div>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/estimates/new']"
+                [queryParams]="{ opportunityId: id }"
+                *appCan="'estimates.write'"
+              >
+                Nova estimativa
+              </a>
+            </header>
+
+            @if (deal.estimates.length) {
+              <ul class="opportunity-detail__list">
+                @for (estimate of deal.estimates; track estimate.id) {
+                  <li>
+                    <a [routerLink]="['/app/estimates', estimate.id]">
+                      v{{ estimate.version }} · {{ estimate.status }}
+                    </a>
+                    <small>
+                      <app-money-value [value]="estimate.finalPrice"></app-money-value>
+                      · {{ estimate.createdAt | dateTime }}
+                    </small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                title="Sem estimativas"
+                message="A estimativa é o custo antes do preço: comece por ela para a proposta ter base."
+              ></app-empty-state>
+            }
+          </section>
+
+          <section class="opportunity-detail__panel">
+            <header class="opportunity-detail__panel-header">
+              <div>
+                <h2>Propostas</h2>
+                <p>{{ deal.metrics.proposalCount }} no negócio.</p>
+              </div>
+              <a
+                class="ui-button ui-button--secondary"
+                [routerLink]="['/app/proposals/new']"
+                [queryParams]="{ opportunityId: id }"
+                *appCan="'proposals.write'"
+              >
+                Nova proposta
+              </a>
+            </header>
+
+            @if (deal.proposals.length) {
+              <ul class="opportunity-detail__list">
+                @for (proposal of deal.proposals; track proposal.id) {
+                  <li>
+                    <a [routerLink]="['/app/proposals', proposal.id]">
+                      v{{ proposal.version }} · {{ proposal.status }}
+                    </a>
+                    <small>
+                      <app-money-value [value]="proposal.finalPrice"></app-money-value>
+                      @if (proposal.acceptedAt) {
+                        · aceita {{ proposal.acceptedAt | dateTime }}
+                      } @else if (proposal.sentAt) {
+                        · enviada {{ proposal.sentAt | dateTime }}
+                      }
+                    </small>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <app-empty-state
+                title="Sem propostas"
+                message="Nada foi apresentado ao cliente ainda neste negócio."
+              ></app-empty-state>
+            }
+          </section>
+        </div>
+      }
+
+      @case ('files') {
+        <app-entity-attachments-panel [context]="entityContext()"></app-entity-attachments-panel>
+      }
+
+      @case ('history') {
+        <div class="opportunity-detail__history">
+          <app-stage-history [items]="stageSteps()"></app-stage-history>
+          <app-entity-timeline-panel [context]="entityContext()"></app-entity-timeline-panel>
+          <app-entity-notes-panel [context]="entityContext()"></app-entity-notes-panel>
+        </div>
+      }
+    }
+
+    <app-move-stage-dialog
+      [open]="moveOpen()"
+      [currentStageId]="deal.stageId"
+      (cancelled)="moveOpen.set(false)"
+      (confirmed)="moveStage($event)"
+    ></app-move-stage-dialog>
+    <app-mark-won-dialog
+      [open]="wonOpen()"
+      [expectedValue]="deal.expectedValue"
+      (cancelled)="wonOpen.set(false)"
+      (confirmed)="markWon($event)"
+    ></app-mark-won-dialog>
+    <app-mark-lost-dialog
+      [open]="lostOpen()"
+      [reasons]="lossReasons()"
+      (cancelled)="lostOpen.set(false)"
+      (confirmed)="markLost($event)"
+    ></app-mark-lost-dialog>
+    <app-confirm-dialog
+      [open]="deleteOpen()"
+      title="Excluir oportunidade"
+      message="A oportunidade sairá das listas e do board, mas permanecerá preservada no banco para auditoria."
+      confirmText="Excluir"
+      tone="danger"
+      (cancelled)="deleteOpen.set(false)"
+      (confirmed)="deleteOpportunity()"
+    />
+  }
+</section>

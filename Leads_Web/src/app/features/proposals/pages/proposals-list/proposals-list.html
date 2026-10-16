@@ -1,0 +1,242 @@
+<section class="proposals-list">
+  <app-page-header
+    eyebrow="Comercial"
+    title="Propostas"
+    description="Propostas comerciais em fechamento, com envio e decisão do cliente rastreáveis."
+  >
+    <div actions class="proposals-list__header-actions">
+      <a class="ui-button ui-button--secondary" routerLink="/app/estimates">
+        <span aria-hidden="true">▦</span>
+        Estimativas
+      </a>
+      @if (auth.can('proposals.write')) {
+        <a class="ui-button ui-button--primary" routerLink="/app/proposals/new">
+          <span aria-hidden="true">+</span>
+          Nova proposta
+        </a>
+      }
+    </div>
+  </app-page-header>
+
+  <div class="proposals-list__metrics" aria-label="Resumo de propostas">
+    <article class="proposals-list__metric proposals-list__metric--primary">
+      <span>Em fluxo</span>
+      <strong>{{ flowCount() }}</strong>
+      <small>enviadas aguardando decisão</small>
+    </article>
+    <article class="proposals-list__metric">
+      <span>Assinadas</span>
+      <strong>{{ signedValue() | money }}</strong>
+      <small>{{ signedCount() }} propostas na página</small>
+    </article>
+    <article class="proposals-list__metric">
+      <span>Ticket médio</span>
+      <strong>{{ averageValue() | money }}</strong>
+      <small>valor comercial listado</small>
+    </article>
+    <article class="proposals-list__metric">
+      <span>Conversão</span>
+      <strong>{{ conversionRate() }}%</strong>
+      <small>assinadas / decididas</small>
+    </article>
+  </div>
+
+  <nav class="proposals-tabs" aria-label="Filtro por status">
+    <button
+      type="button"
+      class="proposals-tab"
+      [class.proposals-tab--active]="!filters.controls.status.value"
+      (click)="applyStatus('')"
+    >
+      Todas · {{ total() }}
+    </button>
+    <button
+      type="button"
+      class="proposals-tab"
+      [class.proposals-tab--active]="filters.controls.status.value === 'Sent'"
+      (click)="applyStatus('Sent')"
+    >
+      Enviadas · {{ sentCount() }}
+    </button>
+    <button
+      type="button"
+      class="proposals-tab"
+      [class.proposals-tab--active]="filters.controls.status.value === 'Accepted'"
+      (click)="applyStatus('Accepted')"
+    >
+      Assinadas · {{ signedCount() }}
+    </button>
+    <button
+      type="button"
+      class="proposals-tab"
+      [class.proposals-tab--active]="filters.controls.status.value === 'Draft'"
+      (click)="applyStatus('Draft')"
+    >
+      Rascunho · {{ draftCount() }}
+    </button>
+    <button
+      type="button"
+      class="proposals-tab"
+      [class.proposals-tab--active]="filters.controls.status.value === 'Rejected'"
+      (click)="applyStatus('Rejected')"
+    >
+      Rejeitadas · {{ rejectedCount() }}
+    </button>
+  </nav>
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="!visibleRows().length"
+    [errorMessage]="errorMessage()"
+    [totalItems]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    [sortBy]="sortBy()"
+    [sortDir]="sortDir()"
+    emptyTitle="Nenhuma proposta encontrada"
+    emptyMessage="Crie uma proposta a partir de uma oportunidade ou de uma estimativa aprovada."
+    (pageChange)="changePage($event)"
+    (sortChange)="changeSort($event)"
+  >
+    <form filters class="proposals-filters" [formGroup]="filters" (ngSubmit)="applyFilters()">
+      <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+        <app-text-field
+          class="proposals-search"
+          controlId="proposal-query"
+          label="Buscar propostas"
+          placeholder="Código, proposta, oportunidade, cliente, responsável, status ou notas"
+          formControlName="query"
+        />
+      </app-filter-bar>
+      <details class="proposals-advanced">
+        <summary>Filtros avançados</summary>
+        <div class="proposals-advanced__grid">
+          <app-select-field
+            class="proposals-field"
+            controlId="proposal-status"
+            label="Status"
+            emptyLabel="Todos"
+            [options]="statusOptions"
+            formControlName="status"
+          />
+          <app-opportunity-select
+            class="proposals-field"
+            formControlName="opportunityId"
+            label="Oportunidade"
+            emptyLabel="Todas"
+          />
+          <app-select-field
+            class="proposals-field"
+            controlId="proposal-owner"
+            label="Responsável"
+            emptyLabel="Todos"
+            [options]="ownerSelectOptions()"
+            formControlName="ownerId"
+          />
+          <app-date-field
+            controlId="proposal-valid-from"
+            label="Válida a partir de"
+            formControlName="validUntilFrom"
+          />
+          <app-date-field
+            controlId="proposal-valid-to"
+            label="Válida até"
+            formControlName="validUntilTo"
+          />
+          <app-date-field
+            controlId="proposal-sent-from"
+            label="Enviada a partir de"
+            formControlName="sentAtFrom"
+          />
+          <app-date-field
+            controlId="proposal-sent-to"
+            label="Enviada até"
+            formControlName="sentAtTo"
+          />
+          <app-text-field
+            controlId="proposal-total-from"
+            label="Valor mínimo"
+            type="number"
+            [min]="0"
+            formControlName="totalFrom"
+          />
+          <app-text-field
+            controlId="proposal-total-to"
+            label="Valor máximo"
+            type="number"
+            [min]="0"
+            formControlName="totalTo"
+          />
+        </div>
+        <small>Busca e filtros avançados refinam os dados carregados na página atual.</small>
+      </details>
+    </form>
+
+    <table table>
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th
+            app-sortable-header
+            column="createdAt"
+            [sortBy]="sortBy()"
+            [sortDir]="sortDir()"
+            (sortChange)="changeSort($event)"
+          >
+            Proposta
+          </th>
+          <th>Status</th>
+          <th>Próxima ação</th>
+          <th>Total</th>
+          <th>Responsável</th>
+          <th>Enviada</th>
+          <th>Válida até</th>
+          <th class="proposals-list__action-heading"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (proposal of visibleRows(); track proposal.id) {
+          <tr>
+            <td class="proposals-list__code">{{ code(proposal) }}</td>
+            <td>
+              <a class="proposals-list__proposal" [routerLink]="['/app/proposals', proposal.id]">
+                <strong>{{ title(proposal) }}</strong>
+                <span>{{ subtitle(proposal) }}</span>
+              </a>
+            </td>
+            <td class="proposals-list__status">
+              <!--
+                O status que vale hoje, e não o gravado: uma proposta cuja validade passou
+                continua `Sent` na coluna, e mostrar isso diria "aguardando resposta" sobre um
+                documento que já não vale.
+              -->
+              <app-proposal-status-badge [status]="effectiveStatus(proposal)" />
+            </td>
+            <td class="proposals-list__next">{{ nextAction(proposal) }}</td>
+            <td class="proposals-list__money">
+              {{ proposal.finalPrice ?? proposal.total ?? 0 | money: proposal.currency }}
+            </td>
+            <td class="proposals-list__owner-cell">
+              <app-owner-avatar
+                [ownerId]="ownerId(proposal)"
+                [label]="ownerLabel(proposal)"
+                [email]="ownerEmail(proposal)"
+                [roles]="ownerRoles(proposal)"
+              />
+            </td>
+            <td class="proposals-list__date">{{ proposal.sentAt | relativeDate }}</td>
+            <td class="proposals-list__date">{{ proposal.validUntil | dateValue }}</td>
+            <td class="proposals-list__action-cell">
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/proposals', proposal.id]"
+                [ariaLabel]="'Abrir proposta ' + title(proposal)"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

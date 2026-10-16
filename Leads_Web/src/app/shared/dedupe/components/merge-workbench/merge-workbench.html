@@ -1,0 +1,180 @@
+@if (open()) {
+  <div class="workbench" appOverlayHost (dismissed)="cancel()">
+    <section class="workbench__panel" role="dialog" aria-modal="true" aria-label="Comparar e unificar registros">
+      <header>
+        <div>
+          <p>Operação sem desfazer</p>
+          <h2>Unificar {{ entityLabel() }}</h2>
+        </div>
+        <button type="button" class="ui-button ui-button--ghost" (click)="cancel()">Fechar</button>
+      </header>
+
+      @if (staleWarning()) {
+        <p class="workbench__stale" role="alert">
+          Um dos registros mudou depois que você abriu esta comparação. O impacto foi recarregado —
+          confira de novo antes de confirmar.
+        </p>
+      }
+
+      @if (loadingPreview()) {
+        <p class="workbench__state">Calculando o impacto...</p>
+      } @else if (!preview()) {
+        <p class="workbench__state">Sem impacto calculado.</p>
+      } @else if (preview(); as impact) {
+        <!-- Quem sobrevive é a decisão irreversível da operação, e por isso fica no topo,
+             nomeada, com a inversão ao lado. Descobrir depois que o bom era o outro custa o
+             histórico de um dos dois. -->
+        <div class="workbench__sides">
+          <div class="workbench__side workbench__side--winner">
+            <span>Sobrevive</span>
+            <strong>{{ impact.winnerLabel }}</strong>
+          </div>
+
+          <button
+            type="button"
+            class="ui-button ui-button--secondary"
+            [disabled]="merging()"
+            (click)="swap()"
+          >
+            Inverter
+          </button>
+
+          <div class="workbench__side workbench__side--loser">
+            <span>Sai de circulação</span>
+            <strong>{{ impact.loserLabel }}</strong>
+          </div>
+        </div>
+
+        @if (swapped()) {
+          <p class="workbench__hint">
+            Você inverteu: o registro aberto é o que sai de circulação.
+          </p>
+        }
+
+        @if (impact.blockers.length) {
+          <ul class="workbench__blockers" role="alert">
+            @for (blocker of impact.blockers; track blocker) {
+              <li>{{ blocker }}</li>
+            }
+          </ul>
+        }
+
+        <table class="workbench__fields">
+          <caption>
+            Escolha o que fica em cada campo. O resultado vem da API, não de uma estimativa da
+            tela.
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Campo</th>
+              <th scope="col">Sobrevive</th>
+              <th scope="col">Sai</th>
+              <th scope="col">Fica com</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (field of impact.fields; track field.field) {
+              <tr [class.workbench__row--changing]="field.wouldChangeWinner">
+                <th scope="row">
+                  {{ fieldLabel(field.field) }}
+                  @if (field.wouldChangeWinner) {
+                    <small>substitui</small>
+                  }
+                </th>
+                <td>{{ field.winnerValue || '—' }}</td>
+                <td>{{ field.loserValue || '—' }}</td>
+                <td>
+                  <div
+                    class="workbench__choice"
+                    role="radiogroup"
+                    [attr.aria-label]="'Valor de ' + fieldLabel(field.field)"
+                  >
+                    <label>
+                      <input
+                        type="radio"
+                        [name]="'strategy-' + field.field"
+                        [checked]="strategyOf(field.field) === 'preferNonEmpty'"
+                        (change)="chooseStrategy(field.field, 'preferNonEmpty')"
+                      />
+                      Primeiro preenchido
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        [name]="'strategy-' + field.field"
+                        [checked]="strategyOf(field.field) === 'winner'"
+                        (change)="chooseStrategy(field.field, 'winner')"
+                      />
+                      Do que sobrevive
+                    </label>
+                    <label>
+                      <input
+                        type="radio"
+                        [name]="'strategy-' + field.field"
+                        [checked]="strategyOf(field.field) === 'loser'"
+                        (change)="chooseStrategy(field.field, 'loser')"
+                      />
+                      Do que sai
+                    </label>
+                    <strong>{{ field.resultingValue || '—' }}</strong>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <!-- O tamanho do que muda de dono é o que dimensiona a confirmação. -->
+        <p class="workbench__impact">
+          @if (relationships().length) {
+            Passam para o registro que sobrevive:
+            @for (item of relationships(); track item.kind; let last = $last) {
+              {{ item.count }} {{ item.kind }}{{ last ? '.' : ', ' }}
+            }
+          } @else {
+            Nenhum registro relacionado muda de dono.
+          }
+        </p>
+
+        <p class="workbench__audit">
+          A operação fica registrada na auditoria: quem executou, quando, e o que mudou em cada
+          campo.
+        </p>
+
+        @if (errorMessage()) {
+          <p class="workbench__error" role="alert">{{ errorMessage() }}</p>
+        }
+
+        @if (!canMerge()) {
+          <p class="workbench__hint">
+            Seu perfil consulta duplicidades, mas não executa a unificação.
+          </p>
+        } @else if (!impact.canMerge) {
+          <p class="workbench__error" role="alert">
+            Esta unificação não pode ser executada. Resolva o impedimento acima antes de tentar de
+            novo.
+          </p>
+        } @else {
+          <label class="workbench__confirmation">
+            <span>Digite MERGE para confirmar</span>
+            <input type="text" [value]="confirmation()" (input)="updateConfirmation($event)" />
+          </label>
+        }
+      }
+
+      <footer>
+        <button type="button" class="ui-button ui-button--secondary" (click)="cancel()">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="ui-button ui-button--danger"
+          [disabled]="!canConfirm()"
+          (click)="execute()"
+        >
+          {{ merging() ? 'Unificando...' : 'Unificar registros' }}
+        </button>
+      </footer>
+    </section>
+  </div>
+}

@@ -1,0 +1,53 @@
+<form class="rate-form" [formGroup]="form" (ngSubmit)="submit()">
+  <app-form-error-summary title="Não foi possível salvar" [errors]="apiErrors" />
+
+  <section class="rate-form__hero">
+    <div>
+      <span>Cargo</span>
+      <h2>Papel técnico comercializável</h2>
+      <p>
+        Defina o papel que será usado em estimativas, snapshots de custo e composição de ofertas
+        consultivas.
+      </p>
+    </div>
+    <div class="rate-form__preview">
+      <strong>{{ form.controls.name.value || 'Nome do papel' }}</strong>
+      <span>{{ form.controls.level.value || 'Nível opcional' }}</span>
+    </div>
+  </section>
+
+  <div class="rate-form__grid">
+    <app-text-field
+      controlId="name"
+      label="Nome"
+      placeholder="Desenvolvedor .NET"
+      formControlName="name"
+    />
+
+    <app-select-field
+      controlId="level"
+      label="Nível"
+      emptyLabel="Sem nível definido"
+      [options]="seniorityOptions"
+      formControlName="level"
+    />
+
+    <app-textarea-field
+      class="rate-form__full"
+      controlId="description"
+      label="Descrição operacional"
+      [rows]="5"
+      placeholder="Responsabilidades, escopo esperado e contexto de uso em estimativas."
+      formControlName="description"
+    />
+  </div>
+
+  <footer class="rate-form__actions">
+    <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+      Cancelar
+    </button>
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving">
+      {{ saving ? 'Salvando...' : 'Salvar papel' }}
+    </button>
+  </footer>
+</form>

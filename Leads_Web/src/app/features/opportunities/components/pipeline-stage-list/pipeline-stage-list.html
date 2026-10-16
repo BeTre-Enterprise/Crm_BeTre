@@ -1,0 +1,70 @@
+<section class="stage-list">
+  <!-- O seletor de etapa é a navegação inteira desta visão: uma linha rolável de botões,
+       alcançável com o polegar e com o teclado virtual, sem depender de arrastar. -->
+  <nav class="stage-list__tabs" role="tablist" aria-label="Etapas do pipeline">
+    @for (column of sortedColumns(); track column.stageId) {
+      <button
+        type="button"
+        role="tab"
+        class="stage-list__tab"
+        [class.stage-list__tab--active]="isSelected(column)"
+        [attr.aria-selected]="isSelected(column)"
+        [attr.tabindex]="isSelected(column) ? 0 : -1"
+        (click)="stageSelected.emit(column.stageId ?? '')"
+      >
+        {{ column.stageName || 'Sem etapa' }}
+        <span class="stage-list__tab-count">{{ totalOf(column) }}</span>
+      </button>
+    }
+  </nav>
+
+  @if (selectedColumn; as column) {
+    <!-- As métricas da etapa continuam visíveis: elas são a razão de olhar o pipeline, e
+         some-las no celular deixaria a visão bonita e inútil. -->
+    <dl class="stage-list__metrics">
+      <div>
+        <dt>Nesta etapa</dt>
+        <dd>{{ totalOf(column) }}</dd>
+      </div>
+      <div>
+        <dt>Valor</dt>
+        <dd><app-money-value [value]="column.metrics?.expectedValueTotal"></app-money-value></dd>
+      </div>
+      <div>
+        <dt>Ponderado</dt>
+        <dd><app-money-value [value]="column.metrics?.weightedValueTotal"></app-money-value></dd>
+      </div>
+      <div>
+        <dt>Parados</dt>
+        <dd>{{ column.metrics?.stalledCount ?? 0 }}</dd>
+      </div>
+    </dl>
+
+    @if (items().length) {
+      <ul class="stage-list__cards">
+        @for (item of items(); track item.id) {
+          <li>
+            <app-opportunity-board-card
+              [item]="item"
+              [canMove]="canMove"
+              (moveRequested)="
+                moveRequested.emit({ item: $event, currentStageId: $event.stageId || null })
+              "
+            ></app-opportunity-board-card>
+          </li>
+        }
+      </ul>
+
+      @if (hiddenCount() > 0) {
+        <p class="stage-list__more">
+          + {{ hiddenCount() }} nesta etapa. Refine os filtros para alcançá-los.
+        </p>
+      }
+    } @else {
+      <app-empty-state
+        title="Sem oportunidades"
+        message="Nenhuma oportunidade nesta etapa com os filtros atuais."
+      ></app-empty-state>
+    }
+  }
+</section>

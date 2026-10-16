@@ -1,0 +1,48 @@
+<section class="current-rate">
+  <div class="current-rate__heading">
+    <div>
+      <span>Consulta operacional</span>
+      <h2>Preço vigente</h2>
+    </div>
+    <p>Valide rapidamente qual valor por hora será usado em estimates para um papel e data.</p>
+  </div>
+
+  <form class="current-rate__form" [formGroup]="form" (ngSubmit)="search()">
+    <app-labor-role-select
+      [value]="form.controls.laborRoleId.value"
+      emptyLabel="Selecione o papel"
+      (valueChange)="roleChanged($event)"
+    />
+    <app-date-field
+      controlId="referenceDate"
+      label="Data de referência"
+      formControlName="referenceDate"
+    />
+    <app-text-field controlId="currency" label="Moeda" [maxLength]="3" formControlName="currency" />
+    <button class="ui-button ui-button--primary" type="submit" [disabled]="loading()">
+      {{ loading() ? 'Consultando...' : 'Consultar' }}
+    </button>
+  </form>
+
+  @if (currentRate(); as rate) {
+    <div class="current-rate__result">
+      <div>
+        <span>Preço vigente</span>
+        <app-money-value [value]="rate.hourlyRate" [currency]="rate.currency" />
+      </div>
+      <div>
+        <span>Papel</span>
+        <strong>{{ rate.laborRoleName || rate.laborRoleId }}</strong>
+      </div>
+      <div>
+        <span>Vigência</span>
+        <strong>
+          {{ rate.validFrom | dateValue }} -
+          {{ rate.validTo ? (rate.validTo | dateValue) : 'sem fim' }}
+        </strong>
+      </div>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="current-rate__empty" role="status">{{ errorMessage() }}</div>
+  }
+</section>

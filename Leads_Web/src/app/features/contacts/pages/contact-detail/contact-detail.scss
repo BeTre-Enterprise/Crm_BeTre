@@ -1,0 +1,281 @@
+.contact-detail {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-5);
+}
+
+.contact-detail__hero {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 0 0, var(--color-brand-haze-strong), transparent 280px),
+    var(--color-surface-elev);
+  box-shadow: 0 22px 64px var(--color-border);
+  padding: var(--space-6);
+}
+
+/**
+ * As quatro perguntas da primeira tela.
+ *
+ * Quem cuida, quanto está em jogo, quando falaram com a pessoa e o que está marcado.
+ */
+.contact-detail__signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
+.contact-detail__signals div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.contact-detail__signals dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.contact-detail__signals dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.contact-detail__signals small {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.contact-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-4);
+}
+
+.contact-detail__panel {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.contact-detail__panel h2 {
+  margin-top: 0;
+  color: var(--color-text-strong);
+}
+
+.contact-detail__panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.contact-detail__panel-header h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-detail__panel-header p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.contact-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.contact-detail__facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.contact-detail__facts dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-detail__facts small {
+  color: var(--color-warning-text);
+}
+
+.contact-detail__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contact-detail__list li {
+  display: grid;
+  gap: 0.1rem;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.contact-detail__list small {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.contact-detail__cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-3);
+}
+
+.contact-detail__card {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.contact-detail__card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.contact-detail__card p,
+.contact-detail__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.contact-detail__card small {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.contact-detail__subtitle {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.contact-detail__see-all {
+  display: inline-block;
+  margin-top: var(--space-3);
+  color: var(--color-brand-text);
+}
+
+.contact-detail__notes {
+  margin: var(--space-3) 0 0;
+  color: var(--color-text-muted);
+}
+
+.contact-detail__history {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+}
+
+/** Ações destrutivas atrás de um menu: elas não competem com "Editar". */
+.contact-detail__more {
+  position: relative;
+}
+
+.contact-detail__menu {
+  position: absolute;
+  right: 0;
+  z-index: var(--z-overlay);
+  min-width: 14rem;
+  margin-top: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev-2);
+  box-shadow: var(--shadow-md);
+}
+
+.contact-detail__menu-item {
+  width: 100%;
+  padding: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.contact-detail__menu-item:hover,
+.contact-detail__menu-item:focus-visible {
+  background: var(--color-surface-hover);
+}
+
+.contact-detail__menu-item--danger {
+  color: var(--color-danger-text);
+}
+
+@media (max-width: 760px) {
+  .contact-detail {
+    gap: var(--space-4);
+  }
+
+  .contact-detail__hero,
+  .contact-detail__panel {
+    min-width: 0;
+    max-width: 100%;
+    border-radius: var(--radius-lg);
+    padding: var(--space-4);
+  }
+
+  .contact-detail__hero > *,
+  .contact-detail__panel > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .contact-detail__signals,
+  .contact-detail__cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contact-detail__hero :is(.ui-button, button, a),
+  .contact-detail__panel-header .ui-button {
+    width: 100%;
+  }
+
+  .contact-detail__panel-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+.contact-detail__relationship {
+  display: grid;
+  gap: var(--space-5);
+}

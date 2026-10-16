@@ -1,0 +1,118 @@
+.version-timeline {
+  display: grid;
+  gap: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  background: var(--color-surface);
+}
+
+header span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+header h2 {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+}
+
+header p {
+  margin: 0.4rem 0 0;
+  max-width: 60ch;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.version-timeline__list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+  A linha vertical liga os passos: a sequência é o conteúdo, e passos soltos numa lista
+  voltariam a parecer registros independentes — que é o problema que esta tela resolve.
+*/
+.version-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.version-step + .version-step .version-step__marker::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -1.4rem;
+  width: 2px;
+  height: 1.4rem;
+  transform: translateX(-50%);
+  background: var(--color-border);
+}
+
+.version-step__marker {
+  position: relative;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.35rem;
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.version-step--current .version-step__marker {
+  background: var(--color-brand);
+  box-shadow: 0 0 0 4px var(--color-brand-haze);
+}
+
+.version-step__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.version-step__current {
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.version-step__headline {
+  margin: 0.3rem 0 0;
+  color: var(--color-text-strong);
+  font-weight: 700;
+}
+
+.version-step__detail,
+.version-step__lineage {
+  margin: 0.2rem 0 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.version-step__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.version-step__meta span:first-child {
+  color: var(--color-text-strong);
+  font-weight: 800;
+}

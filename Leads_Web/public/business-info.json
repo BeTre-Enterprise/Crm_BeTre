@@ -1,0 +1,9 @@
+{
+  "name": "BeTre Tech",
+  "type": "Private CRM / B2B commercial software",
+  "officialDomain": "https://www.betre.com.br",
+  "application": "https://crm.betre.com.br",
+  "api": "https://api-crm.betre.com.br",
+  "purpose": "Commercial management for leads, companies, contacts, opportunities, proposals, estimates and activities.",
+  "access": "Private authenticated business application"
+}

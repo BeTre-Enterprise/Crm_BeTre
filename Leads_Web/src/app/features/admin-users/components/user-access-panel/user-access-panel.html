@@ -1,0 +1,48 @@
+<section class="user-access">
+  <header class="user-access__header">
+    <div>
+      <span>Acesso efetivo</span>
+      <h2>O que esta conta pode fazer</h2>
+    </div>
+    <p class="user-access__lead">
+      O papel é o cargo; a <strong>capability</strong> é a ação. Cada papel concede um conjunto de
+      capabilities, e é a capability — não o papel — que a API verifica a cada chamada. Mudar o
+      papel muda esta lista.
+    </p>
+  </header>
+
+  <div class="user-access__roles">
+    @for (role of access().user.roles; track role) {
+      <span class="user-access__role">{{ roleLabel(role) }}</span>
+    } @empty {
+      <span class="user-access__role user-access__role--none">Nenhum papel atribuído</span>
+    }
+    <span class="user-access__count">{{ total() }} ações concedidas</span>
+  </div>
+
+  @if (groups().length === 0) {
+    <p class="user-access__empty">
+      Sem papéis, a conta autentica mas não alcança nenhuma tela do CRM. Atribua ao menos um papel
+      para liberar o acesso.
+    </p>
+  } @else {
+    <div class="user-access__groups">
+      @for (group of groups(); track group.label) {
+        <article class="user-access__group">
+          <h3>{{ group.label }}</h3>
+          <ul>
+            @for (capability of group.capabilities; track capability) {
+              <li>
+                <span class="user-access__action">{{ capabilityLabel(capability) }}</span>
+                @if (scopeFor(capability); as scope) {
+                  <span class="user-access__scope">{{ scope }}</span>
+                }
+                <code>{{ capability }}</code>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  }
+</section>

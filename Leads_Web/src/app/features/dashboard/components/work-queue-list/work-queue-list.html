@@ -1,0 +1,34 @@
+<ol class="work-queue" aria-label="Fila de trabalho priorizada">
+  @for (item of items; track item.id) {
+    <li class="work-queue__item">
+      <div class="work-queue__lead">
+        <app-status-pill
+          [label]="severityLabel(item.severity)"
+          [tone]="severityTone(item.severity)"
+        />
+        <span class="work-queue__type">{{ typeLabel(item) }}</span>
+      </div>
+
+      <div class="work-queue__copy">
+        <strong class="work-queue__title">{{ item.title }}</strong>
+        @if (contextLabel(item); as context) {
+          <span class="work-queue__context">{{ context }}</span>
+        }
+        <!--
+          O motivo vem escrito da API. É o que separa uma fila de uma lista: o usuário
+          entende por que o item está ali sem precisar abrir o registro.
+        -->
+        <p class="work-queue__reason">{{ item.reason }}</p>
+      </div>
+
+      <div class="work-queue__meta">
+        @if (agingLabel(item); as aging) {
+          <span class="work-queue__aging">{{ aging }}</span>
+        }
+        <a class="ui-button ui-button--secondary" [routerLink]="actionLink(item)">
+          {{ actionLabel(item) }}
+        </a>
+      </div>
+    </li>
+  }
+</ol>

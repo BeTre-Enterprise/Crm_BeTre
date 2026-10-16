@@ -1,0 +1,49 @@
+<div class="filter-bar" data-tour="page-filters">
+  <div class="filter-bar__fields">
+    <ng-content></ng-content>
+  </div>
+
+  <div class="filter-bar__actions">
+    <button
+      type="button"
+      class="ui-button ui-button--secondary"
+      aria-label="Limpar filtros"
+      (click)="clear()"
+    >
+      Limpar
+    </button>
+    <button
+      type="button"
+      class="ui-button ui-button--primary"
+      aria-label="Aplicar filtros"
+      (click)="submit()"
+    >
+      Buscar
+    </button>
+  </div>
+
+  @if (hasAdvanced()) {
+    <div class="filter-bar__advanced">
+      <button
+        type="button"
+        class="filter-bar__advanced-toggle"
+        [attr.aria-expanded]="advancedExpanded()"
+        aria-controls="filter-bar-advanced"
+        (click)="toggleAdvanced()"
+      >
+        <span aria-hidden="true">{{ advancedExpanded() ? '▾' : '▸' }}</span>
+        {{ advancedLabel() }}
+        @if (activeAdvancedCount() > 0) {
+          <span class="filter-bar__advanced-count">
+            {{ activeAdvancedCount() }}
+            <span class="filter-bar__sr-only">filtro(s) avançado(s) ativo(s)</span>
+          </span>
+        }
+      </button>
+
+      <div id="filter-bar-advanced" class="filter-bar__fields" [hidden]="!advancedExpanded()">
+        <ng-content select="[advanced]"></ng-content>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,72 @@
+@if (open) {
+  <div class="proposal-dialog" role="presentation" appOverlayHost (dismissed)="close()">
+    <form
+      class="proposal-dialog__panel proposal-dialog__panel--reject"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="proposal-reason-title"
+      (ngSubmit)="confirm()"
+    >
+      <header>
+        <span>{{ eyebrow }}</span>
+        <h2 id="proposal-reason-title">{{ title }}</h2>
+        @if (description) {
+          <p>{{ description }}</p>
+        }
+      </header>
+
+      @if (impact.length) {
+        <ul class="proposal-dialog__impact">
+          @for (line of impact; track line) {
+            <li>{{ line }}</li>
+          }
+        </ul>
+      }
+
+      @if (blockers.length) {
+        <!--
+          A API recusou e disse por quê. Mostrar a lista é o que evita a tentativa seguinte
+          pela lateral — mudar o status na mão, apagar o anexo antes, pedir para o
+          administrador rodar um comando.
+        -->
+        <div class="proposal-dialog__blockers" role="alert">
+          <strong>Não é possível concluir:</strong>
+          <ul>
+            @for (blocker of blockers; track blocker) {
+              <li>{{ blocker }}</li>
+            }
+          </ul>
+          @if (blockersHint) {
+            <p>{{ blockersHint }}</p>
+          }
+        </div>
+      }
+
+      <app-textarea-field
+        controlId="proposal-reason-input"
+        name="reason"
+        [label]="label"
+        [rows]="4"
+        [required]="true"
+        [error]="missingReason() ? 'Informe o motivo.' : null"
+        [ngModel]="reason()"
+        (ngModelChange)="reason.set($event)"
+      />
+
+      <footer>
+        <button type="button" class="ui-button ui-button--secondary" (click)="close()">
+          Voltar
+        </button>
+        <button
+          type="submit"
+          class="ui-button"
+          [class.ui-button--primary]="tone === 'primary'"
+          [class.ui-button--danger]="tone === 'danger'"
+          [disabled]="pending"
+        >
+          {{ confirmText }}
+        </button>
+      </footer>
+    </form>
+  </div>
+}

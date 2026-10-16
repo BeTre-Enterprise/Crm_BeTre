@@ -1,0 +1,263 @@
+@use 'overlay';
+
+.palette-shell {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  /* Alinhada ao topo, e não centralizada: a paleta acompanha a caixa de busca de onde ela
+     nasceu, e centralizá-la faria a lista saltar para o meio da tela a cada abertura. */
+  align-content: start;
+  justify-items: center;
+  padding: clamp(var(--space-4), 8vh, var(--space-8)) var(--space-4) var(--space-4);
+}
+
+.palette__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: var(--color-overlay);
+  cursor: pointer;
+}
+
+.palette {
+  @include overlay.panel(var(--space-4));
+
+  position: relative;
+  display: grid;
+  width: min(40rem, 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elev);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+.palette__field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.palette__field-icon {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+}
+
+.palette__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+.palette__input:focus {
+  outline: none;
+}
+
+.palette__spinner {
+  flex: 0 0 auto;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid var(--color-border-strong);
+  border-top-color: var(--color-brand);
+  border-radius: 50%;
+  animation: palette-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .palette__spinner {
+    animation-duration: 2.4s;
+  }
+}
+
+@keyframes palette-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.palette__close {
+  flex: 0 0 auto;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.palette__close:hover {
+  border-color: var(--color-border-strong);
+  color: var(--color-text);
+}
+
+.palette__results {
+  display: grid;
+  gap: var(--space-2);
+  max-height: min(28rem, 60dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2);
+}
+
+.palette__hint,
+.palette__state,
+.palette__skipped {
+  margin: 0;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.palette__state--error {
+  color: var(--color-danger-text);
+}
+
+.palette__skipped {
+  border-top: 1px solid var(--color-border);
+  padding-bottom: var(--space-3);
+  font-size: 0.75rem;
+}
+
+.palette__hint kbd {
+  padding: 1px 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface-hover);
+  font-family: inherit;
+  font-size: 0.72rem;
+}
+
+.palette__group {
+  display: grid;
+  gap: 2px;
+}
+
+.palette__group-label {
+  margin: 0;
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 760;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.palette__hit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 2.6rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.palette__hit:hover {
+  background: var(--color-surface-hover);
+}
+
+/* O item ativo é o do teclado, e ele precisa ser visível sem depender só de cor: a barra
+   à esquerda sobrevive a daltonismo e a temas de alto contraste. */
+.palette__hit--active {
+  border-color: var(--color-brand-soft);
+  background: var(--color-brand-haze);
+  box-shadow: inset 3px 0 0 var(--color-brand);
+}
+
+.palette__hit-badge {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-hover);
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 700;
+}
+
+.palette__hit-body {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+
+.palette__hit-sub,
+.palette__hit-match {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette__hit-title {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.palette__hit-title > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.palette__hit-sub {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+}
+
+.palette__hit-match {
+  flex: 0 0 auto;
+  max-width: 40%;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+}
+
+/* Discreto de propósito: o destaque diz onde bateu, não pede atenção. */
+.palette__mark {
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  border-radius: 3px;
+}
+
+@media (max-width: 640px) {
+  .palette-shell {
+    padding: 0;
+  }
+
+  /* No celular a paleta ocupa a tela: uma caixa flutuante estreita com teclado virtual
+     aberto sobra três linhas de resultado. */
+  .palette {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .palette__results {
+    max-height: none;
+    padding-bottom: max(var(--space-4), calc(env(safe-area-inset-bottom, 0px) + var(--space-4)));
+  }
+}

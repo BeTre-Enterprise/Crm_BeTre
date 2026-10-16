@@ -1,0 +1,68 @@
+<section class="data-table-shell" [attr.aria-busy]="loading" data-tour="page-data">
+  <div class="data-table-shell__toolbar">
+    <ng-content select="[filters]"></ng-content>
+    <ng-content select="[actions]"></ng-content>
+  </div>
+
+  @if (loading) {
+    <div class="data-table-shell__skeleton" role="status">
+      <span class="data-table-shell__skeleton-label">Carregando registros</span>
+      @for (line of skeletonLines; track line) {
+        <app-skeleton height="2.25rem" />
+      }
+    </div>
+  } @else if (errorMessage) {
+    <app-error-state [message]="errorMessage"></app-error-state>
+  } @else if (empty && filtered) {
+    <app-empty-state [title]="noResultsTitle" [message]="noResultsMessage">
+      <div action>
+        <ng-content select="[no-results-actions]"></ng-content>
+      </div>
+    </app-empty-state>
+  } @else if (empty) {
+    <app-empty-state [title]="emptyTitle" [message]="emptyMessage">
+      <div action>
+        <ng-content select="[empty-actions]"></ng-content>
+      </div>
+    </app-empty-state>
+  } @else {
+    <div
+      class="data-table-shell__table"
+      role="region"
+      aria-label="Tabela de registros"
+      tabindex="0"
+    >
+      <ng-content select="[table]"></ng-content>
+    </div>
+  }
+
+  @if (!loading && !errorMessage && totalItems !== null) {
+    <footer class="data-table-shell__footer">
+      <span aria-live="polite">
+        {{ showingFrom }}-{{ showingTo }} de {{ totalItems }}
+      </span>
+
+      <nav class="data-table-shell__pager" aria-label="Paginação da listagem">
+        <button
+          type="button"
+          class="ui-button ui-button--secondary"
+          aria-label="Página anterior"
+          [disabled]="!canGoPrevious"
+          (click)="previousPage()"
+        >
+          Anterior
+        </button>
+        <span class="data-table-shell__page-indicator">Página {{ page }} de {{ totalPages }}</span>
+        <button
+          type="button"
+          class="ui-button ui-button--secondary"
+          aria-label="Próxima página"
+          [disabled]="!canGoNext"
+          (click)="nextPage()"
+        >
+          Próxima
+        </button>
+      </nav>
+    </footer>
+  }
+</section>

@@ -1,0 +1,9 @@
+.value {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.value--money {
+  color: var(--color-text-strong);
+  font-weight: 600;
+}

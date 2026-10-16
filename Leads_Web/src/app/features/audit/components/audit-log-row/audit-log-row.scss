@@ -1,0 +1,30 @@
+﻿:host {
+  display: contents;
+}
+
+.audit-action {
+  display: inline-flex;
+  width: fit-content;
+  border-radius: 999px;
+  padding: 0.2rem 0.55rem;
+}
+
+.audit-action[data-tone='danger'] {
+  background: var(--color-danger-muted);
+  color: var(--color-danger);
+}
+
+.audit-action[data-tone='warning'] {
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+}
+
+.audit-action[data-tone='success'] {
+  background: var(--color-success-muted);
+  color: var(--color-success);
+}
+
+.audit-action[data-tone='info'] {
+  background: var(--color-info-muted);
+  color: var(--color-info);
+}

@@ -1,0 +1,86 @@
+<form class="rate-card-form" [formGroup]="form" (ngSubmit)="submit()">
+  <app-form-error-summary title="Não foi possível salvar" [errors]="apiErrors" />
+
+  <section class="rate-card-form__hero">
+    <div>
+      <span>Tabela de preços</span>
+      <h2>Valor vigente por papel</h2>
+      <p>
+        Configure o valor por hora por papel técnico com vigência clara. O backend valida conflitos
+        e sobreposição de períodos.
+      </p>
+    </div>
+    <div class="rate-card-form__preview">
+      <span>Valor/hora</span>
+      <strong>{{
+        form.controls.hourlyRate.value || 0 | money: form.controls.currency.value
+      }}</strong>
+      <small
+        >{{ form.controls.validFrom.value || 'início' }} -
+        {{ form.controls.validTo.value || 'sem fim' }}</small
+      >
+    </div>
+  </section>
+
+  <div class="rate-card-form__grid">
+    <app-labor-role-select
+      [value]="form.controls.laborRoleId.value"
+      [includeInactive]="true"
+      [allowEmpty]="true"
+      emptyLabel="Selecione o papel"
+      (valueChange)="roleChanged($event)"
+    />
+    @if (fieldError('laborRoleId')) {
+      <app-inline-message
+        class="rate-card-form__role-error"
+        severity="danger"
+        [message]="fieldError('laborRoleId') ?? ''"
+      />
+    }
+
+    <app-form-field controlId="hourlyRate" label="Valor hora" [error]="fieldError('hourlyRate')">
+      <app-money-input
+        id="hourlyRate"
+        [currency]="form.controls.currency.value"
+        [minimum]="0.01"
+        formControlName="hourlyRate"
+        ariaLabel="Valor por hora"
+      />
+    </app-form-field>
+
+    <app-form-field controlId="currency" label="Moeda" [error]="fieldError('currency')">
+      <app-currency-select id="currency" formControlName="currency" />
+    </app-form-field>
+
+    <app-date-field
+      controlId="validFrom"
+      label="Vigente a partir de"
+      formControlName="validFrom"
+    />
+
+    <app-date-field
+      controlId="validTo"
+      label="Vigente até"
+      [error]="invalidPeriod() ? 'Data final deve ser maior ou igual a inicial.' : null"
+      formControlName="validTo"
+    />
+
+    <app-textarea-field
+      class="rate-card-form__full"
+      controlId="notes"
+      label="Notas"
+      [rows]="4"
+      placeholder="Contexto comercial, restrições de uso ou política aplicada."
+      formControlName="notes"
+    />
+  </div>
+
+  <footer class="rate-card-form__actions">
+    <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+      Cancelar
+    </button>
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving">
+      {{ saving ? 'Salvando...' : 'Salvar preço' }}
+    </button>
+  </footer>
+</form>

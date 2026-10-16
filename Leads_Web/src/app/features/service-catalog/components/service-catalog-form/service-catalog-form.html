@@ -1,0 +1,78 @@
+<form class="service-catalog-form" [formGroup]="form" (ngSubmit)="submit()">
+  <app-form-error-summary title="Não foi possível salvar" [errors]="apiErrors" />
+
+  <section class="service-catalog-form__hero">
+    <div>
+      <span>Catálogo BeTre</span>
+      <h2>Oferta consultiva reutilizável</h2>
+      <p>
+        Defina o serviço que poderá ser reaproveitado em propostas futuras, mantendo código,
+        categoria e unidade consistentes.
+      </p>
+    </div>
+    <div class="service-catalog-form__preview">
+      <strong>{{ form.controls.code.value || 'CÓDIGO' }}</strong>
+      <span>{{ form.controls.name.value || 'Nome do serviço' }}</span>
+    </div>
+  </section>
+
+  <div class="service-catalog-form__grid">
+    <app-text-field
+      controlId="code"
+      label="Código"
+      placeholder="DEV-SQUAD"
+      autocomplete="off"
+      formControlName="code"
+    />
+
+    <app-text-field
+      class="service-catalog-form__wide"
+      controlId="name"
+      label="Nome"
+      placeholder="Squad de desenvolvimento"
+      formControlName="name"
+    />
+
+    <app-select-field
+      controlId="category"
+      label="Categoria"
+      [emptyLabel]="null"
+      [options]="categoryOptions"
+      formControlName="category"
+    />
+
+    <app-select-field
+      controlId="defaultUnit"
+      label="Unidade padrão"
+      [emptyLabel]="null"
+      [options]="unitOptions"
+      formControlName="defaultUnit"
+    />
+
+    <app-text-field
+      class="service-catalog-form__wide"
+      controlId="tags"
+      label="Tags"
+      placeholder="api, bi, discovery"
+      formControlName="tags"
+    />
+
+    <app-textarea-field
+      class="service-catalog-form__full"
+      controlId="description"
+      label="Descrição"
+      [rows]="5"
+      placeholder="Explique o escopo comercial, entregáveis e contexto de uso deste serviço."
+      formControlName="description"
+    />
+  </div>
+
+  <footer class="service-catalog-form__actions">
+    <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+      Cancelar
+    </button>
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving">
+      {{ saving ? 'Salvando...' : 'Salvar serviço' }}
+    </button>
+  </footer>
+</form>

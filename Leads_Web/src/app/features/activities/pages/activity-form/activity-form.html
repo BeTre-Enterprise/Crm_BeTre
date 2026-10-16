@@ -1,0 +1,186 @@
+<section class="activity-form-page">
+  <app-page-header
+    eyebrow="Atividades"
+    [title]="isEdit ? 'Editar follow-up' : 'Criar follow-up'"
+    description="Registre próximas ações, prazos e vínculos comerciais sem depender de IDs manuais."
+  ></app-page-header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando atividade"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <form class="activity-form" [formGroup]="form" (ngSubmit)="save()">
+      <app-form-error-summary [errors]="formErrors()"></app-form-error-summary>
+
+      <section class="activity-form__panel">
+        <header class="activity-form__header">
+          <span>Planejamento</span>
+          <h2>Ação e prazo</h2>
+          <p>Defina o follow-up, o responsável e quando ele deve acontecer.</p>
+        </header>
+        <div class="activity-form__grid">
+          <app-select-field
+            controlId="activity-type-form"
+            label="Tipo"
+            [emptyLabel]="null"
+            [options]="typeOptions"
+            formControlName="type"
+          />
+          <app-text-field
+            controlId="activity-custom-label"
+            label="Rótulo (opcional)"
+            [maxLength]="60"
+            hint="Como o time chama este tipo. O filtro continua usando o tipo acima."
+            formControlName="customLabel"
+          />
+          <app-text-field
+            controlId="activity-subject"
+            label="Assunto"
+            [error]="fieldError('subject')"
+            formControlName="subject"
+          />
+          <app-select-field
+            controlId="activity-priority"
+            label="Prioridade"
+            [emptyLabel]="null"
+            [options]="priorityOptions"
+            formControlName="priority"
+          />
+          <app-owner-select
+            id="activity-owner-form"
+            label="Responsável"
+            emptyLabel="Sem responsável"
+            hint="Responsável pela execução do follow-up."
+            formControlName="ownerUserId"
+          ></app-owner-select>
+          <app-text-field
+            controlId="activity-due"
+            label="Agendada para"
+            type="datetime-local"
+            hint="Data e hora em que o follow-up deve aparecer na agenda."
+            [error]="fieldError('dueAt')"
+            formControlName="dueAt"
+          />
+          <app-text-field
+            controlId="activity-occurred"
+            label="Realizada em (opcional)"
+            type="datetime-local"
+            hint="Preencha quando a ação já tiver acontecido."
+            formControlName="occurredAt"
+          />
+
+          <app-checkbox-field
+            controlId="activity-all-day"
+            label="Dia inteiro"
+            hint="Quando marcado, a hora deixa de significar algo e a tela para de pedi-la."
+            formControlName="isAllDay"
+          />
+
+          <!--
+            Início e fim só aparecem quando há hora a definir. Um compromisso de dia inteiro
+            com campos de horário pediria um dado que o próprio registro diz não ter.
+          -->
+          @if (!isAllDay()) {
+            <app-text-field
+              controlId="activity-start"
+              label="Início (opcional)"
+              type="datetime-local"
+              formControlName="startAt"
+            />
+            <app-text-field
+              controlId="activity-end"
+              label="Fim (opcional)"
+              type="datetime-local"
+              [min]="form.controls.startAt.value || null"
+              hint="Precisa ser igual ou posterior ao início."
+              formControlName="endAt"
+            />
+          }
+        </div>
+      </section>
+
+      <section class="activity-form__panel">
+        <header class="activity-form__header">
+          <span>Repetição</span>
+          <h2>Recorrência</h2>
+          <p>
+            Regra simples: frequência, intervalo e data limite. A próxima ocorrência é criada quando
+            esta for concluída — não antes.
+          </p>
+        </header>
+        <div class="activity-form__grid">
+          <app-select-field
+            controlId="activity-recurrence"
+            label="Repete"
+            [emptyLabel]="null"
+            [options]="recurrenceOptions"
+            formControlName="recurrence"
+          />
+
+          @if (isRecurring()) {
+            <app-text-field
+              controlId="activity-recurrence-interval"
+              label="A cada"
+              type="number"
+              [min]="1"
+              [max]="52"
+              hint="Semanal com 2 é quinzenal."
+              formControlName="recurrenceInterval"
+            />
+            <app-text-field
+              controlId="activity-recurrence-until"
+              label="Até (opcional)"
+              type="datetime-local"
+              hint="Sem data limite, a série para depois de 500 ocorrências."
+              formControlName="recurrenceUntil"
+            />
+          }
+        </div>
+      </section>
+
+      <section class="activity-form__panel">
+        <header class="activity-form__header">
+          <span>Relacionamento</span>
+          <h2>Vínculos comerciais</h2>
+          @if (requiresContext()) {
+            <!--
+              Sem vínculo, este tipo não entra na história de ninguém: o evento de timeline
+              não tem a quem ser pendurado e a atividade some do 360.
+            -->
+            <p>
+              <strong>Obrigatório para este tipo.</strong> Informe ao menos um: lead, empresa,
+              contato ou oportunidade.
+            </p>
+          } @else {
+            <p>Associe somente os contextos necessários para esta atividade.</p>
+          }
+        </header>
+        <app-entity-link-picker
+          [initialValue]="initialLinks()"
+          formControlName="link"
+        ></app-entity-link-picker>
+      </section>
+
+      <section class="activity-form__panel">
+        <header class="activity-form__header">
+          <span>Registro</span>
+          <h2>Contexto do follow-up</h2>
+        </header>
+        <app-textarea-field
+          controlId="activity-body"
+          label="Observações"
+          [rows]="4"
+          formControlName="body"
+        />
+      </section>
+
+      <footer>
+        <a class="ui-button ui-button--secondary" routerLink="/app/activities">Cancelar</a>
+        <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar atividade' }}
+        </button>
+      </footer>
+    </form>
+  }
+</section>

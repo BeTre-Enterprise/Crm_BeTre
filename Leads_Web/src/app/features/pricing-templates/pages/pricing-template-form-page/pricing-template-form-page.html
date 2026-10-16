@@ -1,0 +1,19 @@
+<app-page-header
+  eyebrow="Templates de preço"
+  [title]="isEdit ? 'Editar template de preço' : 'Novo template de preço'"
+  description="Configure markup, desconto e ajuste como preset reutilizável para ofertas futuras."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando template..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  <app-pricing-template-form
+    [template]="template()"
+    [saving]="saving()"
+    [apiErrors]="formErrors()"
+    (submitted)="save($event)"
+    (cancelled)="cancel()"
+  />
+}

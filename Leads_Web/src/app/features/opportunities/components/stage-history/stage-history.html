@@ -1,0 +1,28 @@
+<section class="stage-history">
+  <header>
+    <h2>Histórico de etapas</h2>
+    <p>Movimentações mais recentes primeiro, com o tempo parado em cada etapa.</p>
+  </header>
+  @if (items.length === 0) {
+    <app-empty-state
+      title="Sem histórico"
+      message="As mudanças de etapa aparecerão aqui quando a oportunidade for movimentada."
+    ></app-empty-state>
+  } @else {
+    <ol>
+      @for (item of sorted(); track item.id) {
+        <li>
+          <div>
+            <strong>{{ item.fromStageName || 'Início' }}</strong
+            ><span>para</span><strong>{{ item.toStageName }}</strong>
+          </div>
+          <small>{{ item.changedAt | dateTime }} - {{ item.actorLabel }}</small>
+          <small>{{ dwellLabel(item.daysInStage) }}</small>
+          @if (item.reason) {
+            <p>{{ item.reason }}</p>
+          }
+        </li>
+      }
+    </ol>
+  }
+</section>

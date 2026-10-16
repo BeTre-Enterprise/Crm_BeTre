@@ -1,0 +1,333 @@
+<section class="lead-detail">
+  <!-- `!lead()`: a tela de carregamento é para quem ainda não tem o que ler. Recarregar um
+       lead já aberto — o que a conversão faz ao terminar — trocava a página inteira pelo
+       "Carregando" e, com ela, destruía o assistente e o painel de sucesso que acabara de
+       aparecer: a conversão gravava, mas quem converteu voltava a um formulário em branco,
+       sem os links para a empresa, o contato e a oportunidade recém-criados. -->
+  @if (loading() && !lead()) {
+    <app-loading-state message="Carregando lead"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else if (lead(); as current) {
+    <app-page-header
+      [eyebrow]="current.source || 'Lead'"
+      [title]="current.name || 'Lead sem nome'"
+      [description]="current.company || current.service || 'Contexto comercial'"
+    >
+      <div actions class="lead-detail__signals">
+        <app-lead-status-badge [status]="current.status"></app-lead-status-badge>
+        <app-lead-priority-badge [priority]="current.priority"></app-lead-priority-badge>
+        <app-lead-score-detail [leadId]="id" [score]="current.score ?? 0"></app-lead-score-detail>
+      </div>
+    </app-page-header>
+
+    <!-- O cabeçalho responde as perguntas que decidem o próximo passo, antes de qualquer
+         formulário: de quem é, de onde veio, há quanto tempo espera e o que está marcado. -->
+    <dl class="lead-detail__context-strip">
+      <div>
+        <dt>Responsável</dt>
+        <dd>{{ ownerLabel(current.ownerUserId) }}</dd>
+      </div>
+      <div>
+        <dt>Origem</dt>
+        <dd>{{ current.source || 'Não informada' }}</dd>
+      </div>
+      <div>
+        <dt>Idade</dt>
+        <dd>{{ ageLabel(current.createdAt) }}</dd>
+      </div>
+      <div>
+        <dt>Próxima ação</dt>
+        <dd>
+          @if (nextActivity(); as activity) {
+            <a [routerLink]="['/app/activities', activity.id]">
+              {{ activity.subject }}
+              @if (activity.dueAt) {
+                — {{ activity.dueAt | dateTime }}
+              }
+            </a>
+          } @else {
+            Nada agendado
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <app-lead-actions
+      [leadId]="id"
+      [status]="current.status"
+      (assign)="openAssign()"
+      (processed)="markProcessed()"
+      (discard)="showDiscard.set(true)"
+      (convert)="openConversion()"
+    ></app-lead-actions>
+
+    @if (!auth.can('leads.read-sensitive')) {
+      <section class="lead-detail__restricted">
+        Dados técnicos de origem, como IP e agente do navegador, não fazem parte do seu acesso.
+      </section>
+    }
+
+    <div class="lead-detail__grid">
+      <section class="lead-detail__panel lead-detail__panel--primary">
+        <h2>Dados principais</h2>
+        <dl>
+          <dt>E-mail</dt>
+          <dd>{{ current.email }}</dd>
+          <dt>Telefone</dt>
+          <dd>{{ current.phone || '-' }}</dd>
+          <dt>Empresa informada</dt>
+          <dd>{{ current.company || '-' }}</dd>
+          <dt>Assunto</dt>
+          <dd>{{ current.subject || '-' }}</dd>
+          <dt>Serviço</dt>
+          <dd>{{ current.service || '-' }}</dd>
+          <dt>Responsável</dt>
+          <dd>{{ ownerLabel(current.ownerUserId) }}</dd>
+          <dt>Criado em</dt>
+          <dd>{{ current.createdAt | dateTime }}</dd>
+          <dt>Atualizado em</dt>
+          <dd>{{ current.updatedAt ? (current.updatedAt | dateTime) : '-' }}</dd>
+        </dl>
+      </section>
+
+      <section class="lead-detail__panel lead-detail__panel--message">
+        <h2>Mensagem</h2>
+        <p>{{ current.message }}</p>
+      </section>
+
+      <!-- UTMs, captcha e IP não são o que se olha para decidir o próximo contato: são o
+           que se consulta quando alguém pergunta de onde veio. Abertos por padrão, empurram
+           a mensagem e os dados de contato para fora da primeira tela. -->
+      <details class="lead-detail__panel lead-detail__panel--foldable">
+        <summary><h2>Marketing e consentimento</h2></summary>
+        <dl>
+          <dt>Origem</dt>
+          <dd>{{ current.source || '-' }}</dd>
+          <dt>Idioma</dt>
+          <dd>{{ current.lang || '-' }}</dd>
+          <dt>UTM source</dt>
+          <dd>{{ current.utmSource || '-' }}</dd>
+          <dt>UTM medium</dt>
+          <dd>{{ current.utmMedium || '-' }}</dd>
+          <dt>UTM campaign</dt>
+          <dd>{{ current.utmCampaign || '-' }}</dd>
+          <dt>UTM term</dt>
+          <dd>{{ current.utmTerm || '-' }}</dd>
+          <dt>UTM content</dt>
+          <dd>{{ current.utmContent || '-' }}</dd>
+          <dt>Página</dt>
+          <dd>{{ current.pagePath || '-' }}</dd>
+          <dt>Referência</dt>
+          <dd>{{ current.pageReferrer || '-' }}</dd>
+          <dt>Consentimento</dt>
+          <dd>{{ current.consentAccepted ? 'Aceito' : 'Não informado' }}</dd>
+          <dt>Versão</dt>
+          <dd>{{ current.consentVersion || '-' }}</dd>
+          <dt>Data consentimento</dt>
+          <dd>
+            {{ current.consentTimestamp ? (current.consentTimestamp | dateTime) : '-' }}
+          </dd>
+        </dl>
+      </details>
+
+      <section class="lead-detail__panel lead-detail__panel--conversion">
+        <h2>Conversão</h2>
+        @if (
+          current.convertedCompanyId || current.convertedContactId || current.convertedOpportunityId
+        ) {
+          <dl>
+            <dt>Qualificado em</dt>
+            <dd>{{ current.qualifiedAt ? (current.qualifiedAt | dateTime) : '-' }}</dd>
+            <dt>Qualificado por</dt>
+            <dd>{{ current.qualifiedByUserId || '-' }}</dd>
+            <dt>Empresa gerada</dt>
+            <dd>
+              @if (current.convertedCompanyId) {
+                <a [routerLink]="['/app/companies', current.convertedCompanyId]">Abrir empresa</a>
+              } @else {
+                -
+              }
+            </dd>
+            <dt>Contato gerado</dt>
+            <dd>
+              @if (current.convertedContactId) {
+                <a [routerLink]="['/app/contacts', current.convertedContactId]">Abrir contato</a>
+              } @else {
+                -
+              }
+            </dd>
+            <dt>Oportunidade gerada</dt>
+            <dd>
+              @if (current.convertedOpportunityId) {
+                <a [routerLink]="['/app/opportunities', current.convertedOpportunityId]">
+                  Abrir oportunidade
+                </a>
+              } @else {
+                -
+              }
+            </dd>
+          </dl>
+        } @else {
+          <p class="lead-detail__muted">
+            Lead ainda não virou empresa, contato e oportunidade. Use a ação de conversão para criar
+            os registros.
+          </p>
+        }
+      </section>
+
+      <details class="lead-detail__panel lead-detail__panel--foldable lead-detail__panel--compact">
+        <summary><h2>Validação de captura</h2></summary>
+        <dl>
+          <dt>Captcha</dt>
+          <dd>{{ current.captchaProvider || '-' }}</dd>
+          <dt>Score captcha</dt>
+          <dd>{{ current.captchaScore ?? '-' }}</dd>
+          <dt>Score spam</dt>
+          <dd>{{ current.spamScore ?? '-' }}</dd>
+          <dt>Motivo descarte</dt>
+          <dd>{{ current.discardReason || '-' }}</dd>
+        </dl>
+      </details>
+
+      @if (auth.can('leads.read-sensitive')) {
+        <details
+          class="lead-detail__panel lead-detail__panel--foldable lead-detail__panel--compact"
+        >
+          <summary><h2>Dados sensíveis</h2></summary>
+          <dl>
+            <dt>IP</dt>
+            <dd>{{ current.clientIp || '-' }}</dd>
+            <dt>Agente</dt>
+            <dd>{{ current.clientUserAgent || '-' }}</dd>
+          </dl>
+        </details>
+      }
+    </div>
+
+    <!-- Só aparece quando há o que mostrar: um painel "Sem duplicados" em toda tela é
+         ruído que ensina a não olhar para a área onde o aviso vai aparecer. -->
+    @if (duplicates().length) {
+      <app-duplicate-candidates-list
+        entityType="Lead"
+        [candidates]="duplicates()"
+        [loading]="duplicatesLoading()"
+        [canMerge]="auth.can('leads.merge')"
+        (mergeRequested)="requestMerge($event)"
+      ></app-duplicate-candidates-list>
+    }
+
+    <div class="lead-detail__context">
+      <app-entity-timeline-panel [context]="entityContext()"></app-entity-timeline-panel>
+      <app-entity-notes-panel [context]="entityContext()"></app-entity-notes-panel>
+      <app-entity-attachments-panel [context]="entityContext()"></app-entity-attachments-panel>
+    </div>
+
+    @if (showAssign()) {
+      <section
+        class="lead-detail__modal"
+        role="presentation"
+        appOverlayHost
+        (dismissed)="showAssign.set(false)"
+      >
+        <form
+          class="lead-detail__dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="assign-owner-title"
+          [formGroup]="assignForm"
+          (ngSubmit)="assignOwner()"
+        >
+          <h2 id="assign-owner-title">Atribuir responsável</h2>
+          <app-owner-select
+            id="assign-owner-id"
+            label="Responsável"
+            [includeEmpty]="false"
+            hint="Escolha o usuário responsável pelo lead."
+            formControlName="ownerUserId"
+          ></app-owner-select>
+          @if (assignForm.controls.ownerUserId.touched && assignForm.controls.ownerUserId.invalid) {
+            <app-inline-message
+              severity="danger"
+              message="Selecione um responsável para atribuir o lead."
+            />
+          }
+          <footer>
+            <button
+              type="button"
+              class="ui-button ui-button--secondary"
+              (click)="showAssign.set(false)"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="ui-button ui-button--primary">Atribuir</button>
+          </footer>
+        </form>
+      </section>
+    }
+
+    @if (showDiscard()) {
+      <section
+        class="lead-detail__modal"
+        role="presentation"
+        appOverlayHost
+        (dismissed)="showDiscard.set(false)"
+      >
+        <form
+          class="lead-detail__dialog"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="discard-lead-title"
+          [formGroup]="discardForm"
+          (ngSubmit)="discard()"
+        >
+          <h2 id="discard-lead-title">Descartar lead</h2>
+          <app-select-field
+            controlId="discard-reason-id"
+            label="Motivo"
+            [options]="discardReasonOptions()"
+            [error]="
+              discardForm.controls.disqualificationReasonId.touched &&
+              discardForm.controls.disqualificationReasonId.invalid
+                ? 'Escolha o motivo do descarte.'
+                : null
+            "
+            formControlName="disqualificationReasonId"
+          />
+          <app-textarea-field
+            controlId="discard-reason"
+            label="Detalhe (opcional)"
+            placeholder="O que o motivo escolhido não explica sozinho."
+            formControlName="reason"
+          />
+          <footer>
+            <button
+              type="button"
+              class="ui-button ui-button--secondary"
+              (click)="showDiscard.set(false)"
+            >
+              Cancelar
+            </button>
+            <button type="submit" class="ui-button ui-button--danger">Descartar</button>
+          </footer>
+        </form>
+      </section>
+    }
+
+    <app-lead-conversion-wizard
+      [open]="showWizard()"
+      [lead]="current"
+      (closed)="showWizard.set(false)"
+      (converted)="onConverted($event)"
+    ></app-lead-conversion-wizard>
+
+    <app-merge-workbench
+      entityType="Lead"
+      [currentId]="id"
+      [candidate]="mergeCandidate()"
+      [canMerge]="auth.can('leads.merge')"
+      (cancelled)="mergeCandidate.set(null)"
+      (merged)="onMerged()"
+    ></app-merge-workbench>
+  }
+</section>

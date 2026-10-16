@@ -1,0 +1,117 @@
+.kpi-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  min-height: 7rem;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent 45%), var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-brand-text);
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  text-decoration: none;
+  transition:
+    background 0.12s ease,
+    border-color 0.12s ease,
+    transform 0.12s ease;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 82% 12%, currentColor, transparent 36%);
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+a.kpi-card:hover {
+  border-color: var(--color-brand-border-strong);
+  background:
+    linear-gradient(180deg, var(--color-brand-haze-soft), transparent 52%), var(--color-surface);
+  transform: translateY(-1px);
+}
+
+.kpi-card__label {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.kpi-card__value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.4vw, 1.95rem);
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  margin: var(--space-1) 0;
+}
+
+.kpi-card__trend {
+  color: currentColor;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+
+.kpi-card__desc {
+  align-self: end;
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
+.kpi-card__chart {
+  align-self: end;
+  height: 2.5rem;
+  margin: 0 calc(-1 * var(--space-4)) calc(-1 * var(--space-3));
+  color: currentColor;
+}
+
+.kpi-card__chart svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kpi-spark-area {
+  fill: currentColor;
+  fill-opacity: 0.16;
+  stroke: none;
+}
+
+.kpi-card--danger {
+  border-color: var(--color-danger-border);
+  background:
+    linear-gradient(180deg, var(--color-danger-haze), transparent 56%), var(--color-surface);
+  color: var(--color-danger);
+}
+
+.kpi-card--warning {
+  border-color: var(--color-warning-border);
+  background:
+    linear-gradient(180deg, var(--color-warning-haze), transparent 56%), var(--color-surface);
+  color: var(--color-warning);
+}
+
+.kpi-card--success {
+  border-color: var(--color-success-border);
+  background:
+    linear-gradient(180deg, var(--color-success-haze), transparent 56%), var(--color-surface);
+  color: var(--color-success);
+}
+
+.kpi-card--info {
+  border-color: var(--color-info-border);
+  background:
+    linear-gradient(180deg, var(--color-info-haze), transparent 56%), var(--color-surface);
+  color: var(--color-info);
+}

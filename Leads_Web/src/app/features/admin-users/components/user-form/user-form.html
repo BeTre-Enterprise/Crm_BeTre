@@ -1,0 +1,88 @@
+<form class="user-form" [formGroup]="form" (ngSubmit)="submit()">
+  <app-form-error-summary title="Não foi possível salvar" [errors]="apiErrors" />
+
+  <app-form-error-summary title="Revise os campos antes de salvar" [errors]="validationSummary()" />
+
+  <section class="user-form__hero">
+    <div>
+      <span>Admin</span>
+      <h2>{{ createMode ? 'Convidar para o CRM' : 'Editar acesso' }}</h2>
+      <p>
+        {{
+          createMode
+            ? 'A pessoa recebe um link de uso único para definir a própria senha. Nenhuma senha é escolhida, vista ou enviada por aqui.'
+            : 'Identidade, e-mail e papéis de acesso ao CRM operacional.'
+        }}
+      </p>
+    </div>
+    <div class="user-form__preview">
+      <strong>{{ form.controls.name.value || 'Nome do usuário' }}</strong>
+      <span>{{ form.controls.email.value || 'email@betre.com.br' }}</span>
+    </div>
+  </section>
+
+  <div class="user-form__grid">
+    <app-text-field controlId="name" label="Nome" autocomplete="name" formControlName="name" />
+
+    <app-text-field
+      controlId="email"
+      label="E-mail"
+      type="email"
+      autocomplete="email"
+      formControlName="email"
+    />
+
+    @if (createMode) {
+      <app-text-field
+        controlId="confirmEmail"
+        label="Confirmar e-mail"
+        type="email"
+        autocomplete="off"
+        formControlName="confirmEmail"
+        [error]="confirmEmailMismatch() ? 'Os e-mails precisam ser iguais.' : null"
+      />
+    }
+
+    <fieldset class="roles-field roles-field--full">
+      <legend>Papéis</legend>
+      <p>
+        Selecione ao menos um papel. O papel não é a permissão: ele concede um conjunto de
+        capabilities — as ações que a pessoa pode executar — e é isso que a API verifica a cada
+        chamada. O acesso efetivo aparece na tela do usuário depois de salvar.
+      </p>
+      <div class="roles-field__grid">
+        @for (role of availableRoles; track role) {
+          <label>
+            <input type="checkbox" [formControlName]="role" />
+            <span>
+              <strong>{{ roleLabel(role) }}</strong>
+              <small>
+                {{
+                  role === 'Admin'
+                    ? 'Gestão completa e configurações administrativas'
+                    : role === 'GestorComercial'
+                      ? 'Gestão comercial, funil e operação com escrita'
+                      : role === 'Comercial'
+                        ? 'Operação comercial com escrita'
+                        : 'Consulta sem ações de escrita'
+                }}
+              </small>
+            </span>
+          </label>
+        }
+      </div>
+      @if (!selectedRoles().length && (form.touched || form.dirty)) {
+        <app-inline-message severity="danger" message="Selecione pelo menos um papel." />
+      }
+    </fieldset>
+  </div>
+
+  <footer class="user-form__actions">
+    <button type="button" class="ui-button ui-button--secondary" (click)="cancelled.emit()">
+      Cancelar
+    </button>
+    <button type="submit" class="ui-button ui-button--primary" [disabled]="saving">
+      {{ saving ? 'Salvando...' : createMode ? 'Enviar convite' : 'Salvar usuário' }}
+    </button>
+  </footer>
+</form>

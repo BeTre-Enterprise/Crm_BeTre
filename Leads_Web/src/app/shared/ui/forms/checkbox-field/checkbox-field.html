@@ -1,0 +1,23 @@
+<div class="checkbox-field">
+  <label class="checkbox-field__control" [for]="controlId()">
+    <input
+      type="checkbox"
+      [id]="controlId()"
+      [checked]="value() ?? false"
+      [disabled]="disabled()"
+      [attr.aria-invalid]="errorMessage ? 'true' : null"
+      [attr.aria-describedby]="errorMessage ? controlId() + '-error' : hint() ? controlId() + '-hint' : null"
+      (change)="emit($any($event.target).checked)"
+      (blur)="touch()"
+    />
+    <span>{{ label() }}</span>
+  </label>
+
+  <div class="checkbox-field__feedback">
+    @if (errorMessage) {
+      <small class="ui-field-error" [id]="controlId() + '-error'" role="alert">{{ errorMessage }}</small>
+    } @else if (hint()) {
+      <small class="ui-field-hint" [id]="controlId() + '-hint'">{{ hint() }}</small>
+    }
+  </div>
+</div>

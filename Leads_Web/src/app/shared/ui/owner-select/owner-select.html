@@ -1,0 +1,15 @@
+<app-form-field
+  class="owner-select"
+  [label]="label"
+  [controlId]="id"
+  [hint]="loading() ? 'Carregando usuários...' : hint"
+>
+  <app-listbox
+    [controlId]="id"
+    [options]="listboxOptions()"
+    [value]="value"
+    [disabled]="disabled || loading()"
+    (valueChange)="change($event)"
+    (touched)="blur()"
+  />
+</app-form-field>

@@ -1,0 +1,56 @@
+@if (route) {
+  <a
+    class="kpi-card"
+    [class]="'kpi-card kpi-card--' + tone"
+    [routerLink]="route"
+    [queryParams]="queryParams"
+  >
+    <span class="kpi-card__label">{{ label }}</span>
+    <strong class="kpi-card__value">{{ value }}</strong>
+    @if (trend) {
+      <span class="kpi-card__trend">{{ trend }}</span>
+    }
+    @if (sparklinePaths(); as paths) {
+      <div class="kpi-card__chart" aria-hidden="true">
+        <svg viewBox="0 0 120 32" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path [attr.d]="paths.area" class="kpi-spark-area" />
+          <path
+            [attr.d]="paths.line"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    } @else {
+      <small class="kpi-card__desc">{{ description }}</small>
+    }
+  </a>
+} @else {
+  <article class="kpi-card" [class]="'kpi-card kpi-card--' + tone">
+    <span class="kpi-card__label">{{ label }}</span>
+    <strong class="kpi-card__value">{{ value }}</strong>
+    @if (trend) {
+      <span class="kpi-card__trend">{{ trend }}</span>
+    }
+    @if (sparklinePaths(); as paths) {
+      <div class="kpi-card__chart" aria-hidden="true">
+        <svg viewBox="0 0 120 32" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <path [attr.d]="paths.area" class="kpi-spark-area" />
+          <path
+            [attr.d]="paths.line"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    } @else {
+      <small class="kpi-card__desc">{{ description }}</small>
+    }
+  </article>
+}

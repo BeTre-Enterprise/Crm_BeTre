@@ -1,0 +1,160 @@
+.items-editor {
+  display: grid;
+  gap: 1rem;
+}
+
+header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+header span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+header h2 {
+  margin: 0.2rem 0 0;
+}
+
+.items-editor__hint {
+  margin: 0.35rem 0 0;
+  max-width: 56ch;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.items-editor__list {
+  display: grid;
+  gap: 0.9rem;
+}
+
+/*
+  A linha empilha por blocos — ordem, identificação, valores, recorrência, contrapartida —
+  em vez de uma grade de colunas fixas. Os campos aparecem e somem conforme a natureza, e uma
+  grade rígida deixaria buracos onde a coluna não tem mais dono.
+*/
+.item-row {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 1rem;
+  background: var(--color-surface);
+}
+
+.item-row__order {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.item-row__position {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 999px;
+  background: var(--color-surface-elev);
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.item-row__move {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.item-row__move .ui-button {
+  min-width: 2rem;
+  padding-inline: 0.35rem;
+}
+
+.item-row__main {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(150px, 0.9fr) minmax(220px, 1.6fr);
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.item-row__money {
+  display: grid;
+  grid-template-columns: 110px 160px minmax(140px, auto);
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.item-row__subtotal {
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  background: var(--color-surface-elev);
+}
+
+.item-row__subtotal span {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.item-row__recurrence {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  align-items: end;
+  margin: 0;
+  border: 1px dashed var(--color-border);
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.item-row__recurrence legend {
+  padding-inline: 0.4rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.item-row__consideration {
+  max-width: 340px;
+}
+
+.item-row__remove {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--color-danger);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.item-row__remove:disabled {
+  color: var(--color-muted);
+  cursor: not-allowed;
+}
+
+/*
+  Sem scroll horizontal: os blocos viram uma coluna só. Uma linha de formulário que rola para
+  o lado esconde metade dos campos de quem está no celular.
+*/
+@media (max-width: 900px) {
+  .item-row__main,
+  .item-row__money {
+    grid-template-columns: 1fr;
+  }
+
+  .item-row__subtotal {
+    justify-self: stretch;
+  }
+}

@@ -1,0 +1,39 @@
+<section class="company-summary">
+  <div class="company-summary__card company-summary__card--main">
+    <span>Conta</span>
+    <strong>{{ company.name }}</strong>
+    <p>{{ company.notes || 'Sem contexto comercial registrado ainda.' }}</p>
+  </div>
+  <dl class="company-summary__grid">
+    <div>
+      <dt>Nome fantasia</dt>
+      <dd>{{ company.tradeName || '-' }}</dd>
+    </div>
+    <div>
+      <dt>CNPJ</dt>
+      <dd>{{ company.cnpj || '-' }}</dd>
+    </div>
+    <div>
+      <dt>Responsável</dt>
+      <dd>{{ ownerLabel }}</dd>
+    </div>
+    <div>
+      <dt>Website</dt>
+      <dd>
+        @if (company.website) {
+          <a [href]="company.website" target="_blank" rel="noreferrer">{{ company.website }}</a>
+        } @else {
+          -
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>Indústria</dt>
+      <dd>{{ company.industry || '-' }}</dd>
+    </div>
+    <div>
+      <dt>Porte</dt>
+      <dd>{{ company.sizeRange || '-' }}</dd>
+    </div>
+  </dl>
+</section>

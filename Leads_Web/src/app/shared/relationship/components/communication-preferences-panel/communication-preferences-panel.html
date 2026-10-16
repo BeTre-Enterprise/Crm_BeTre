@@ -1,0 +1,179 @@
+<section class="comm-prefs">
+  <header class="comm-prefs__header">
+    <div>
+      <span>O que pode sair</span>
+      <h3>Preferências de comunicação</h3>
+    </div>
+  </header>
+
+  @if (loading()) {
+    <app-loading-state message="Carregando preferências"></app-loading-state>
+  } @else if (errorMessage()) {
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  } @else {
+    <div class="comm-prefs__channels">
+      @for (channel of channels; track channel) {
+        <article class="comm-prefs__channel">
+          <h4>{{ channelLabel[channel] }}</h4>
+
+          @for (row of rowsFor(channel); track row.title) {
+            <div class="comm-prefs__row" [class.comm-prefs__row--channel]="row.purpose === null">
+              <div class="comm-prefs__row-text">
+                <strong>{{ row.title }}</strong>
+                <span class="comm-prefs__hint">{{ row.hint }}</span>
+
+                <span class="comm-prefs__state" [attr.data-state]="row.state">{{
+                  stateLabel[row.state]
+                }}</span>
+                <span class="comm-prefs__hint">{{ stateHint[row.state] }}</span>
+
+                @if (row.decision) {
+                  <span class="comm-prefs__decision">
+                    @if (row.decision.allowed) {
+                      Hoje pode enviar.
+                    } @else {
+                      Hoje não sai: {{ denialLabel[row.decision.reason].toLowerCase() }}.
+                    }
+                  </span>
+                }
+
+                @if (row.changedAt) {
+                  <span class="comm-prefs__hint">
+                    Registrado em {{ row.changedAt | dateTime }}
+                  </span>
+                }
+
+                @if (canSeeLegalMetadata() && evidenceOf(row.channel, row.purpose); as entry) {
+                  @if (entry.legalBasis) {
+                    <span class="comm-prefs__legal">Base legal: {{ entry.legalBasis }}</span>
+                  }
+                  @if (entry.evidence) {
+                    <span class="comm-prefs__legal">Evidência: {{ entry.evidence }}</span>
+                  }
+                }
+              </div>
+
+              @if (canRecordPreference()) {
+                <div class="comm-prefs__actions">
+                  <button
+                    type="button"
+                    class="ui-button ui-button--ghost ui-button--sm"
+                    [disabled]="saving()"
+                    (click)="startAuthorize(row)"
+                  >
+                    Autorizar
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-button ui-button--ghost ui-button--sm"
+                    [disabled]="saving()"
+                    (click)="requestOptOut(row)"
+                  >
+                    Registrar saída
+                  </button>
+                  <button
+                    type="button"
+                    class="ui-button ui-button--ghost ui-button--sm"
+                    [disabled]="saving()"
+                    (click)="requestBlock(row)"
+                  >
+                    Bloquear
+                  </button>
+                </div>
+              }
+            </div>
+          }
+        </article>
+      }
+    </div>
+
+    @if (!canRecordPreference()) {
+      <p class="comm-prefs__readonly">
+        Alterar preferência não faz parte do seu acesso. Os estados acima continuam visíveis.
+      </p>
+    }
+
+    @if (authorizing(); as target) {
+      <form
+        class="comm-prefs__consent"
+        [formGroup]="consentForm"
+        (submit)="confirmAuthorize(); $event.preventDefault()"
+      >
+        <h4>Autorizar — {{ target.title }}</h4>
+        <p>
+          Uma permissão que ninguém sabe de onde veio é a primeira coisa questionada quando a
+          permissão é questionada. Registre de onde ela veio.
+        </p>
+
+        <app-text-field
+          controlId="consent-legal-basis"
+          label="Base legal"
+          formControlName="legalBasis"
+          [maxLength]="80"
+          [required]="true"
+          hint="Por exemplo: consentimento no formulário do site."
+        />
+
+        <app-text-field
+          controlId="consent-evidence"
+          label="Evidência (opcional)"
+          formControlName="evidence"
+          [maxLength]="500"
+          hint="Curta e de propósito: onde encontrar o registro, não o texto inteiro."
+        />
+
+        <footer class="comm-prefs__consent-actions">
+          <button type="button" class="ui-button ui-button--ghost" (click)="cancelAuthorize()">
+            Cancelar
+          </button>
+          <button type="submit" class="ui-button ui-button--primary" [disabled]="saving()">
+            Registrar autorização
+          </button>
+        </footer>
+      </form>
+    }
+
+    <button
+      type="button"
+      class="comm-prefs__disclosure"
+      [attr.aria-expanded]="historyOpen()"
+      aria-controls="comm-prefs-history"
+      (click)="toggleHistory()"
+    >
+      {{ historyOpen() ? 'Ocultar histórico' : 'Ver histórico de preferências' }}
+    </button>
+
+    @if (historyOpen()) {
+      <div id="comm-prefs-history" class="comm-prefs__history">
+        @if (historyLoading()) {
+          <app-loading-state message="Carregando histórico"></app-loading-state>
+        } @else if (!history().length) {
+          <p class="comm-prefs__hint">Nenhuma mudança registrada até agora.</p>
+        } @else {
+          <ul>
+            @for (change of history(); track change.id) {
+              <li>
+                <strong>{{ channelLabel[change.channel] }}</strong>
+                <span>{{ stateLabel[change.state] }}</span>
+                <span>{{ change.occurredAt | dateTime }}</span>
+                @if (canSeeLegalMetadata() && change.legalBasis) {
+                  <span class="comm-prefs__legal">{{ change.legalBasis }}</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    }
+  }
+
+  <app-confirm-dialog
+    [open]="!!pending()"
+    [title]="pending()?.title ?? ''"
+    [message]="pending()?.message ?? ''"
+    confirmText="Registrar"
+    tone="danger"
+    (confirmed)="confirmPending()"
+    (cancelled)="cancelPending()"
+  ></app-confirm-dialog>
+</section>

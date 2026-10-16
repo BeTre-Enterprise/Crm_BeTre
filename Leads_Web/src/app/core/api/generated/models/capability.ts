@@ -1,0 +1,7 @@
+/* eslint-disable */
+
+/**
+ * A permission-matrix capability name. Listed here so clients get the vocabulary from the contract instead of keeping a hand-maintained copy that silently drifts.
+ */
+export type Capability = 'leads.read' | 'leads.read-sensitive' | 'leads.write' | 'leads.assign' | 'leads.qualify' | 'leads.merge' | 'leads.delete' | 'companies.read' | 'companies.write' | 'companies.merge' | 'companies.archive' | 'contacts.read' | 'contacts.write' | 'contacts.merge' | 'contacts.delete' | 'opportunities.read' | 'opportunities.write' | 'opportunities.move-stage' | 'opportunities.close' | 'opportunities.delete' | 'activities.read' | 'activities.write' | 'activities.complete' | 'activities.delete' | 'estimates.read' | 'estimates.write' | 'estimates.approve' | 'estimates.delete' | 'proposals.read' | 'proposals.write' | 'proposals.send' | 'proposals.decide' | 'proposals.delete' | 'proposals.export' | 'attachments.read' | 'attachments.write' | 'attachments.download' | 'notes.read' | 'notes.write' | 'timeline.read' | 'timeline.write' | 'notifications.read-own' | 'notifications.manage-own' | 'catalog.read' | 'catalog.write' | 'catalog.delete' | 'pipeline-config.read' | 'pipeline-config.write' | 'pipeline-config.delete' | 'communication-templates.read' | 'communication-templates.write' | 'communication-automations.read' | 'communication-automations.write' | 'crm.read' | 'search.read' | 'audit.read' | 'lgpd.read' | 'lgpd.export' | 'lgpd.anonymize' | 'users.read' | 'users.write' | 'users.reset-password' | 'users.delete';
+

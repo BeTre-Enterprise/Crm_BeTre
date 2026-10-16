@@ -1,0 +1,23 @@
+<div class="entity-link-picker" [formGroup]="form">
+  <div class="entity-link-picker__heading">
+    <strong>Vínculos comerciais</strong>
+    <small>Associe a atividade a quantos contextos forem necessários.</small>
+  </div>
+  <app-lead-select id="activity-lead" label="Lead" emptyLabel="Sem lead" formControlName="leadId" />
+  <app-company-select id="activity-company" label="Empresa" emptyLabel="Sem empresa" formControlName="companyId" />
+  <app-contact-select
+    id="activity-contact"
+    label="Contato"
+    emptyLabel="Sem contato"
+    [companyId]="form.controls.companyId.value || null"
+    formControlName="contactId"
+  />
+  <app-opportunity-select
+    id="activity-opportunity"
+    label="Oportunidade"
+    emptyLabel="Sem oportunidade"
+    [companyId]="form.controls.companyId.value || null"
+    [contactId]="form.controls.contactId.value || null"
+    formControlName="opportunityId"
+  />
+</div>

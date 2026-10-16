@@ -1,0 +1,93 @@
+.about {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  overflow: auto;
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background:
+    radial-gradient(circle at 20% 10%, var(--color-brand-haze-strong), transparent 28rem),
+    var(--color-surface-muted);
+  color: var(--color-text);
+}
+
+.about__panel {
+  width: min(100%, 42rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: clamp(1.25rem, 4vw, 2rem);
+  box-shadow: var(--shadow-md);
+}
+
+.about__eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-brand-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.about h1 {
+  margin: 0;
+  color: var(--color-text-strong);
+  font-size: clamp(2rem, 7vw, 3.5rem);
+  line-height: 1;
+}
+
+.about__lead {
+  margin: 1.25rem 0 0;
+  color: var(--color-text-strong);
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+.about p:not(.about__eyebrow, .about__lead) {
+  margin: 1rem 0 0;
+  line-height: 1.7;
+}
+
+.about__facts {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+}
+
+.about__facts div {
+  display: grid;
+  gap: 0.25rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.75rem;
+}
+
+.about__facts dt {
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.about__facts dd {
+  margin: 0;
+  color: var(--color-text-strong);
+  overflow-wrap: anywhere;
+}
+
+.about__login {
+  display: inline-flex;
+  min-height: var(--control-height-lg);
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-brand);
+  color: var(--color-brand-contrast);
+  padding: 0 1rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.about__login:hover {
+  background: var(--color-brand-strong);
+}

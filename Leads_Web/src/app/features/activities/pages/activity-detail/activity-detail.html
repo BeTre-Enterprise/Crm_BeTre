@@ -1,0 +1,212 @@
+<app-page-header
+  eyebrow="Agenda"
+  title="Detalhe da atividade"
+  description="Consulta operacional do follow-up, responsável e vínculo comercial."
+/>
+
+@if (loading()) {
+  <app-loading-state label="Carregando atividade..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else if (activity(); as item) {
+  <section class="activity-detail-hero">
+    <div>
+      <div class="activity-detail-hero__eyebrow">{{ typeLabel(item.type) }}</div>
+      <h2>{{ item.subject || 'Atividade sem assunto' }}</h2>
+      <p>{{ item.body || 'Sem descrição adicional cadastrada.' }}</p>
+      <div class="activity-detail-hero__chips">
+        <span>{{ typeLabel(item.type) }}</span>
+        @for (related of relatedItems(item); track related.label) {
+          <span>{{ related.label }}</span>
+        }
+      </div>
+    </div>
+    <div class="activity-detail-hero__actions">
+      <app-activity-status-badge [activity]="item" />
+      @if (auth.can('activities.write')) {
+        <a
+          class="ui-button ui-button--secondary"
+          [routerLink]="['/app/activities', item.id, 'edit']"
+        >
+          Editar
+        </a>
+        @if (item.status === 'Open') {
+          <button
+            type="button"
+            class="ui-button ui-button--secondary"
+            [disabled]="actionLoading()"
+            (click)="start()"
+          >
+            Iniciar
+          </button>
+        }
+        @if (isOpen(item)) {
+          <button
+            type="button"
+            class="ui-button ui-button--primary"
+            [disabled]="actionLoading()"
+            (click)="completeOpen.set(true)"
+          >
+            {{ actionLoading() ? 'Concluindo...' : 'Concluir' }}
+          </button>
+          <!--
+            Cancelar fica ao lado de excluir de propósito: são ações diferentes e a diferença
+            precisa estar visível na hora de escolher. Cancelada continua consultável, com o
+            motivo; excluída sai das listas.
+          -->
+          <button
+            type="button"
+            class="ui-button ui-button--secondary"
+            [disabled]="actionLoading()"
+            (click)="cancelOpen.set(true)"
+          >
+            Cancelar atividade
+          </button>
+        }
+        <button
+          type="button"
+          class="ui-button ui-button--danger"
+          [disabled]="actionLoading()"
+          (click)="deleteOpen.set(true)"
+        >
+          Excluir
+        </button>
+      }
+    </div>
+  </section>
+
+  <section class="activity-detail-grid">
+    <article>
+      <span>Prioridade</span>
+      <strong>{{ priorityLabel(item) }}</strong>
+    </article>
+    <article>
+      <span>Vencimento</span>
+      <strong>{{ item.dueAt ? (item.dueAt | dateTime) : 'Sem prazo' }}</strong>
+    </article>
+    @if (item.startAt) {
+      <article>
+        <span>Início agendado</span>
+        <strong>{{ item.startAt | dateTime }}</strong>
+      </article>
+    }
+    @if (item.endAt) {
+      <article>
+        <span>Fim agendado</span>
+        <strong>{{ item.endAt | dateTime }}</strong>
+      </article>
+    }
+    <article>
+      <span>Realizada em</span>
+      <strong>{{ item.occurredAt ? (item.occurredAt | dateTime) : 'Não registrada' }}</strong>
+    </article>
+    <article>
+      <span>Concluída em</span>
+      <strong>{{ item.completedAt ? (item.completedAt | dateTime) : 'Em aberto' }}</strong>
+    </article>
+    <article>
+      <span>Atualizada em</span>
+      <strong>{{ item.updatedAt ? (item.updatedAt | dateTime) : '-' }}</strong>
+    </article>
+    @if (outcomeLabel(item); as outcome) {
+      <article>
+        <span>Resultado</span>
+        <strong>{{ outcome }}</strong>
+      </article>
+    }
+    @if (recurrenceLabel(item); as recurrence) {
+      <article>
+        <span>Recorrência</span>
+        <strong>{{ recurrence }}</strong>
+        @if (item.nextOccurrenceAt) {
+          <small>Próxima em {{ item.nextOccurrenceAt | dateTime }}</small>
+        }
+      </article>
+    }
+    @if (item.cancelledAt) {
+      <article>
+        <span>Cancelada em</span>
+        <strong>{{ item.cancelledAt | dateTime }}</strong>
+        @if (item.cancellationReason) {
+          <small>{{ item.cancellationReason }}</small>
+        }
+      </article>
+    }
+  </section>
+
+  @if (item.outcomeNotes) {
+    <section class="activity-detail-card">
+      <div>
+        <span>Notas do resultado</span>
+        <strong>{{ item.outcomeNotes }}</strong>
+      </div>
+    </section>
+  }
+
+  <section class="activity-detail-card">
+    <div>
+      <span>Responsável</span>
+      <app-owner-avatar [ownerId]="item.ownerUserId" [label]="item.ownerName" />
+    </div>
+    <div>
+      <span>Vínculos comerciais</span>
+      @for (related of relatedItems(item); track related.label) {
+        <a [routerLink]="related.link">{{ related.label }}</a>
+      } @empty {
+        <strong>Sem vínculo comercial</strong>
+      }
+    </div>
+    <div>
+      <span>Criada em</span>
+      <strong>{{ item.createdAt ? (item.createdAt | dateTime) : '-' }}</strong>
+    </div>
+  </section>
+
+  <footer class="activity-detail-footer">
+    <app-action-button label="Voltar para atividades" tone="neutral" link="/app/activities" />
+  </footer>
+
+  <app-confirm-dialog
+    [open]="completeOpen()"
+    title="Concluir atividade"
+    message="Registre como esta atividade terminou."
+    confirmText="Concluir"
+    [reasonOptions]="outcomeOptions"
+    reasonOptionsLabel="Resultado"
+    detailLabel="Notas do resultado (opcional)"
+    (cancelled)="completeOpen.set(false)"
+    (decided)="completeWith($event)"
+  />
+
+  <app-confirm-dialog
+    [open]="cancelOpen()"
+    title="Cancelar atividade"
+    message="Ela deixa de pedir ação, mas continua no histórico com o motivo."
+    confirmText="Cancelar atividade"
+    cancelText="Voltar"
+    [impact]="[
+      'A atividade sai da agenda e das contagens de pendência.',
+      'Ela não entra no relatório de atividades realizadas.',
+      'O registro e o motivo continuam consultáveis.',
+    ]"
+    [requireReason]="true"
+    reasonLabel="Motivo do cancelamento"
+    reasonHint="Quem ler o histórico depois precisa entender por que não aconteceu."
+    (cancelled)="cancelOpen.set(false)"
+    (confirmed)="cancelWith($event)"
+  />
+
+  <app-confirm-dialog
+    [open]="deleteOpen()"
+    title="Excluir atividade"
+    message="A atividade sairá da agenda, mas permanecerá preservada no banco para auditoria."
+    confirmText="Excluir"
+    tone="danger"
+    [impact]="[
+      'Ela desaparece das listas e da agenda.',
+      'Para registrar que algo não vai acontecer, cancele em vez de excluir.',
+    ]"
+    (cancelled)="deleteOpen.set(false)"
+    (confirmed)="deleteActivity()"
+  />
+}

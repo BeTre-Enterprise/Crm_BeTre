@@ -1,0 +1,105 @@
+.relationship-dates {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.relationship-dates__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.relationship-dates__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.relationship-dates__header h3 {
+  margin: var(--space-1) 0 0;
+}
+
+.relationship-dates__composer {
+  display: grid;
+  /* Em telas estreitas cada campo ocupa a largura inteira: dia e mês lado a lado num
+     celular viram dois seletores de 40px, e ninguém acerta o dia certo assim. */
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-brand-border);
+  border-radius: 14px;
+  background: var(--color-surface-hover);
+}
+
+@media (min-width: 640px) {
+  .relationship-dates__composer {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.relationship-dates__composer-actions {
+  display: flex;
+  justify-content: flex-end;
+  grid-column: 1 / -1;
+}
+
+.relationship-dates__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.relationship-dates__list--muted .relationship-dates__item {
+  opacity: 0.68;
+}
+
+.relationship-dates__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+
+.relationship-dates__item-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.relationship-dates__item-text strong {
+  color: var(--color-text-strong);
+}
+
+.relationship-dates__item-text span {
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+
+.relationship-dates__disclosure {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--color-brand-strong);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.relationship-dates__disclosure:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}

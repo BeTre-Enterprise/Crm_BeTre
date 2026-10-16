@@ -1,0 +1,95 @@
+﻿.audit-hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at top left, var(--color-brand-haze-strong), transparent 34rem),
+    var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.audit-hero span {
+  color: var(--color-brand-text);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.audit-hero h2 {
+  margin: 0.2rem 0;
+  color: var(--color-text-strong);
+  font-size: 1.3rem;
+}
+
+.audit-hero p {
+  max-width: 52rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.audit-hero__metric {
+  min-width: 10rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elev);
+  padding: var(--space-4);
+  text-align: right;
+}
+
+.audit-hero__metric strong {
+  display: block;
+  color: var(--color-text-strong);
+  font-size: 2rem;
+  line-height: 1;
+}
+
+:host ::ng-deep app-audit-log-filters {
+  display: block;
+  width: 100%;
+}
+
+.audit-hero__metric span {
+  margin-top: var(--space-2);
+}
+
+@media (max-width: 860px) {
+  .audit-hero {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .audit-hero__metric {
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .data-table-shell__table {
+    overflow-x: hidden;
+  }
+
+  :host ::ng-deep .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: fixed;
+  }
+
+  :host ::ng-deep .data-table-shell__table :is(th, td):nth-child(4),
+  :host ::ng-deep .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .data-table-shell__table :is(th, td):nth-child(6) {
+    display: none;
+  }
+
+  :host ::ng-deep .data-table-shell__table :is(th, td):nth-child(1) {
+    width: 24%;
+  }
+
+  :host ::ng-deep .data-table-shell__table :is(th, td):nth-child(2) {
+    width: 32%;
+  }
+}

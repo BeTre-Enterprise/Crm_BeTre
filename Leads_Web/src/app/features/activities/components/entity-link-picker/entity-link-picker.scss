@@ -1,0 +1,23 @@
+.entity-link-picker {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.entity-link-picker__heading {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--space-1);
+  color: var(--color-text-strong);
+}
+
+.entity-link-picker__heading small {
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 900px) {
+  .entity-link-picker {
+    grid-template-columns: 1fr;
+  }
+}

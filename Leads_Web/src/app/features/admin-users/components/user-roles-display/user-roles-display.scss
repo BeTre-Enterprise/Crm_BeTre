@@ -1,0 +1,19 @@
+﻿.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.roles span {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-elev);
+  color: var(--color-brand-strong);
+  font-size: 0.76rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+}
+
+.roles .roles__empty {
+  color: var(--color-text-muted);
+}

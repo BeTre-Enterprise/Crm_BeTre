@@ -1,0 +1,58 @@
+.lgpd-form {
+  display: grid;
+  grid-template-columns: minmax(18rem, 0.8fr) minmax(26rem, 1.2fr);
+  align-items: center;
+  gap: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.lgpd-form > div > span {
+  color: var(--color-brand-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lgpd-form h2 {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--color-text-strong);
+}
+
+.lgpd-form p {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+
+.lgpd-form__query {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+}
+
+.lgpd-form__query > .ui-button {
+  margin-top: calc(var(--field-label-min-height) + var(--space-2));
+}
+
+@media (max-width: 900px) {
+  .lgpd-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .lgpd-form__query {
+    grid-template-columns: 1fr;
+  }
+
+  .lgpd-form__query > .ui-button {
+    width: 100%;
+    margin-top: 0;
+  }
+}

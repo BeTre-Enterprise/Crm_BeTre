@@ -1,0 +1,141 @@
+@if (tutorials.activeTour(); as tour) {
+  <section class="tutorial" aria-live="polite">
+    <button
+      type="button"
+      class="tutorial__dismiss-layer"
+      [class.tutorial__dismiss-layer--spotlight]="spotlight()"
+      aria-label="Fechar tutorial"
+      (click)="tutorials.dismiss()"
+    ></button>
+
+    @if (spotlight(); as box) {
+      <div
+        class="tutorial__spotlight"
+        aria-hidden="true"
+        [style.top.px]="box.top"
+        [style.left.px]="box.left"
+        [style.width.px]="box.width"
+        [style.height.px]="box.height"
+      ></div>
+    }
+
+    <article
+      #panelRef
+      class="tutorial__panel"
+      [class.tutorial__panel--centered]="!position()"
+      [class.tutorial__panel--positioning]="!positionReady()"
+      [style.top.px]="position()?.top"
+      [style.left.px]="position()?.left"
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="'tutorial-title-' + tutorials.currentStep()?.id"
+      tabindex="-1"
+    >
+      <header class="tutorial__header">
+        <div>
+          <span>{{ tutorials.currentStep()?.eyebrow || tour.title }}</span>
+          <strong>{{ tutorials.stepIndex() + 1 }} de {{ tutorials.totalSteps() }}</strong>
+        </div>
+        <button type="button" aria-label="Fechar tutorial" (click)="tutorials.dismiss()">×</button>
+      </header>
+
+      <div class="tutorial__progress" aria-hidden="true">
+        <span [style.width.%]="((tutorials.stepIndex() + 1) / tutorials.totalSteps()) * 100"></span>
+      </div>
+
+      <div class="tutorial__body">
+        <h2 [id]="'tutorial-title-' + tutorials.currentStep()?.id">
+          {{ tutorials.currentStep()?.title }}
+        </h2>
+        <p>{{ tutorials.currentStep()?.description }}</p>
+      </div>
+
+      <footer class="tutorial__footer">
+        <button type="button" class="tutorial__skip" (click)="tutorials.dismiss()">Pular</button>
+        <div>
+          <button
+            type="button"
+            class="ui-button ui-button--secondary"
+            [disabled]="tutorials.isFirstStep()"
+            (click)="tutorials.previous()"
+          >
+            Voltar
+          </button>
+          <button type="button" class="ui-button ui-button--primary" (click)="tutorials.next()">
+            {{ tutorials.isLastStep() ? 'Começar a usar' : 'Próximo' }}
+          </button>
+        </div>
+      </footer>
+    </article>
+  </section>
+}
+
+@if (tutorials.libraryOpen()) {
+  <section
+    class="tutorial-library"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tutorial-library-title"
+  >
+    <button
+      type="button"
+      class="tutorial-library__backdrop"
+      aria-label="Fechar central de ajuda"
+      (click)="tutorials.closeLibrary()"
+    ></button>
+
+    <article class="tutorial-library__panel">
+      <header>
+        <div>
+          <span>Central de ajuda</span>
+          <h2 id="tutorial-library-title">Tutoriais do BeTre</h2>
+          <p>Reveja os primeiros passos ou aprenda o fluxo da tela em que você está.</p>
+        </div>
+        <button type="button" aria-label="Fechar" (click)="tutorials.closeLibrary()">×</button>
+      </header>
+
+      <div class="tutorial-library__quick-actions">
+        <button type="button" (click)="tutorials.start('onboarding', false, true)">
+          <strong>Tour geral</strong>
+          <span>Navegação, busca, alertas e primeiros passos.</span>
+        </button>
+        <button
+          type="button"
+          [disabled]="!tutorials.currentPageTour()"
+          (click)="tutorials.startCurrentPage()"
+        >
+          <strong>Tour desta tela</strong>
+          <span>
+            {{
+              tutorials.currentPageTour()?.summary ||
+                'Esta página ainda não possui um tour específico.'
+            }}
+          </span>
+        </button>
+      </div>
+
+      <div class="tutorial-library__catalog">
+        @for (group of groups(); track group.category) {
+          <section>
+            <h3>{{ group.category }}</h3>
+            <div>
+              @for (tutorial of group.items; track trackTutorial($index, tutorial)) {
+                <button type="button" (click)="start(tutorial)">
+                  <span>
+                    <strong>{{ tutorial.title }}</strong>
+                    <small>{{ tutorial.summary }}</small>
+                  </span>
+                  @if (tutorials.isCompleted(tutorial.id)) {
+                    <em>Concluído</em>
+                  } @else {
+                    <em>Iniciar</em>
+                  }
+                </button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+    </article>
+  </section>
+}

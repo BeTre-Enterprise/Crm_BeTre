@@ -1,0 +1,5 @@
+<button type="button" class="sortable-header__button" [attr.title]="actionLabel()" (click)="toggle()">
+  <ng-content />
+  <span class="sortable-header__indicator" aria-hidden="true">{{ indicator() }}</span>
+  <span class="sortable-header__action">{{ actionLabel() }}</span>
+</button>

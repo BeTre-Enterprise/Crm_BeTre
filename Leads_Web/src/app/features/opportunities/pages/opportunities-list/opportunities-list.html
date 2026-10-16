@@ -1,0 +1,234 @@
+<section class="opps-list">
+  <app-page-header
+    eyebrow="CRM"
+    title="Oportunidades"
+    description="Pipeline comercial em lista para priorizar oportunidades, próximos fechamentos e responsáveis."
+  >
+    <div actions class="opps-list__header-actions">
+      <a class="ui-button ui-button--secondary" routerLink="/app/opportunities/board">
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <rect x="3" y="3" width="5" height="18" />
+          <rect x="10" y="8" width="5" height="13" />
+          <rect x="17" y="5" width="5" height="16" />
+        </svg>
+        Ver kanban
+      </a>
+      <a
+        class="ui-button ui-button--primary"
+        routerLink="/app/opportunities/new"
+        *appCan="'opportunities.write'"
+      >
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+        Nova oportunidade
+      </a>
+    </div>
+  </app-page-header>
+
+  <div class="opps-list__summary" aria-label="Resumo da lista de oportunidades">
+    <div class="opps-list__summary-item opps-list__summary-item--primary">
+      <span>Pipeline na página</span>
+      <strong><app-money-value [value]="totalExpectedValue()"></app-money-value></strong>
+      <small>{{ visibleCount() }} oportunidades exibidas</small>
+    </div>
+    <div class="opps-list__summary-item">
+      <span>Abertas</span>
+      <strong>{{ openCount() }}</strong>
+      <small>de {{ visibleCount() }} visíveis</small>
+    </div>
+    <div class="opps-list__summary-item">
+      <span>Ticket médio</span>
+      <strong><app-money-value [value]="averageTicket()"></app-money-value></strong>
+      <small>baseado na página atual</small>
+    </div>
+    <div class="opps-list__summary-item">
+      <span>Valor ponderado</span>
+      <strong><app-money-value [value]="weightedValue()"></app-money-value></strong>
+      <small>valor x probabilidade</small>
+    </div>
+  </div>
+
+  <app-filter-chips
+    ariaLabel="Filtro por status"
+    [chips]="statusChips"
+    [active]="filtersForm.get('status')?.value || ''"
+    (activeChange)="applyStatusById($event)"
+  />
+
+  <app-data-table-shell
+    [loading]="loading()"
+    [empty]="items().length === 0"
+    [errorMessage]="errorMessage()"
+    [totalItems]="page()?.total ?? 0"
+    [page]="page()?.page ?? currentPage"
+    [pageSize]="page()?.pageSize ?? pageSize"
+    [sortBy]="sortBy"
+    [sortDir]="sortDir"
+    emptyTitle="Nenhuma oportunidade encontrada"
+    emptyMessage="Ajuste os filtros ou crie uma oportunidade para iniciar o pipeline."
+    (pageChange)="changePage($event)"
+    (sortChange)="changeSort($event)"
+  >
+    <form filters [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+      <app-filter-bar (submitted)="applyFilters()" (cleared)="clearFilters()">
+        <app-text-field
+          controlId="opportunities-query"
+          label="Buscar"
+          type="search"
+          placeholder="Título, empresa ou oportunidade"
+          formControlName="query"
+        />
+
+        <app-opportunity-stage-select
+          id="opportunity-stage-filter"
+          label="Etapa"
+          emptyLabel="Todas as etapas"
+          formControlName="stageId"
+        ></app-opportunity-stage-select>
+
+        <app-company-select
+          id="opportunity-company-filter"
+          label="Empresa"
+          emptyLabel="Todas as empresas"
+          formControlName="companyId"
+        ></app-company-select>
+
+        @if (auth.can('users.read')) {
+          <app-select-field
+            controlId="opportunities-owner"
+            label="Responsável"
+            emptyLabel="Todos os responsáveis"
+            [options]="ownerSelectOptions()"
+            formControlName="ownerId"
+          />
+        }
+
+        <app-date-field
+          controlId="opportunities-from"
+          label="De"
+          formControlName="from"
+        />
+
+        <app-date-field controlId="opportunities-to" label="Até" formControlName="to" />
+      </app-filter-bar>
+    </form>
+
+    <table table>
+      <thead>
+        <tr>
+          <th
+            app-sortable-header
+            column="title"
+            [sortBy]="sortBy"
+            [sortDir]="sortDir"
+            (sortChange)="changeSort($event)"
+          >
+            Oportunidade
+          </th>
+          <th>Etapa</th>
+          <th>Categoria</th>
+          <th>Status</th>
+          <th>Contato</th>
+          <th>Responsável</th>
+          <th
+            app-sortable-header
+            column="expectedValue"
+            [sortBy]="sortBy"
+            [sortDir]="sortDir"
+            (sortChange)="changeSort($event)"
+          >
+            Valor
+          </th>
+          <th>Prob.</th>
+          <th
+            app-sortable-header
+            column="expectedCloseDate"
+            [sortBy]="sortBy"
+            [sortDir]="sortDir"
+            (sortChange)="changeSort($event)"
+          >
+            Fecha
+          </th>
+          <th class="opps-list__action-heading"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (opp of items(); track opp.id) {
+          <tr>
+            <td>
+              <div class="opps-list__opportunity-cell">
+                <app-entity-avatar
+                  size="md"
+                  [initials]="titleInitials(opp.title)"
+                  [label]="opp.title"
+                />
+                <div class="opps-list__opportunity-copy">
+                  <strong>{{ opp.title }}</strong>
+                  <span>{{ opp.companyName || 'Sem empresa vinculada' }}</span>
+                </div>
+              </div>
+            </td>
+            <td>
+              <div class="opps-list__stage-pill">{{ opp.stageName || 'Sem etapa' }}</div>
+            </td>
+            <td class="opps-list__category-cell">
+              <strong>{{ opp.categoryName || '-' }}</strong>
+              <span>{{ recurrenceLabel(opp.revenueRecurrence) }}</span>
+            </td>
+            <td>
+              <app-opportunity-status-badge [status]="opp.status" />
+            </td>
+            <td class="opps-list__text-cell">{{ opp.primaryContactName || '-' }}</td>
+            <td class="opps-list__owner-cell">
+              <app-owner-avatar
+                [ownerId]="opp.ownerUserId"
+                [label]="ownerLabel(opp.ownerUserId)"
+                [email]="ownerEmail(opp.ownerUserId)"
+                [roles]="ownerRoles(opp.ownerUserId)"
+              />
+            </td>
+            <td class="opps-list__money-cell">
+              <app-money-value [value]="opp.expectedValue"></app-money-value>
+            </td>
+            <td>
+              <!-- A barra é o desenho do número que está escrito ao lado. Como
+                   `progressbar` sem nome acessível, ela era uma violação; com nome, viraria
+                   o mesmo valor anunciado duas vezes. Escondida do leitor de tela, e o
+                   número ganha o rótulo que lhe dá sentido. -->
+              <app-meter
+                [percent]="probabilityPercent(opp)"
+                label="Probabilidade de fechamento"
+              />
+            </td>
+            <td class="opps-list__date-cell">{{ closeDateLabel(opp.expectedCloseDate) }}</td>
+            <td class="opps-list__action-cell">
+              <app-action-button
+                variant="table-link"
+                label="Abrir"
+                [link]="['/app/opportunities', opp.id]"
+                [ariaLabel]="'Abrir oportunidade ' + opp.title"
+              />
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </app-data-table-shell>
+</section>

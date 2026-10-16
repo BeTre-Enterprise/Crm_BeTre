@@ -1,0 +1,117 @@
+<div class="listbox">
+  <button
+    #trigger
+    type="button"
+    class="listbox__trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    [id]="controlId()"
+    [disabled]="disabled()"
+    [attr.aria-expanded]="open()"
+    [attr.aria-controls]="open() ? listboxId() : null"
+    [attr.aria-activedescendant]="open() && !searchable() ? activeOptionId() : null"
+    [attr.aria-invalid]="invalid() ? 'true' : null"
+    [attr.aria-required]="required() ? 'true' : null"
+    [attr.aria-describedby]="describedBy()"
+    [attr.aria-label]="ariaLabel()"
+    (click)="toggle()"
+    (keydown)="onTriggerKeydown($event)"
+  >
+    <span class="listbox__value" [class.listbox__value--empty]="isPlaceholder()">{{
+      triggerLabel()
+    }}</span>
+    <svg class="listbox__caret" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+      <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+    </svg>
+  </button>
+
+  @if (open() && position(); as menu) {
+    <div
+      #menu
+      tabindex="-1"
+      class="listbox__menu"
+      [class.listbox__menu--above]="menu.above"
+      [style.top.px]="menu.top"
+      [style.left.px]="menu.left"
+      [style.min-width.px]="menu.width"
+      [style.max-height.px]="menu.maxHeight"
+      (keydown)="onMenuKeydown($event)"
+    >
+      @if (searchable()) {
+        <div class="listbox__search">
+          <input
+            #search
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            spellcheck="false"
+            aria-autocomplete="list"
+            aria-expanded="true"
+            placeholder="Filtrar..."
+            [id]="searchId()"
+            [value]="query()"
+            [attr.aria-controls]="listboxId()"
+            [attr.aria-activedescendant]="activeOptionId()"
+            [attr.aria-label]="'Filtrar ' + (ariaLabel() ?? 'opções')"
+            (input)="onSearchInput($event)"
+          />
+        </div>
+      }
+
+      <div
+        class="listbox__options"
+        role="listbox"
+        [id]="listboxId()"
+        [attr.aria-label]="ariaLabel()"
+      >
+        @for (option of visibleOptions(); track option.value; let index = $index) {
+          <!--
+            O teclado vive no combobox (setas, Home/End, Enter, Escape) e a opcao ativa e
+            anunciada por aria-activedescendant, como manda o padrao APG. Opcao com handler
+            proprio de tecla e foco proprio quebraria justamente esse contrato.
+          -->
+          <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events -->
+          <div
+            class="listbox__option"
+            tabindex="-1"
+            role="option"
+            [id]="optionId(option.value)"
+            [class.listbox__option--active]="index === activeIndex()"
+            [class.listbox__option--selected]="option.value === value()"
+            [class.listbox__option--disabled]="option.disabled"
+            [attr.aria-selected]="option.value === value()"
+            [attr.aria-disabled]="option.disabled ? 'true' : null"
+            (click)="choose(option)"
+            (pointermove)="setActive(index)"
+          >
+            <span class="listbox__mark" aria-hidden="true">
+              @if (option.value === value()) {
+                <svg viewBox="0 0 12 12" focusable="false">
+                  <path
+                    d="M2.5 6.2 4.8 8.5 9.5 3.8"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.6"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              }
+            </span>
+            <span class="listbox__text">
+              <span class="listbox__label">{{ option.label }}</span>
+              @if (option.description) {
+                <small class="listbox__description">{{ option.description }}</small>
+              }
+            </span>
+            @if (option.value === value()) {
+              <span class="listbox__sr-only">selecionado</span>
+            }
+          </div>
+        } @empty {
+          <p class="listbox__empty" role="status">Nenhuma opção encontrada.</p>
+        }
+      </div>
+    </div>
+  }
+</div>

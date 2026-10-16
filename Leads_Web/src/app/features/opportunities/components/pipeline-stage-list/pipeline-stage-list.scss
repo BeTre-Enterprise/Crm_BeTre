@@ -1,0 +1,89 @@
+.stage-list {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.stage-list__tabs {
+  display: flex;
+  gap: var(--space-2);
+  overflow-x: auto;
+  padding-bottom: var(--space-1);
+  scrollbar-width: thin;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stage-list__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+
+  /* Alvo grande de propósito: esta visão é usada com uma mão. */
+  min-height: var(--control-height-md);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.stage-list__tab--active {
+  border-color: var(--color-accent);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.stage-list__tab-count {
+  border-radius: var(--radius-pill, 999px);
+  background: var(--color-surface-elev-2);
+  padding-inline: var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.stage-list__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stage-list__metrics div {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.stage-list__metrics dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stage-list__metrics dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stage-list__cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage-list__more {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}

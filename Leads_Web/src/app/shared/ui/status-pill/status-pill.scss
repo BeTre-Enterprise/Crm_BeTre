@@ -1,0 +1,65 @@
+:host {
+  display: contents;
+}
+
+.status-pill {
+  display: inline-flex;
+  width: fit-content;
+  min-width: 5.4rem;
+  min-height: 1.65rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-pill);
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
+  font-size: 0.74rem;
+  font-weight: 760;
+  gap: 0.3rem;
+  line-height: 1;
+  padding-inline: var(--space-2);
+}
+
+.status-pill--success {
+  background: var(--status-positive-bg);
+  color: var(--status-positive-fg);
+}
+
+.status-pill--muted,
+.status-pill--neutral {
+  background: var(--status-neutral-bg);
+  color: var(--status-neutral-fg);
+}
+
+.status-pill--brand {
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.status-pill--warning {
+  background: var(--status-attention-bg);
+  color: var(--color-warning-text);
+}
+
+.status-pill--danger {
+  background: var(--status-negative-bg);
+  color: var(--status-negative-fg);
+}
+
+.status-pill--info {
+  background: var(--status-info-bg);
+  color: var(--status-info-fg);
+}
+
+.status-pill__glyph {
+  font-weight: var(--font-weight-semibold);
+}
+
+/* A severidade é anunciada por leitor de tela; na tela ela vem do glifo e da cor. */
+.status-pill__severity {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

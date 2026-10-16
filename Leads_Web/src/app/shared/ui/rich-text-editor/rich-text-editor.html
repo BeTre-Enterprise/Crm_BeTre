@@ -1,0 +1,60 @@
+<div class="rich-editor">
+  <div class="rich-editor__toolbar" role="toolbar" aria-label="Formatação do conteúdo">
+    <button type="button" title="Título" [disabled]="disabled" (click)="insertHeading()">H</button>
+    <button type="button" title="Negrito" [disabled]="disabled" (click)="command('bold')">
+      <strong>B</strong>
+    </button>
+    <button type="button" title="Itálico" [disabled]="disabled" (click)="command('italic')">
+      <em>I</em>
+    </button>
+    <button
+      type="button"
+      title="Lista com marcadores"
+      [disabled]="disabled"
+      (click)="command('insertUnorderedList')"
+    >
+      Lista
+    </button>
+    <button
+      type="button"
+      title="Lista numerada"
+      [disabled]="disabled"
+      (click)="command('insertOrderedList')"
+    >
+      1. Lista
+    </button>
+    <button type="button" title="Inserir tabela" [disabled]="disabled" (click)="insertTable()">
+      Tabela
+    </button>
+    <span class="rich-editor__divider"></span>
+    <button type="button" [disabled]="disabled || !hasTableSelection" (click)="addRow()">
+      + Linha
+    </button>
+    <button type="button" [disabled]="disabled || !hasTableSelection" (click)="removeRow()">
+      - Linha
+    </button>
+    <button type="button" [disabled]="disabled || !hasTableSelection" (click)="addColumn()">
+      + Coluna
+    </button>
+    <button type="button" [disabled]="disabled || !hasTableSelection" (click)="removeColumn()">
+      - Coluna
+    </button>
+  </div>
+
+  <div
+    #editor
+    class="rich-editor__surface"
+    role="textbox"
+    aria-multiline="true"
+    [id]="id"
+    [attr.tabindex]="disabled ? -1 : 0"
+    [attr.contenteditable]="disabled ? 'false' : 'true'"
+    [attr.data-placeholder]="placeholder"
+    (input)="sync()"
+    (blur)="touch()"
+    (keyup)="captureTableSelection()"
+    (mouseup)="captureTableSelection()"
+  ></div>
+
+  <small>Use a barra para combinar texto, listas e tabelas editáveis na mesma seção.</small>
+</div>

@@ -1,0 +1,94 @@
+<app-page-header
+  eyebrow="Compliance"
+  title="Logs de auditoria"
+  description="Consulte eventos técnicos e operacionais de ações sensíveis do CRM."
+/>
+
+<section class="audit-hero">
+  <div>
+    <span>Auditoria operacional</span>
+    <h2>Eventos sensíveis com contexto rastreável</h2>
+    <p>
+      Use filtros por período, ator, entidade e ação para investigar mudanças relevantes sem sair do
+      fluxo administrativo.
+    </p>
+  </div>
+  <div class="audit-hero__metric">
+    <strong>{{ total() }}</strong>
+    <span>eventos no filtro</span>
+  </div>
+</section>
+
+<app-data-table-shell
+  [loading]="loading()"
+  [empty]="!auditLogs().length"
+  [errorMessage]="errorMessage()"
+  [totalItems]="total()"
+  [page]="filters().page || 1"
+  [pageSize]="filters().pageSize || 20"
+  [sortBy]="filters().sortBy || 'occurredAt'"
+  [sortDir]="filters().sortDir === 'asc' ? 'asc' : 'desc'"
+  emptyTitle="Nenhum evento encontrado"
+  emptyMessage="Revise o período ou os filtros de auditoria para ampliar a consulta."
+  (pageChange)="changePage($event)"
+  (sortChange)="changeSort($event)"
+>
+  <div filters>
+    <app-audit-log-filters
+      [filters]="filters()"
+      (submitted)="applyFilters($event)"
+      (cleared)="clearFilters()"
+    />
+  </div>
+
+  <table table>
+    <thead>
+      <tr>
+        <th
+          app-sortable-header
+          column="occurredAt"
+          [sortBy]="sortBy()"
+          [sortDir]="sortDir()"
+          (sortChange)="changeSort($event)"
+        >
+          Quando
+        </th>
+        <th
+          app-sortable-header
+          column="action"
+          [sortBy]="sortBy()"
+          [sortDir]="sortDir()"
+          (sortChange)="changeSort($event)"
+        >
+          Ação
+        </th>
+        <th
+          app-sortable-header
+          column="actorEmail"
+          [sortBy]="sortBy()"
+          [sortDir]="sortDir()"
+          (sortChange)="changeSort($event)"
+        >
+          Ator
+        </th>
+        <th
+          app-sortable-header
+          column="entityType"
+          [sortBy]="sortBy()"
+          [sortDir]="sortDir()"
+          (sortChange)="changeSort($event)"
+        >
+          Entidade
+        </th>
+        <th>IP</th>
+        <th>Contexto</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (log of auditLogs(); track log.id) {
+        <app-audit-log-row [log]="log" (detailRequested)="openDetail($event)" />
+      }
+    </tbody>
+  </table>
+</app-data-table-shell>

@@ -1,0 +1,8 @@
+<div class="meter" [class.meter--full]="width === 'full'">
+  <div class="meter__track" aria-hidden="true">
+    <div class="meter__fill" [style.width.%]="clamped"></div>
+  </div>
+  <span class="meter__value"
+    ><span class="u-sr-only">{{ label }} </span>{{ clamped }}%</span
+  >
+</div>

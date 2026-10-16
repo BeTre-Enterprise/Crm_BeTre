@@ -1,0 +1,10 @@
+﻿<app-form-field [label]="label" [controlId]="id">
+  <app-listbox
+    [controlId]="id"
+    [options]="listboxOptions()"
+    [value]="value()"
+    [disabled]="disabled || loading()"
+    (valueChange)="change($event)"
+    (touched)="blur()"
+  />
+</app-form-field>

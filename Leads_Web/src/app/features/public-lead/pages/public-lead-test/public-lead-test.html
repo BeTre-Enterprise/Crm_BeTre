@@ -1,0 +1,130 @@
+<main class="public-lead-test">
+  <section class="public-lead-test__intro">
+    <span>Helper técnico</span>
+    <h1>Teste de captura publica de lead</h1>
+    <p>
+      Esta tela existe apenas para QA e integração local do endpoint público. A landing oficial da
+      BeTre continua sendo o site
+      <a [href]="officialSiteUrl" rel="noreferrer" target="_blank">www.betre.com.br</a>.
+    </p>
+    <small>
+      Captcha site key configurada:
+      {{ captchaSiteKey || 'nao configurada neste ambiente' }}
+    </small>
+  </section>
+
+  <form class="public-lead-test__form" [formGroup]="form" (ngSubmit)="submit()">
+    <app-form-error-summary [errors]="errors()"></app-form-error-summary>
+
+    @if (submitted(); as result) {
+      <section class="public-lead-test__success">
+        <strong>Lead recebido pela API</strong>
+        <span>ID: {{ result.id || '-' }}</span>
+        <span>Status: {{ result.status || '-' }}</span>
+        <span>Recebido em: {{ result.receivedAt || '-' }}</span>
+      </section>
+    }
+
+    <div class="public-lead-test__grid">
+      <label>
+        <span>Nome</span>
+        <input type="text" formControlName="name" />
+        @if (form.controls.name.touched && form.controls.name.invalid) {
+          <small>Informe o nome.</small>
+        }
+        @if (apiError('name'); as error) {
+          <small>{{ error }}</small>
+        }
+      </label>
+
+      <label>
+        <span>E-mail</span>
+        <input type="email" formControlName="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small>Informe um e-mail valido.</small>
+        }
+        @if (apiError('email'); as error) {
+          <small>{{ error }}</small>
+        }
+      </label>
+
+      <label>
+        <span>Telefone</span>
+        <input type="text" formControlName="phone" />
+      </label>
+
+      <label>
+        <span>Empresa</span>
+        <input type="text" formControlName="company" />
+      </label>
+
+      <label>
+        <span>Servico</span>
+        <input type="text" formControlName="service" />
+      </label>
+
+      <label>
+        <span>Assunto</span>
+        <input type="text" formControlName="subject" />
+      </label>
+    </div>
+
+    <label>
+      <span>Mensagem</span>
+      <textarea formControlName="message" rows="4"></textarea>
+      @if (form.controls.message.touched && form.controls.message.invalid) {
+        <small>Informe uma mensagem com pelo menos 10 caracteres.</small>
+      }
+      @if (apiError('message'); as error) {
+        <small>{{ error }}</small>
+      }
+    </label>
+
+    <section class="public-lead-test__technical">
+      <h2>Campos técnicos de integração</h2>
+      <div class="public-lead-test__grid">
+        <label>
+          <span>captchaToken</span>
+          <input type="text" formControlName="captchaToken" />
+          @if (form.controls.captchaToken.touched && form.controls.captchaToken.invalid) {
+            <small>Informe o token retornado pelo provedor de captcha.</small>
+          }
+          @if (apiError('captchaToken'); as error) {
+            <small>{{ error }}</small>
+          }
+        </label>
+
+        <label>
+          <span>source</span>
+          <input type="text" formControlName="source" />
+        </label>
+
+        <label>
+          <span>page.path</span>
+          <input type="text" formControlName="path" />
+        </label>
+
+        <label>
+          <span>page.referrer</span>
+          <input type="text" formControlName="referrer" />
+        </label>
+
+        <label class="public-lead-test__wide">
+          <span>client.userAgent</span>
+          <input type="text" formControlName="userAgent" />
+        </label>
+      </div>
+    </section>
+
+    <label class="public-lead-test__consent">
+      <input type="checkbox" formControlName="consentAccepted" />
+      <span>Consentimento aceito para este teste técnico.</span>
+    </label>
+
+    <footer>
+      <button type="submit" class="ui-button ui-button--primary" [disabled]="loading()">
+        {{ loading() ? 'Enviando...' : 'Enviar lead de teste' }}
+      </button>
+    </footer>
+  </form>
+</main>

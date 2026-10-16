@@ -1,0 +1,409 @@
+{
+  "name": "BeTre CRM Design System",
+  "version": "2.0",
+  "repository": "BeTre-Enterprise/Leads_Web",
+  "audited_branch": "main",
+  "theme_default": "dark",
+  "themes": ["dark", "light", "system"],
+  "status_legend": {
+    "existing_shared": "Exists in src/app/shared/ui; reuse before creating anything new.",
+    "existing_composite": "Exists outside shared/ui as a reusable shared business composition.",
+    "domain": "Feature/domain wrapper around shared primitives. Search feature source before creating another.",
+    "approved_pattern": "Approved product composition; may be implemented by composing existing primitives.",
+    "proposed": "Not confirmed as a current reusable primitive. Must not be assumed to exist."
+  },
+  "components": [
+    {
+      "id": "buttons",
+      "name": "Buttons",
+      "selector_or_contract": ".ui-button classes",
+      "kind": "global-style",
+      "source": "src/styles.scss",
+      "summary": "Primary, secondary, ghost and danger actions. This is a global CSS contract, not an Angular Button component.",
+      "status": "existing"
+    },
+    {
+      "id": "action-button",
+      "name": "ActionButton",
+      "selector_or_contract": "app-action-button",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/action-button",
+      "summary": "Accessible row/card action abstraction for contextual actions.",
+      "status": "existing"
+    },
+    {
+      "id": "betre-logo",
+      "name": "BeTreLogo",
+      "selector_or_contract": "app-betre-logo",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/betre-logo",
+      "summary": "Brand mark/wordmark with light/dark tone support.",
+      "status": "existing"
+    },
+    {
+      "id": "breadcrumbs",
+      "name": "Breadcrumbs",
+      "selector_or_contract": "app-breadcrumbs",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/breadcrumbs",
+      "summary": "Route-derived breadcrumb trail.",
+      "status": "existing"
+    },
+    {
+      "id": "page-header",
+      "name": "PageHeader",
+      "selector_or_contract": "app-page-header",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/page-header",
+      "summary": "Page title, eyebrow, description and projected actions.",
+      "status": "existing"
+    },
+    {
+      "id": "entity-tabs",
+      "name": "EntityTabs",
+      "selector_or_contract": "app-entity-tabs",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/entity-tabs",
+      "summary": "Keyboard-accessible record/detail tabs for 360 pages.",
+      "status": "existing"
+    },
+    {
+      "id": "data-table-shell",
+      "name": "DataTableShell",
+      "selector_or_contract": "app-data-table-shell",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/data-table-shell",
+      "summary": "Listing shell that composes filters, projected table, states and pagination.",
+      "status": "existing"
+    },
+    {
+      "id": "sortable-header",
+      "name": "SortableHeader",
+      "selector_or_contract": "th[app-sortable-header]",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/data-table-shell",
+      "summary": "Sortable table header directive with aria-sort and deterministic asc/desc behavior.",
+      "status": "existing"
+    },
+    {
+      "id": "filter-bar",
+      "name": "FilterBar",
+      "selector_or_contract": "app-filter-bar",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/filter-bar",
+      "summary": "Primary filters plus optional advanced disclosure and active count.",
+      "status": "existing"
+    },
+    {
+      "id": "form-field",
+      "name": "FormField",
+      "selector_or_contract": "app-form-field",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/forms/form-field",
+      "summary": "Label, hint, error and ARIA wrapper for custom controls.",
+      "status": "existing"
+    },
+    {
+      "id": "text-field",
+      "name": "TextField",
+      "selector_or_contract": "app-text-field",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/forms/text-field",
+      "summary": "Single-line CVA input with automatic Angular validator errors.",
+      "status": "existing"
+    },
+    {
+      "id": "textarea-field",
+      "name": "TextareaField",
+      "selector_or_contract": "app-textarea-field",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/forms/textarea-field",
+      "summary": "Long-text CVA field.",
+      "status": "existing"
+    },
+    {
+      "id": "select-field",
+      "name": "SelectField",
+      "selector_or_contract": "app-select-field",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/forms/select-field",
+      "summary": "Single-value CVA select; preserves unknown legacy/inactive values.",
+      "status": "existing"
+    },
+    {
+      "id": "checkbox-field",
+      "name": "CheckboxField",
+      "selector_or_contract": "app-checkbox-field",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/forms/checkbox-field",
+      "summary": "Checkbox CVA with clickable label and field feedback contract.",
+      "status": "existing"
+    },
+    {
+      "id": "money-input",
+      "name": "MoneyInput",
+      "selector_or_contract": "app-money-input",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/money-input",
+      "summary": "Currency-oriented numeric input/mask contract.",
+      "status": "existing"
+    },
+    {
+      "id": "currency-select",
+      "name": "CurrencySelect",
+      "selector_or_contract": "app-currency-select",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/currency-select",
+      "summary": "Shared currency vocabulary selector.",
+      "status": "existing"
+    },
+    {
+      "id": "owner-select",
+      "name": "OwnerSelect",
+      "selector_or_contract": "app-owner-select",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/owner-select",
+      "summary": "Shared CRM owner selector.",
+      "status": "existing"
+    },
+    {
+      "id": "rich-text-editor",
+      "name": "RichTextEditor",
+      "selector_or_contract": "app-rich-text-editor",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/rich-text-editor",
+      "summary": "Formatted content editor used by proposal/content flows.",
+      "status": "existing"
+    },
+    {
+      "id": "form-error-summary",
+      "name": "FormErrorSummary",
+      "selector_or_contract": "app-form-error-summary",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/form-error-summary",
+      "summary": "Form-level error summary for non-field/cross-field problems.",
+      "status": "existing"
+    },
+    {
+      "id": "inline-message",
+      "name": "InlineMessage",
+      "selector_or_contract": "app-inline-message",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/feedback/inline-message",
+      "summary": "Persistent regional feedback with neutral/info/success/warning/danger semantics.",
+      "status": "existing"
+    },
+    {
+      "id": "skeleton",
+      "name": "Skeleton",
+      "selector_or_contract": "app-skeleton",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/feedback/skeleton",
+      "summary": "Shape-preserving loading placeholder; reduced-motion aware.",
+      "status": "existing"
+    },
+    {
+      "id": "empty-state",
+      "name": "EmptyState",
+      "selector_or_contract": "app-empty-state",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/states",
+      "summary": "Purposeful empty-region state with action slot.",
+      "status": "existing"
+    },
+    {
+      "id": "error-state",
+      "name": "ErrorState",
+      "selector_or_contract": "app-error-state",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/states",
+      "summary": "Blocking regional error presentation.",
+      "status": "existing"
+    },
+    {
+      "id": "loading-state",
+      "name": "LoadingState",
+      "selector_or_contract": "app-loading-state",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/states",
+      "summary": "Generic loading state when final shape is unknown.",
+      "status": "existing"
+    },
+    {
+      "id": "status-pill",
+      "name": "StatusPill",
+      "selector_or_contract": "app-status-pill",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/status-pill",
+      "summary": "Presentation primitive; domain screens should use domain wrappers.",
+      "status": "existing"
+    },
+    {
+      "id": "confirm-dialog",
+      "name": "ConfirmDialog",
+      "selector_or_contract": "app-confirm-dialog",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/dialogs",
+      "summary": "Blocking confirmation with impact list and optional reason.",
+      "status": "existing"
+    },
+    {
+      "id": "overlay-host",
+      "name": "OverlayHost",
+      "selector_or_contract": "[appOverlayHost]",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/overlay",
+      "summary": "Focus entry/trap/restore and Escape contract for overlays.",
+      "status": "existing"
+    },
+    {
+      "id": "toast",
+      "name": "ToastViewport / ToastService",
+      "selector_or_contract": "app-toast-viewport",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/toast",
+      "summary": "Singleton transient confirmation/error feedback channel.",
+      "status": "existing"
+    },
+    {
+      "id": "global-loading",
+      "name": "GlobalLoading",
+      "selector_or_contract": "app-global-loading",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/global-loading",
+      "summary": "Singleton app-blocking loading indicator.",
+      "status": "existing"
+    },
+    {
+      "id": "concurrency",
+      "name": "ConcurrencyConflictPrompt",
+      "selector_or_contract": "app-concurrency-conflict-prompt",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/concurrency-conflict",
+      "summary": "Singleton conflict-resolution prompt for concurrent edits.",
+      "status": "existing"
+    },
+    {
+      "id": "entity-avatar",
+      "name": "EntityAvatar",
+      "selector_or_contract": "app-entity-avatar",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/entity-avatar",
+      "summary": "Entity-type visual identity using semantic avatar tokens.",
+      "status": "existing"
+    },
+    {
+      "id": "owner-avatar",
+      "name": "OwnerAvatar",
+      "selector_or_contract": "app-owner-avatar",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/owner-avatar",
+      "summary": "Owner identity/avatar with optional floating tooltip.",
+      "status": "existing"
+    },
+    {
+      "id": "money-value",
+      "name": "MoneyValue",
+      "selector_or_contract": "app-money-value",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/value",
+      "summary": "Canonical currency formatting display.",
+      "status": "existing"
+    },
+    {
+      "id": "date-time-value",
+      "name": "DateTimeValue",
+      "selector_or_contract": "app-date-time-value",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/value",
+      "summary": "Canonical date/time display.",
+      "status": "existing"
+    },
+    {
+      "id": "rich-content",
+      "name": "RichContent",
+      "selector_or_contract": "app-rich-content",
+      "kind": "shared-ui",
+      "source": "src/app/shared/ui/rich-content",
+      "summary": "Sanitized rendering of formatted HTML/content.",
+      "status": "existing"
+    },
+    {
+      "id": "header",
+      "name": "Header",
+      "selector_or_contract": "app-header",
+      "kind": "shell",
+      "source": "src/app/shared/ui/header",
+      "summary": "App shell header; emits menuToggle.",
+      "status": "existing"
+    },
+    {
+      "id": "sidebar",
+      "name": "Sidebar",
+      "selector_or_contract": "app-sidebar",
+      "kind": "shell",
+      "source": "src/app/shared/ui/sidebar",
+      "summary": "App shell navigation; receives collapsed and emits collapseToggle.",
+      "status": "existing"
+    },
+    {
+      "id": "tutorial-hub",
+      "name": "TutorialHub",
+      "selector_or_contract": "app-tutorial-hub",
+      "kind": "shell",
+      "source": "src/app/shared/ui/tutorial-hub",
+      "summary": "Contextual product guidance mounted by the shell.",
+      "status": "existing"
+    },
+    {
+      "id": "communication-preferences",
+      "name": "CommunicationPreferencesPanel",
+      "selector_or_contract": "app-communication-preferences-panel",
+      "kind": "shared-composite",
+      "source": "src/app/shared/relationship/components/communication-preferences-panel",
+      "summary": "Shared relationship composition for communication consent/preferences.",
+      "status": "existing"
+    },
+    {
+      "id": "important-dates",
+      "name": "ImportantDatesPanel",
+      "selector_or_contract": "app-important-dates-panel",
+      "kind": "shared-composite",
+      "source": "src/app/shared/relationship/components/important-dates-panel",
+      "summary": "Shared relationship composition for important contact/company dates.",
+      "status": "existing"
+    },
+    {
+      "id": "command-palette",
+      "name": "CommandPalette",
+      "selector_or_contract": "app-command-palette",
+      "kind": "feature-domain",
+      "source": "src/app/features/global-search/components/command-palette",
+      "summary": "Busca global por atalho, montada pelo app-header. Nao e primitive de shared/ui, mas existe e deve ser reusada em vez de reescrita.",
+      "status": "domain"
+    }
+  ],
+  "not_confirmed_as_shared_primitives": [
+    "Button Angular component",
+    "RadioField",
+    "SwitchField",
+    "MultiSelect",
+    "Combobox",
+    "DatePicker",
+    "DateTimePicker component",
+    "Generic Drawer component",
+    "Generic Sheet component",
+    "Generic Popover component",
+    "Generic Tooltip component",
+    "Generic CommandPalette component (ver componente de dominio command-palette)"
+  ],
+  "quality_gates": [
+    "tokens:check",
+    "layers:check",
+    "ds:check",
+    "ds:duplication",
+    "lint",
+    "typecheck",
+    "Playwright/Axe where applicable"
+  ]
+}

@@ -1,0 +1,137 @@
+@if (open()) {
+  <div class="palette-shell">
+    <button
+      type="button"
+      class="palette__backdrop"
+      aria-label="Fechar busca"
+      (click)="close()"
+    ></button>
+
+    <div
+      class="palette"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Busca global"
+      appOverlayHost
+      (dismissed)="close()"
+    >
+      <div class="palette__field">
+        <svg
+          class="palette__field-icon"
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.35-4.35" />
+        </svg>
+
+        <input
+          #queryInput
+          type="text"
+          class="palette__input"
+          placeholder="Buscar empresa, contato, negócio, proposta…"
+          aria-label="Buscar no CRM"
+          autocomplete="off"
+          role="combobox"
+          [attr.aria-expanded]="groups().length > 0"
+          aria-controls="palette-results"
+          [attr.aria-activedescendant]="activeOptionId()"
+          [value]="query()"
+          (input)="onInput($event)"
+          (keydown)="onKeydown($event)"
+        />
+
+        @if (loading()) {
+          <span class="palette__spinner" aria-hidden="true"></span>
+        }
+
+        <button type="button" class="palette__close" (click)="close()">Fechar</button>
+      </div>
+
+      <!--
+        `listbox` só quando há opção para listar. Enquanto a busca está curta, carregando ou
+        sem resultado, o que mora aqui é um parágrafo — e `listbox` exige filhos `option`.
+        Era uma violação crítica: o leitor de tela anunciava uma lista de resultados que não
+        tinha resultado nenhum.
+      -->
+      <div
+        id="palette-results"
+        class="palette__results"
+        [attr.role]="groups().length ? 'listbox' : null"
+        [attr.aria-label]="groups().length ? 'Resultados' : null"
+      >
+        @if (tooShort()) {
+          <p class="palette__hint">
+            Digite ao menos duas letras. Use <kbd>↑</kbd> <kbd>↓</kbd> para escolher,
+            <kbd>Enter</kbd> para abrir e <kbd>Esc</kbd> para fechar.
+          </p>
+        } @else if (failed()) {
+          <p class="palette__state palette__state--error" role="alert">
+            Não foi possível buscar agora. Tente de novo em instantes.
+          </p>
+        } @else if (loading() && groups().length === 0) {
+          <p class="palette__state">Buscando…</p>
+        } @else if (groups().length === 0) {
+          <p class="palette__state">Nenhum resultado para “{{ query() }}”.</p>
+        } @else {
+          @for (group of groups(); track group.type) {
+            <!-- `group` nomeado: dentro de um `listbox`, agrupar opções tem papel próprio, e
+                 o título deixa de ser texto solto entre opções. -->
+            <section class="palette__group" role="group" [attr.aria-label]="group.label">
+              <h2 class="palette__group-label" aria-hidden="true">{{ group.label }}</h2>
+
+              @for (hit of group.hits; track hit.id) {
+                <button
+                  type="button"
+                  class="palette__hit"
+                  [class.palette__hit--active]="isActive(hit)"
+                  role="option"
+                  [id]="optionId(hit)"
+                  [attr.aria-selected]="isActive(hit)"
+                  tabindex="-1"
+                  (click)="choose(hit)"
+                >
+                  <span class="palette__hit-badge" aria-hidden="true">{{
+                    badge(hit.entityType)
+                  }}</span>
+
+                  <span class="palette__hit-body">
+                    <!--
+                      Os três trechos coladinhos, sem quebra de linha entre eles: o Angular
+                      colapsa o espaço em branco do template num espaço de verdade, e
+                      "Segredo Ltda" saía escrito "Seg redo Ltda" — no texto e no leitor de
+                      tela.
+                    -->
+                    @let parts = titleParts(hit);
+                    <span class="palette__hit-title"
+                      ><span>{{ parts.before }}</span
+                      ><mark class="palette__mark">{{ parts.match }}</mark
+                      ><span>{{ parts.after }}</span></span
+                    >
+
+                    @if (hit.subtitle) {
+                      <span class="palette__hit-sub">{{ hit.subtitle }}</span>
+                    }
+                  </span>
+
+                  @if (matchLabel(hit)) {
+                    <span class="palette__hit-match">{{ matchLabel(hit) }}</span>
+                  }
+                </button>
+              }
+            </section>
+          }
+        }
+
+        @if (skippedLabel()) {
+          <p class="palette__skipped">{{ skippedLabel() }}</p>
+        }
+      </div>
+    </div>
+  </div>
+}

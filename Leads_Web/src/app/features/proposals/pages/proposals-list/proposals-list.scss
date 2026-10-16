@@ -1,0 +1,304 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.proposals-list {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.proposals-list__header-actions,
+.proposals-filters__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.proposals-list__header-actions {
+  align-self: flex-start;
+}
+
+.proposals-filters__actions {
+  align-self: end;
+}
+
+.proposals-list__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.proposals-list__metric {
+  display: grid;
+  gap: 0.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.proposals-list__metric--primary {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze);
+}
+
+.proposals-list__metric span,
+.proposals-tab {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.proposals-list__metric strong {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 760;
+}
+
+.proposals-list__metric small,
+.proposals-list__proposal span,
+.proposals-list__date {
+  color: var(--color-text-muted);
+}
+
+.proposals-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.proposals-tab {
+  min-height: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  cursor: pointer;
+  padding: 0 var(--space-3);
+}
+
+.proposals-tab:hover,
+.proposals-tab--active {
+  border-color: var(--color-brand-border-strong);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.proposals-filters {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+:host ::ng-deep .proposals-filters > app-filter-bar {
+  display: block;
+  min-width: 0;
+}
+
+.proposals-field,
+.proposals-search,
+:host ::ng-deep .proposals-field .ui-field {
+  min-width: 0;
+}
+
+.proposals-advanced {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3);
+}
+
+.proposals-advanced summary {
+  cursor: pointer;
+  color: var(--color-text-strong);
+  font-weight: 760;
+}
+
+.proposals-advanced__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  align-items: end;
+  margin-top: var(--space-3);
+}
+
+.proposals-advanced small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.proposals-list__code,
+.proposals-list__money {
+  color: var(--color-text-strong);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.proposals-list__proposal {
+  display: grid;
+  min-width: 18rem;
+  gap: 0.18rem;
+  color: var(--color-text-strong);
+  text-decoration: none;
+}
+
+.proposals-list__proposal strong,
+.proposals-list__proposal span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.proposals-list__proposal strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.proposals-list__proposal span,
+.proposals-list__date {
+  font-size: 0.76rem;
+}
+
+.proposals-list__status,
+.proposals-list__owner-cell,
+.proposals-list__date {
+  white-space: nowrap;
+}
+
+/* A próxima ação é a coluna que responde "o que faço com isto hoje". */
+.proposals-list__next {
+  color: var(--color-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.proposals-list__action-heading,
+.proposals-list__action-cell {
+  width: 5rem;
+  text-align: right;
+}
+
+:host ::ng-deep .proposals-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__toolbar {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table table {
+  width: 100%;
+  min-width: 1080px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table thead th {
+  background: var(--color-surface-elev);
+  color: var(--color-text-muted);
+  font-weight: 760;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table td {
+  height: 3.45rem;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table tbody tr,
+:host ::ng-deep .proposals-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+:host ::ng-deep .proposals-list .data-table-shell__table tbody tr:hover {
+  z-index: 20;
+}
+
+:host ::ng-deep .proposals-list .proposals-list__owner-cell:hover {
+  z-index: 50;
+}
+
+@media (max-width: 980px) {
+  .proposals-list__metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .proposals-filters,
+  .proposals-advanced__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .proposals-list__header-actions,
+  .proposals-filters__actions {
+    justify-content: stretch;
+  }
+
+  .proposals-list__header-actions > *,
+  .proposals-filters__actions > * {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .proposals-list__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .proposals-list__header-actions {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  :host ::ng-deep .proposals-list .data-table-shell__table {
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  :host ::ng-deep .proposals-list .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: fixed;
+  }
+
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(3),
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(4),
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(6),
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(7) {
+    display: none;
+  }
+
+  :host ::ng-deep .proposals-list .data-table-shell__table :is(th, td):nth-child(1) {
+    width: 28%;
+  }
+
+  .proposals-list__proposal {
+    min-width: 0;
+  }
+}

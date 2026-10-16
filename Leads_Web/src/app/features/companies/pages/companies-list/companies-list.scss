@@ -1,0 +1,253 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.companies-list {
+  display: grid;
+  gap: var(--space-5);
+  max-width: 1440px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.companies-list__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.companies-list__summary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-3) var(--space-4);
+}
+
+.companies-list__summary-item--primary {
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze);
+}
+
+.companies-list__summary-item span,
+.companies-field span {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.companies-list__summary-item strong {
+  color: var(--color-text-strong);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 760;
+}
+
+.companies-filters {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  padding: var(--space-4);
+}
+
+.companies-filters__grid {
+  display: grid;
+  grid-template-columns: minmax(18rem, 2fr) minmax(12rem, 1fr) minmax(10rem, 0.8fr);
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.companies-field {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-2);
+}
+
+.companies-field input,
+.companies-field select {
+  width: 100%;
+  min-height: 2.45rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  padding: 0 var(--space-3);
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.companies-filters__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.companies-filters__button {
+  min-width: 6.75rem;
+  min-height: 2.25rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text-strong);
+  cursor: pointer;
+  padding: 0 var(--space-4);
+  font-size: 0.82rem;
+  font-weight: 760;
+}
+
+.companies-filters__button--primary {
+  border-color: var(--color-brand);
+  background: var(--color-brand);
+  color: var(--color-text-on-accent);
+}
+
+.companies-list__company-cell {
+  display: flex;
+  min-width: 16rem;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.companies-list__company-copy {
+  min-width: 0;
+}
+
+.companies-list__company-copy strong,
+.companies-list__company-copy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.companies-list__company-copy strong {
+  color: var(--color-text-strong);
+  font-size: 0.86rem;
+  font-weight: 760;
+}
+
+.companies-list__company-copy span,
+.companies-list__date-cell {
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+}
+
+.companies-list__muted-cell {
+  max-width: 14rem;
+  overflow: hidden;
+  color: var(--color-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.82rem;
+}
+
+.companies-list__date-cell,
+.companies-list__owner-cell {
+  white-space: nowrap;
+}
+
+.companies-list__action-heading,
+.companies-list__action-cell {
+  width: 5rem;
+  text-align: right;
+}
+
+:host ::ng-deep .companies-list .page-header {
+  margin-bottom: 0;
+}
+
+:host ::ng-deep .companies-list .data-table-shell {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  gap: var(--space-4);
+  overflow: visible;
+}
+
+:host ::ng-deep .companies-list .data-table-shell__table {
+  position: relative;
+  z-index: 3;
+  overflow: visible;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  scrollbar-gutter: auto;
+}
+
+:host ::ng-deep .companies-list .data-table-shell__table table {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-width: 960px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:host ::ng-deep .companies-list .data-table-shell__table tbody tr {
+  position: relative;
+}
+
+:host ::ng-deep .companies-list .data-table-shell__table tbody tr:hover {
+  z-index: 20;
+}
+
+:host ::ng-deep .companies-list .data-table-shell__table tbody td {
+  position: relative;
+}
+
+:host ::ng-deep .companies-list .companies-list__owner-cell {
+  position: relative;
+  z-index: 5;
+}
+
+:host ::ng-deep .companies-list .companies-list__owner-cell:hover {
+  z-index: 50;
+}
+
+@media (max-width: 900px) {
+  .companies-list__summary,
+  .companies-filters__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .companies-filters__actions {
+    justify-content: stretch;
+  }
+
+  .companies-filters__button {
+    flex: 1 1 0;
+  }
+}
+
+@media (max-width: 640px) {
+  :host ::ng-deep .companies-list .data-table-shell__table {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  :host ::ng-deep .companies-list .data-table-shell__table table {
+    min-width: 100%;
+    table-layout: auto;
+  }
+
+  :host ::ng-deep .companies-list .data-table-shell__table :is(th, td):nth-child(3),
+  :host ::ng-deep .companies-list .data-table-shell__table :is(th, td):nth-child(4),
+  :host ::ng-deep .companies-list .data-table-shell__table :is(th, td):nth-child(5),
+  :host ::ng-deep .companies-list .data-table-shell__table :is(th, td):nth-child(6) {
+    display: none;
+  }
+
+  .companies-list__company-cell {
+    min-width: 0;
+  }
+
+  .companies-list__owner-cell {
+    width: 3.25rem;
+  }
+}

@@ -1,0 +1,179 @@
+.entity-attachments {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent),
+    var(--color-surface);
+  padding: var(--space-5);
+  box-shadow: 0 18px 50px var(--color-shadow-soft);
+}
+
+.entity-attachments__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.entity-attachments__header h2 {
+  margin: var(--space-1) 0 0;
+}
+
+.entity-attachments__form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-brand-haze-soft);
+}
+
+.entity-attachments__dropzone {
+  display: grid;
+  gap: var(--space-1);
+  min-height: 5.5rem;
+  align-content: center;
+  border: 1px dashed var(--color-brand-border-strong);
+  border-radius: 14px;
+  background: var(--color-surface-elev-2);
+  color: var(--color-text);
+  cursor: pointer;
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.entity-attachments__dropzone input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.entity-attachments__dropzone strong {
+  color: var(--color-text-strong);
+  font-weight: 800;
+}
+
+.entity-attachments__dropzone .ui-button {
+  justify-self: center;
+  margin-top: var(--space-2);
+}
+
+.entity-attachments__dropzone span {
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.entity-attachments__summary {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 0.8fr;
+  gap: var(--space-3);
+}
+
+.entity-attachments__summary div {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface-hover);
+  padding: var(--space-3);
+}
+
+.entity-attachments__summary span {
+  color: var(--color-text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.entity-attachments__summary strong {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entity-attachments__list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.entity-attachments__list article {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--color-surface), var(--color-surface-elev));
+}
+
+.entity-attachments__list strong {
+  color: var(--color-text-strong);
+}
+
+.entity-attachments__list span,
+.entity-attachments__list small {
+  color: var(--color-text-muted);
+  font-weight: 550;
+}
+
+.entity-attachments__list code {
+  overflow-wrap: anywhere;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev-2);
+}
+
+.entity-attachments__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.entity-attachments__actions .ui-button {
+  width: fit-content;
+}
+
+.entity-attachments__list p {
+  margin: 0;
+}
+
+@media (max-width: 760px) {
+  .entity-attachments__summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.entity-attachments__form footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/**
+ * Estado somente-leitura do bloco de escrita.
+ *
+ * Esconder o formulário sem dizer nada faz o usuário procurar o campo que não existe. A
+ * frase ocupa o mesmo lugar e explica que a ação existe e não é dele.
+ */
+.entity-attachments__readonly {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.entity-attachments__file-error {
+  margin: var(--space-2) 0 0;
+  color: var(--color-danger-text);
+  font-size: var(--font-size-sm);
+}

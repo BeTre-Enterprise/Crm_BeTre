@@ -1,0 +1,195 @@
+.stakeholders-editor {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+}
+
+.stakeholders-editor__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.stakeholders-editor__header h3 {
+  margin: 0;
+  color: var(--color-text-strong);
+}
+
+.stakeholders-editor__header p,
+.stakeholders-editor__muted {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.stakeholders-editor__summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.stakeholders-editor__summary div {
+  display: grid;
+  gap: 0.15rem;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.stakeholders-editor__summary dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stakeholders-editor__summary dd {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stakeholders-editor__unknown {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+
+.stakeholders-editor__list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stakeholders-editor__item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.stakeholders-editor__item-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.stakeholders-editor__nature {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.05rem 0.4rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.stakeholders-editor__item-detail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.stakeholders-editor__item-notes {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.stakeholders-editor__item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.stakeholders-editor__form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.stakeholders-editor__field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.stakeholders-editor__field--wide {
+  grid-column: 1 / -1;
+}
+
+.stakeholders-editor__field label,
+.stakeholders-editor__field legend {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stakeholders-editor__field
+  :is(input[type='text'], input[type='number'], input[type='date'], select, textarea) {
+  min-height: var(--control-height-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+  color: var(--color-text);
+  font: inherit;
+  padding: var(--space-2);
+}
+
+.stakeholders-editor__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.stakeholders-editor__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text);
+  font-weight: var(--font-weight-regular);
+}
+
+.stakeholders-editor__error {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-danger-text);
+}
+
+.stakeholders-editor__form-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 760px) {
+  .stakeholders-editor__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stakeholders-editor__form-actions .ui-button {
+    width: 100%;
+  }
+}
+
+.stakeholders-editor__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text);
+}

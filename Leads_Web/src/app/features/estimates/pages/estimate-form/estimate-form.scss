@@ -1,0 +1,157 @@
+.estimate-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+  gap: var(--space-5);
+  align-items: start;
+  max-width: 1320px;
+  margin: var(--space-4) auto 0;
+}
+
+/*
+ * `min-width: 0` e o que impede a coluna do formulario de passar POR BAIXO do resumo.
+ * Um item de grid tem `min-width: auto` por padrao, entao ele nunca encolhe abaixo do
+ * min-content do proprio conteudo: a trilha media 744px, o conteudo pedia 820px (a linha
+ * de quatro campos de precificacao), e os 76px de diferenca vazavam para dentro da coluna
+ * do aside, cobrindo a borda direita do campo "Oportunidade".
+ */
+.estimate-form__main {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+
+.estimate-form__aside {
+  position: sticky;
+  top: 88px;
+}
+
+.panel {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent),
+    var(--color-surface);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.panel__header {
+  margin-bottom: var(--space-4);
+}
+
+.panel__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.7rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.panel__header h2 {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-strong);
+  font-size: 1.25rem;
+}
+
+/*
+ * `min-width: 0` precisa descer tambem para os FILHOS: cada painel e cada campo e, por sua
+ * vez, item de um grid, e herda o mesmo `min-width: auto` que trava o pai. Sem isto o
+ * `min-width: 0` de `.estimate-form__main` sozinho nao basta - o conteudo continua se
+ * recusando a encolher e o vazamento reaparece um nivel abaixo.
+ */
+.estimate-form__main > *,
+.panel-grid > *,
+.two-columns > * {
+  min-width: 0;
+}
+
+/* `minmax(0, 1fr)` pela mesma razao: `1fr` sozinho e `minmax(auto, 1fr)`, e o `auto`
+   deixa cada campo empurrar a trilha para alem da largura disponivel. */
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.panel app-opportunity-select {
+  display: block;
+  margin-bottom: var(--space-4);
+}
+
+.two-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+.panel__header--full {
+  grid-column: 1 / -1;
+}
+
+.rate-card-issue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-md);
+  background: var(--color-warning-haze);
+  color: var(--color-text-strong);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.rate-card-issue span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+@media (max-width: 1100px) {
+  .estimate-form {
+    grid-template-columns: 1fr;
+    margin-top: var(--space-4);
+  }
+
+  .estimate-form__aside {
+    position: static;
+  }
+
+  .panel-grid,
+  .two-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  .panel {
+    padding: var(--space-4);
+  }
+
+  .form-actions {
+    align-items: stretch;
+    flex-direction: column-reverse;
+  }
+
+  .rate-card-issue {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .form-actions .ui-button {
+    width: 100%;
+  }
+
+  .rate-card-issue .ui-button {
+    width: 100%;
+  }
+}

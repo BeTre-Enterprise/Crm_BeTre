@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  height: 100%;
+  flex-shrink: 0;
+  scroll-snap-align: start;
+}
+
+:host:only-child,
+:host:only-child .kanban-column {
+  width: 100%;
+}
+
+.kanban-column {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  width: 22rem;
+  height: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+// ── Column header ─────────────────────────────────────────────
+.kanban-col-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.kanban-col-header__left {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.kanban-col-header__text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.kanban-col-header__dot {
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.kanban-col-header__name {
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.kanban-col-header__description {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kanban-col-header__count {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  /* O fundo é a cor da etapa, e todas elas são claras: em branco, o contador ficava entre
+     1.9:1 e 3.9:1 — o número era decoração, não informação. */
+  color: var(--color-text-on-light-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0 0.3rem;
+}
+
+.kanban-col-header__add {
+  flex-shrink: 0;
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  font-weight: 400;
+  cursor: pointer;
+  line-height: 1;
+  transition:
+    border-color 0.14s,
+    color 0.14s;
+
+  &:hover {
+    border-color: var(--color-brand);
+    color: var(--color-brand-text);
+  }
+}
+
+// ── Column metrics sub-row ────────────────────────────────────
+.kanban-col-metrics {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  background: color-mix(in srgb, var(--color-surface) 60%, var(--color-surface-elev));
+  border-bottom: 1px solid var(--color-border);
+
+  app-money-value {
+    font-size: 0.82rem;
+    color: var(--color-text-strong);
+    font-weight: 600;
+  }
+}
+
+.kanban-col-metrics__sep {
+  color: var(--color-border);
+  font-size: 0.9rem;
+}
+
+.kanban-col-metrics__weighted {
+  color: var(--color-text-muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+// ── Cards area — scrolls vertically ──────────────────────────
+.kanban-col-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 0.9rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+}
+
+.kanban-col-cards > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 560px) {
+  :host {
+    width: min(19rem, calc(100vw - 2 * var(--space-3)));
+  }
+
+  .kanban-column {
+    width: 100%;
+  }
+
+  .kanban-col-header,
+  .kanban-col-metrics,
+  .kanban-col-cards {
+    padding-inline: var(--space-3);
+  }
+}
+
+/** A coluna de destino se anuncia enquanto o cartao esta sobre ela. */
+.kanban-column--drop-target {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -4px;
+  background: var(--color-brand-haze);
+}
+
+/** O que ficou de fora do limite da coluna, dito em vez de escondido. */
+.kanban-col-cards__more {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
+}

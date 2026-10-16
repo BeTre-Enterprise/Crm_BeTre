@@ -1,0 +1,215 @@
+<app-page-header
+  eyebrow="Propostas"
+  [title]="isEdit ? 'Editar rascunho da proposta' : 'Criar proposta'"
+  description="Monte os itens comerciais, validade e precificação. O backend valida a situação e calcula o snapshot."
+/>
+
+@if (loading()) {
+  <app-loading-state message="Carregando proposta..." />
+} @else if (errorMessage()) {
+  <app-error-state [message]="errorMessage()" />
+} @else {
+  @if (estimateId && !isEdit) {
+    <section class="from-estimate-panel">
+      <div>
+        <span>A partir da estimativa</span>
+        <h2>Criar proposta a partir da estimativa</h2>
+        <p>
+          Gera um rascunho preservando linhas e precificação comercial da estimativa
+          @if (estimate(); as estimate) {
+            <strong> v{{ estimate.version }}</strong>
+          }
+          .
+        </p>
+      </div>
+      <button
+        class="ui-button ui-button--primary"
+        type="button"
+        [disabled]="creatingFromEstimate()"
+        (click)="createFromEstimate()"
+      >
+        {{ creatingFromEstimate() ? 'Criando...' : 'Criar proposta' }}
+      </button>
+    </section>
+  }
+
+  <form class="proposal-form" [formGroup]="form" (ngSubmit)="save()">
+    <main class="proposal-form__main">
+      <app-form-error-summary [errors]="formErrors()" />
+
+      <section class="panel">
+        <header class="panel__header">
+          <span>Contexto</span>
+          <h2>Dados comerciais</h2>
+        </header>
+        <app-opportunity-select
+          formControlName="opportunityId"
+          label="Oportunidade"
+          [error]="fieldError('opportunityId')"
+        />
+        <div class="proposal-grid proposal-grid--pricing">
+          <app-date-field
+            controlId="validUntil"
+            label="Validade"
+            formControlName="validUntil"
+          />
+          <app-form-field controlId="currency" label="Moeda">
+            <app-currency-select id="currency" formControlName="currency" />
+          </app-form-field>
+          <app-text-field
+            controlId="markup"
+            label="Markup (%)"
+            type="number"
+            [min]="0"
+            formControlName="markupPercent"
+          />
+          <app-form-field controlId="discount" label="Desconto">
+            <app-money-input
+              id="discount"
+              sign="-"
+              [currency]="form.controls.currency.value"
+              formControlName="discountAmount"
+              ariaLabel="Desconto"
+            />
+            <input
+              class="proposal-field-note"
+              id="discount-description"
+              formControlName="discountDescription"
+              placeholder="Descrição do desconto"
+              aria-label="Descrição do desconto"
+            />
+          </app-form-field>
+          <app-form-field controlId="adjustment" label="Ajuste">
+            <app-money-input
+              id="adjustment"
+              sign="+"
+              [currency]="form.controls.currency.value"
+              formControlName="adjustmentAmount"
+              ariaLabel="Ajuste"
+            />
+            <input
+              class="proposal-field-note"
+              id="adjustment-description"
+              formControlName="adjustmentDescription"
+              placeholder="Descrição do ajuste"
+              aria-label="Descrição do ajuste"
+            />
+          </app-form-field>
+        </div>
+        <div class="proposal-visibility">
+          <label class="proposal-check">
+            <input type="checkbox" formControlName="showItemUnitPrices" />
+            <span class="proposal-check__box"></span>
+            <span>Exibir valor unitário</span>
+          </label>
+          <label class="proposal-check">
+            <input type="checkbox" formControlName="showItemTotals" />
+            <span class="proposal-check__box"></span>
+            <span>Exibir total por item</span>
+          </label>
+          <label class="proposal-check">
+            <input type="checkbox" formControlName="showMarkup" />
+            <span class="proposal-check__box"></span>
+            <span>Exibir markup</span>
+          </label>
+          <label class="proposal-check">
+            <input type="checkbox" formControlName="showInternalCosts" />
+            <span class="proposal-check__box"></span>
+            <span>Exibir custos internos</span>
+          </label>
+        </div>
+        <app-textarea-field
+          controlId="notes"
+          label="Notas comerciais"
+          [rows]="4"
+          placeholder="Condições, escopo comercial e observações para negociação"
+          formControlName="notes"
+        />
+      </section>
+
+      <section class="panel">
+        <app-proposal-items-editor
+          [items]="items"
+          [catalog]="catalog()"
+          [currency]="form.controls.currency.value"
+        />
+      </section>
+
+      <section class="panel proposal-sections">
+        <header class="proposal-sections__header">
+          <div>
+            <span>Conteúdo opcional</span>
+            <h2>Seções adicionais</h2>
+            <p>Inclua premissas, riscos, dependências ou qualquer bloco específico da proposta.</p>
+          </div>
+          <button class="ui-button ui-button--secondary" type="button" (click)="addSection()">
+            Adicionar seção
+          </button>
+        </header>
+
+        <div class="proposal-sections__list" formArrayName="sections">
+          @for (section of sections.controls; track section; let index = $index) {
+            <article class="proposal-section" [formGroupName]="index">
+              <div class="proposal-section__top">
+                <strong>Seção {{ index + 1 }}</strong>
+                <div class="proposal-section__actions">
+                  <button
+                    class="ui-button ui-button--compact"
+                    type="button"
+                    [disabled]="index === 0"
+                    (click)="moveSection(index, -1)"
+                  >
+                    Subir
+                  </button>
+                  <button
+                    class="ui-button ui-button--compact"
+                    type="button"
+                    [disabled]="index === sections.length - 1"
+                    (click)="moveSection(index, 1)"
+                  >
+                    Descer
+                  </button>
+                  <button
+                    class="ui-button ui-button--danger ui-button--compact"
+                    type="button"
+                    (click)="removeSection(index)"
+                  >
+                    Remover
+                  </button>
+                </div>
+              </div>
+              <app-text-field
+                [controlId]="'section-title-' + index"
+                label="Título"
+                [maxLength]="160"
+                placeholder="Ex.: Premissas"
+                formControlName="title"
+              />
+              <app-form-field [controlId]="'section-content-' + index" label="Conteúdo">
+                <app-rich-text-editor [id]="'section-content-' + index" formControlName="content" />
+              </app-form-field>
+              <label class="proposal-section__visibility">
+                <input type="checkbox" formControlName="isActive" />
+                <span class="proposal-check__box"></span>
+                <span>Exibir esta seção na proposta e no PDF</span>
+              </label>
+            </article>
+          } @empty {
+            <app-inline-message
+              message="Nenhuma seção adicional. A proposta continuará usando a estrutura padrão."
+            />
+          }
+        </div>
+      </section>
+
+      <div class="form-actions">
+        <a class="ui-button" routerLink="/app/proposals">Cancelar</a>
+        <button class="ui-button ui-button--primary" type="submit" [disabled]="saving()">
+          {{ saving() ? 'Salvando...' : 'Salvar proposta' }}
+        </button>
+      </div>
+    </main>
+
+    <app-proposal-pricing-summary [proposal]="proposal()" />
+  </form>
+}

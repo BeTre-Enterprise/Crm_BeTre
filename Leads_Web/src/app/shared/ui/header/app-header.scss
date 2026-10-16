@@ -1,0 +1,349 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 56px;
+  padding: 0 var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-translucent);
+  backdrop-filter: blur(14px);
+}
+
+.app-header__menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.app-header__menu-btn:hover {
+  border-color: var(--color-brand);
+  color: var(--color-brand-text);
+}
+
+.app-header__breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.app-header__bc-group {
+  color: var(--color-text-muted);
+  font-size: 0.8125rem;
+}
+
+.app-header__bc-sep {
+  color: var(--color-text-faint);
+  font-size: 0.8125rem;
+}
+
+.app-header__bc-page {
+  overflow: hidden;
+  color: var(--color-text-strong);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.app-header__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-3);
+  height: var(--control-height-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font: inherit;
+  transition: border-color 0.12s;
+}
+
+.app-header__search:hover,
+.app-header__search:focus-visible {
+  border-color: var(--color-brand);
+  color: var(--color-text);
+}
+
+.app-header__search-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-faint);
+  font-size: 0.8125rem;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-header__search-kbd {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 4px;
+  background: var(--color-surface-elev);
+  color: var(--color-text-faint);
+  font-family: inherit;
+  font-size: 0.6875rem;
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.app-header__icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  text-decoration: none;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+
+.app-header__help-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 650;
+  transition:
+    border-color 0.12s,
+    background 0.12s,
+    color 0.12s;
+}
+
+.app-header__help-btn:hover {
+  border-color: var(--color-brand-soft);
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+}
+
+.app-header__icon-btn:hover {
+  background: var(--color-surface-hover);
+  color: var(--color-text-strong);
+}
+
+.app-header__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-brand);
+  color: var(--color-text-on-accent);
+  cursor: pointer;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: opacity 0.12s;
+}
+
+.app-header__avatar:hover {
+  opacity: 0.85;
+}
+
+.app-header__profile {
+  position: relative;
+}
+
+.app-header__profile-backdrop {
+  display: none;
+}
+
+.app-header__profile-menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: var(--z-raised);
+  width: min(15rem, calc(100vw - var(--space-4)));
+  max-height: min(72dvh, 32rem);
+  overflow: auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-elev);
+  box-shadow: 0 18px 44px var(--color-shadow);
+}
+
+.app-header__profile-menu header {
+  display: grid;
+  gap: 0.12rem;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header__profile-menu strong {
+  color: var(--color-text-strong);
+  font-size: 0.92rem;
+}
+
+.app-header__profile-menu span {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+}
+
+.app-header__profile-menu header div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.app-header__profile-menu small {
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-brand-haze);
+  color: var(--color-brand-strong);
+  padding: 0.12rem 0.42rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+}
+
+.app-header__profile-menu nav {
+  display: grid;
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-header__profile-menu a,
+.app-header__profile-menu button {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  padding: 0.62rem var(--space-4);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.app-header__profile-menu a:hover,
+.app-header__profile-menu button:hover {
+  background: var(--color-surface-hover);
+}
+
+.app-header__profile-menu button {
+  color: var(--color-danger);
+}
+
+@media (max-width: 720px) {
+  .app-header {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    min-height: auto;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
+  }
+
+  .app-header__menu-btn {
+    display: inline-flex;
+  }
+
+  .app-header__breadcrumb {
+    overflow: hidden;
+  }
+
+  .app-header__search {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .app-header__help-btn {
+    width: 32px;
+    padding: 0;
+  }
+
+  .app-header__help-btn span {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .app-header {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  /*
+   * So o separador que vem LOGO DEPOIS do grupo oculto some. Esconder todos deixava
+   * "Estimativas Criar" grudado num caminho de duas paginas; nao esconder nenhum deixava
+   * uma barra solta antes do titulo ("/ Oportunidades") quando o caminho tem uma pagina so.
+   * O seletor de irmao adjacente separa exatamente esses dois casos.
+   */
+  .app-header__bc-group {
+    display: none;
+  }
+
+  .app-header__bc-group + .app-header__bc-sep {
+    display: none;
+  }
+
+  .app-header__icon-btn {
+    display: none;
+  }
+
+  .app-header__search-kbd {
+    display: none;
+  }
+
+  .app-header__profile-menu {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 8.5rem);
+    right: var(--space-3);
+    left: var(--space-3);
+    width: auto;
+    max-height: calc(100dvh - 9.5rem);
+    z-index: var(--z-modal);
+  }
+
+  .app-header__profile-backdrop {
+    position: fixed;
+    z-index: var(--z-overlay);
+    inset: 0;
+    display: block;
+    border: 0;
+    background: var(--color-overlay);
+    cursor: default;
+  }
+
+}

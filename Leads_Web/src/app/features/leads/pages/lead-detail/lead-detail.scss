@@ -1,0 +1,213 @@
+@use 'overlay';
+
+.lead-detail {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.lead-detail__grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: stretch;
+}
+
+.lead-detail__context {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.lead-detail__panel,
+.lead-detail__restricted {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(180deg, var(--color-sheen), transparent 42%), var(--color-surface);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+
+.lead-detail__panel {
+  grid-column: span 3;
+  min-height: 10rem;
+}
+
+.lead-detail__panel--primary,
+.lead-detail__panel--message,
+.lead-detail__panel--conversion {
+  grid-column: span 4;
+}
+
+.lead-detail__panel--compact {
+  grid-column: span 3;
+  min-height: 0;
+}
+
+.lead-detail__restricted {
+  border-color: var(--color-warning);
+  background: var(--color-warning-muted);
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.lead-detail h2 {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-strong);
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.lead-detail dl {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.7fr) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.lead-detail dt {
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.lead-detail dd {
+  margin: 0;
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.lead-detail__panel p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.55;
+}
+
+.lead-detail a {
+  color: var(--color-brand-200);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.lead-detail a:hover {
+  color: var(--color-brand-100);
+}
+
+.lead-detail__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.lead-detail__modal {
+  @include overlay.scrim(var(--space-6));
+}
+
+.lead-detail__dialog {
+  @include overlay.panel(var(--space-6));
+
+  display: grid;
+  width: min(32rem, 100%);
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  padding: var(--space-5);
+}
+
+.lead-detail__dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 90rem) {
+  .lead-detail__panel,
+  .lead-detail__panel--primary,
+  .lead-detail__panel--message,
+  .lead-detail__panel--conversion,
+  .lead-detail__panel--compact {
+    grid-column: span 6;
+  }
+}
+
+@media (max-width: 48rem) {
+  .lead-detail__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lead-detail__panel,
+  .lead-detail__panel--primary,
+  .lead-detail__panel--message,
+  .lead-detail__panel--conversion,
+  .lead-detail__panel--compact {
+    grid-column: 1;
+  }
+
+  .lead-detail dl {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .lead-detail dt:not(:first-child) {
+    margin-top: var(--space-2);
+  }
+}
+
+.lead-detail__signals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.lead-detail__context-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.lead-detail__context-strip div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-elev);
+}
+
+.lead-detail__context-strip dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.lead-detail__context-strip dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.lead-detail__panel--foldable > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.lead-detail__panel--foldable > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lead-detail__panel--foldable > summary h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.lead-detail__panel--foldable > summary h2::after {
+  content: '▸';
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.lead-detail__panel--foldable[open] > summary h2::after {
+  content: '▾';
+}

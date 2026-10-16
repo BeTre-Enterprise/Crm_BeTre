@@ -1,0 +1,44 @@
+<article
+  class="notification-item"
+  [class.notification-item--unread]="!notification.isRead"
+  [class.notification-item--compact]="compact"
+  [attr.data-severity]="notification.severity"
+>
+  <div class="notification-item__marker" aria-hidden="true"></div>
+
+  <div class="notification-item__content">
+    <div class="notification-item__meta">
+      <!--
+        A severidade vai como palavra, e não só como cor: o sino é olhado de relance, e uma
+        tarja sozinha não diz nada para quem não distingue vermelho de laranja.
+      -->
+      <app-status-pill [label]="severityLabel()" [tone]="severityTone()" />
+      <span>{{ typeLabel() }}</span>
+      <app-date-time-value [value]="notification.createdAt"></app-date-time-value>
+    </div>
+
+    <h3>{{ notification.title || 'Notificação' }}</h3>
+    <p>{{ notification.message || 'Sem detalhes adicionais.' }}</p>
+
+    @if (isGrouped()) {
+      <p class="notification-item__group">
+        + {{ groupCount - 1 }} {{ groupCount === 2 ? 'aviso' : 'avisos' }} sobre o mesmo registro.
+      </p>
+    }
+
+    <div class="notification-item__actions">
+      @if (target(); as target) {
+        <!-- A rota vem pronta da API: leva ao registro, não à lista onde ele talvez esteja. -->
+        <a [routerLink]="target.url">{{ target.label }}</a>
+      }
+
+      @if (!notification.isRead) {
+        <button type="button" (click)="requestMarkRead($event)" [disabled]="markingRead">
+          {{ markingRead ? 'Marcando...' : 'Marcar como lida' }}
+        </button>
+      } @else {
+        <span class="notification-item__read">Lida</span>
+      }
+    </div>
+  </div>
+</article>

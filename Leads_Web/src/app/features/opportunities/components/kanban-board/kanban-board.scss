@@ -1,0 +1,48 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+/*
+ * O board rola na horizontal e nada dizia isso: nem barra visivel, nem borda cortada, nem
+ * foco de teclado. A mascara desbota as duas pontas SOMENTE quando ha conteudo alem delas
+ * (`--edge-*` sao ligados/desligados pelo scroll via `animation-timeline`, sem JS), e o
+ * `tabindex` faz a regiao ser alcancavel por teclado - um container que rola precisa poder
+ * ser rolado sem mouse.
+ */
+.kanban-board {
+  display: flex;
+  height: 100%;
+  gap: 1rem;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.1rem 0.25rem 0.6rem;
+  scroll-snap-type: x proximity;
+  box-sizing: border-box;
+  scroll-behavior: auto;
+}
+
+.kanban-board:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+app-kanban-column {
+  scroll-snap-align: start;
+}
+
+.kanban-board:has(app-kanban-column:only-child) {
+  overflow-x: hidden;
+}
+
+.kanban-board app-kanban-column:only-child {
+  flex: 1 1 100%;
+}
+
+@media (max-width: 560px) {
+  .kanban-board {
+    gap: var(--space-3);
+    padding-inline: 0;
+  }
+}

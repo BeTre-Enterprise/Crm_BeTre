@@ -1,0 +1,115 @@
+﻿.service-catalog-form {
+  display: grid;
+  max-width: 1180px;
+  gap: 1.25rem;
+  margin: 0 auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+}
+
+.service-catalog-form__hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(circle at top left, var(--color-brand-haze-strong), transparent 28rem),
+    var(--color-surface);
+  box-shadow: none;
+  padding: var(--space-4);
+}
+
+.service-catalog-form__hero span {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.service-catalog-form__hero h2 {
+  margin: 0.25rem 0;
+}
+
+.service-catalog-form__hero p {
+  max-width: 58rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.service-catalog-form__preview {
+  display: grid;
+  min-width: 15rem;
+  align-content: center;
+  gap: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-surface-elev);
+  padding: 1rem;
+}
+
+.service-catalog-form__preview strong {
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+
+.service-catalog-form__preview span {
+  color: var(--color-ink);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-transform: none;
+}
+
+.service-catalog-form__grid {
+  display: grid;
+  grid-template-columns: 0.8fr 1.2fr 1fr;
+  gap: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+.service-catalog-form__wide {
+  grid-column: span 2;
+}
+
+.service-catalog-form__full {
+  grid-column: 1 / -1;
+}
+
+.service-catalog-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+
+@media (max-width: 900px) {
+  .service-catalog-form__hero {
+    flex-direction: column;
+  }
+
+  .service-catalog-form__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .service-catalog-form__wide,
+  .service-catalog-form__full {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .service-catalog-form {
+    padding: var(--space-4);
+  }
+
+  .service-catalog-form__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+}

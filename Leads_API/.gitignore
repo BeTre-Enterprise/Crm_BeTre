@@ -1,0 +1,74 @@
+## Build / bin / obj
+bin/
+obj/
+out/
+publish/
+
+## User-specific
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+
+## VS / Rider / etc
+.vs/
+.idea/
+*.DotSettings.user
+
+## Logs
+logs/
+*.log
+*.zip
+*.tgz
+*.[Cc]ache
+
+## Runtime storage
+**/App_Data/attachments/
+
+## OS files
+.DS_Store
+Thumbs.db
+
+## Dotnet
+[Bb]in/
+[Oo]bj/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## NuGet
+*.nupkg
+*.nuget.props
+*.nuget.targets
+packages/
+.nuget/
+
+## Coverage / test
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+## Rider / Resharper / analyzers
+_ReSharper*/
+*.DotSettings
+
+## Publish artifacts
+*.Publish.xml
+
+## Secrets / config locais
+**/appsettings.Local.json
+**/appsettings.Development.local.json
+**/appsettings.Development.json
+.env
+.env.*
+*.local.md
+
+## Node (se algum dia tiver)
+node_modules/
+npm-debug.log
+yarn.lock
+pnpm-lock.yaml
+
+## GitHub Actions artifacts
+.github/workflows/*.tmp
