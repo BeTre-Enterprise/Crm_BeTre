@@ -43,10 +43,17 @@ cd "$ROOT_DIR"
 case "$TARGET" in
   hml)
     deploy_env hml crm-betre-hml
+    echo ""
+    echo "API HML:  http://127.0.0.1:5085/health/live"
+    echo "Web HML:  http://127.0.0.1:3085"
+    echo "Health:   curl -fsS http://127.0.0.1:5085/health/ready"
     ;;
   prod)
-    echo "Prod ainda não liberado neste script — use hml primeiro."
-    exit 1
+    deploy_env prod crm-betre-prod
+    echo ""
+    echo "API prod: http://127.0.0.1:5086/health/live"
+    echo "Web prod: http://127.0.0.1:3086"
+    echo "Health:   curl -fsS http://127.0.0.1:5086/health/ready"
     ;;
   *)
     echo "Uso: $0 [hml|prod]"
@@ -55,11 +62,6 @@ case "$TARGET" in
 esac
 
 echo ""
-echo "CRM BeTre na VPS (somente localhost — Nginx da VPS faz o proxy):"
-echo "  Postgres: nativo da VPS (criar user/DB na mão antes do deploy)"
-echo "  API HML:  http://127.0.0.1:5085/health/live"
-echo "  Web HML:  http://127.0.0.1:3085"
-echo ""
-echo "Próximo passo: criar sites Nginx+Certbot no host (não versionados neste repo)."
-echo "Migration: CRM000_InitialPostgres (manual, antes ou na janela de cutover)."
-echo "Health: curl -sS http://127.0.0.1:5085/health/ready"
+echo "CRM BeTre na VPS (somente localhost — Nginx da VPS faz o proxy)."
+echo "Postgres: nativo (user/DB + CRM000 antes do up)."
+echo "Nginx+Certbot no host (não versionados neste repo)."
