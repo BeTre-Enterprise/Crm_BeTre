@@ -215,6 +215,9 @@ public sealed class PermissionMatrixTests
             ["AuthController.RequestEmailChange"] = "acao sobre a propria conta do token",
             ["AuthController.AdminCheck"] = "sonda de papel: a resposta e o proprio status",
 
+            ["WhatsAppWebhookController.Verify"] = "verificacao da Meta pelo token; desligado por configuracao",
+            ["WhatsAppWebhookController.Receive"] = "chamada da Meta autenticada pela assinatura do corpo; desligado por configuracao",
+
             ["PublicProposalsController.View"] = "link publico da versao, com token e rate limit",
             ["PublicProposalsController.Document"] = "link publico da versao, com token e rate limit",
             ["PublicProposalsController.Accept"] = "decisao do cliente pelo link publico",

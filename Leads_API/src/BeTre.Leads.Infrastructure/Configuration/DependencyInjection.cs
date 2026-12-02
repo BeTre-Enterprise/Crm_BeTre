@@ -60,6 +60,7 @@ using BeTre.Leads.Infrastructure.Modules.RateCard.Repositories;
 using BeTre.Leads.Infrastructure.Modules.ServiceCatalog.Repositories;
 using BeTre.Leads.Infrastructure.Modules.Timeline.Repositories;
 using BeTre.Leads.Infrastructure.Modules.Users.Repositories;
+using BeTre.Leads.Application.UseCases.WhatsApp;
 using BeTre.Leads.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -80,6 +81,7 @@ public static class DependencyInjection
         AddLeadRetention(services);
         AddCaptcha(services, cfg, env);
         AddEmail(services, cfg);
+        AddWhatsApp(services, cfg);
         services.AddSingleton<IFrontendUrlProvider, FrontendUrlProvider>();
         return services;
     }
@@ -215,6 +217,50 @@ public static class DependencyInjection
         services.AddHttpClient<ICaptchaValidator, TurnstileCaptchaValidator>(client =>
         {
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+            client.Timeout = TimeSpan.FromSeconds(10);
+        });
+    }
+
+    private static void AddWhatsApp(IServiceCollection services, IConfiguration cfg)
+    {
+        services.AddScoped<IWhatsAppConversationRepository, Modules.WhatsApp.WhatsAppConversationRepository>();
+
+        var enabled = string.Equals(cfg["WHATSAPP_ENABLED"], "true", StringComparison.OrdinalIgnoreCase);
+        if (!enabled)
+        {
+            services.AddSingleton(WhatsAppBotSettings.Disabled);
+            services.AddSingleton<IWhatsAppChannel, Modules.WhatsApp.DisabledWhatsAppChannel>();
+            return;
+        }
+
+        string Required(string key)
+        {
+            var value = cfg[key];
+            if (string.IsNullOrWhiteSpace(value))
+                throw new InvalidOperationException($"{key} nao configurado (obrigatorio quando WHATSAPP_ENABLED=true).");
+            return value.Trim();
+        }
+
+        var phoneNumberId = Required("WHATSAPP_PHONE_NUMBER_ID");
+        var privacyUrl = Required("WHATSAPP_PRIVACY_NOTICE_URL");
+        if (!Uri.TryCreate(privacyUrl, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            throw new InvalidOperationException("WHATSAPP_PRIVACY_NOTICE_URL deve ser uma URL https absoluta.");
+
+        services.AddSingleton(new WhatsAppBotSettings(
+            Enabled: true,
+            PhoneNumberId: phoneNumberId,
+            VerifyToken: Required("WHATSAPP_VERIFY_TOKEN"),
+            AppSecret: Required("WHATSAPP_APP_SECRET"),
+            PrivacyNoticeUrl: privacyUrl,
+            ConsentVersion: Required("WHATSAPP_CONSENT_VERSION")));
+
+        services.AddSingleton(new Modules.WhatsApp.WhatsAppGraphSettings(
+            phoneNumberId,
+            Required("WHATSAPP_ACCESS_TOKEN"),
+            string.IsNullOrWhiteSpace(cfg["WHATSAPP_GRAPH_API_VERSION"]) ? "v21.0" : cfg["WHATSAPP_GRAPH_API_VERSION"]!.Trim()));
+
+        services.AddHttpClient<IWhatsAppChannel, Modules.WhatsApp.GraphApiWhatsAppChannel>(client =>
+        {
             client.Timeout = TimeSpan.FromSeconds(10);
         });
     }

@@ -2,7 +2,7 @@
 
 > **Documento derivado.** Gerado a partir de
 > `src/BeTre.Leads.Infrastructure/Persistence/Migrations/LeadsDbContextModelSnapshot.cs`,
-> que reflete o modelo do `LeadsDbContext` na migration `20261016063712_CRM000_InitialPostgres`.
+> que reflete o modelo do `LeadsDbContext` na migration `20261202032351_CRM001_WhatsAppConversations`.
 > A paridade entre este documento e o modelo real é verificada por
 > `tests/BeTre.Leads.Tests/Architecture/SchemaInventoryTests.cs`, que falha quando uma
 > tabela ou coluna do modelo não está descrita aqui.
@@ -12,8 +12,8 @@ Este inventário é a base factual das Issues de evolução de dados. Ele respon
 [`compatibility-map.md`](compatibility-map.md) e o **"por que está assim"** — cascata,
 concorrência e índice — está em [`referential-integrity.md`](referential-integrity.md).
 
-- Entidades mapeadas: **38**
-- Migrations aplicadas: **1** (`20261016063712_CRM000_InitialPostgres`)
+- Entidades mapeadas: **40**
+- Migrations aplicadas: **2** (`20261016063712_CRM000_InitialPostgres`, `20261202032351_CRM001_WhatsAppConversations`)
 - Provider: PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL` 8.0.11)
 
 ## Convenções observadas no modelo atual
@@ -1722,3 +1722,51 @@ Chave primária: `Id`
 
 - (`Email`) — **único** — nome `UX_Users_Email`
 
+### `WhatsAppConversations`
+
+Entidade: `BeTre.Leads.Domain.WhatsApp.WhatsAppConversation`  
+Nome qualificado: `crm.WhatsAppConversations`  
+Chave primária: `Id`
+
+> Estado do robô de atendimento no WhatsApp. **Os dados parciais (`Name`, `Company`, `Email`,
+> `Need`) existem só até virarem um Lead ou até a pessoa recusar**; depois são apagados.
+> Fica o telefone, o estado e a referência do Lead criado. Sem política de retenção própria
+> ainda: telefone de conversa encerrada precisa entrar nas rotinas de LGPD.
+
+| Coluna | Tipo SQL | Obrigatória | Default | Observação |
+| --- | --- | :---: | --- | --- |
+| `Id` | `uuid` | sim | — | chave primária |
+| `Phone` | `varchar(20)` | sim | — | só dígitos, com DDI; único |
+| `State` | `varchar(30)` | sim | — | `AwaitingConsent`, `AskingName`, `AskingCompany`, `AskingEmail`, `AskingNeed`, `HandedOff`, `Closed` |
+| `Name` | `varchar(120)` | — | — | parcial; apagado ao concluir ou recusar |
+| `Company` | `varchar(120)` | — | — | parcial; apagado ao concluir ou recusar |
+| `Email` | `varchar(254)` | — | — | parcial; apagado ao concluir ou recusar |
+| `Need` | `varchar(2000)` | — | — | parcial; apagado ao concluir ou recusar |
+| `ConsentVersion` | `varchar(40)` | — | — | versão do aviso aceito |
+| `ConsentAcceptedAt` | `timestamptz` | — | — | — |
+| `LeadId` | `uuid` | — | — | Lead criado; sem FK (referência fraca) |
+| `CreatedAt` | `timestamptz` | sim | `now() AT TIME ZONE 'utc'` | — |
+| `UpdatedAt` | `timestamptz` | sim | `now() AT TIME ZONE 'utc'` | — |
+
+Índices:
+
+- (`Phone`) — **único** — nome `UX_WhatsAppConversations_Phone`
+
+### `WhatsAppProcessedMessages`
+
+Entidade: `BeTre.Leads.Domain.WhatsApp.WhatsAppProcessedMessage`  
+Nome qualificado: `crm.WhatsAppProcessedMessages`  
+Chave primária: `Id`
+
+> Referência externa genérica (canal + id) para não processar duas vezes a mesma mensagem
+> reenviada pela Meta. Não guarda texto nem telefone.
+
+| Coluna | Tipo SQL | Obrigatória | Default | Observação |
+| --- | --- | :---: | --- | --- |
+| `Id` | `uuid` | sim | — | chave primária |
+| `ExternalId` | `varchar(200)` | sim | — | id da mensagem no provider; único |
+| `ProcessedAt` | `timestamptz` | sim | `now() AT TIME ZONE 'utc'` | — |
+
+Índices:
+
+- (`ExternalId`) — **único** — nome `UX_WhatsAppProcessedMessages_ExternalId`

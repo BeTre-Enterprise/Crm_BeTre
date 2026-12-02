@@ -495,6 +495,8 @@ que", e a mais permissiva venceria no dia em que as duas divergissem.
 | `POST /api/v1/auth/email-change-request` | autenticado, sobre a propria conta |
 | `GET /api/v1/auth/me` | autenticado, sobre a propria conta |
 | `GET /api/v1/auth/admin-check` | papel `Admin`. Sonda de papel, nao de capability: a pergunta e "sou Admin?" e a resposta e o proprio status — `204` ou `403`. |
+| `GET /api/v1/whatsapp/webhook` | _publico_ por desenho (verificacao da Meta): exige `hub.verify_token` correto, rate limit `whatsapp-webhook`; `404` com o robo desligado |
+| `POST /api/v1/whatsapp/webhook` | _publico_ por desenho (chamada da Meta): exige assinatura `X-Hub-Signature-256` valida do corpo bruto, limite de 256 KB, rate limit `whatsapp-webhook`; `404` com o robo desligado |
 
 ## 403 ou 404
 

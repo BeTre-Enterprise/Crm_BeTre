@@ -163,6 +163,7 @@ builder.Services.AddLeadsSwagger();
 builder.Services.AddValidatorsFromAssemblyContaining<LeadCreateRequestValidator>(includeInternalTypes: true);
 
 builder.Services.AddScoped<ICreateLeadHandler, CreateLeadHandler>();
+builder.Services.AddScoped<BeTre.Leads.Application.UseCases.WhatsApp.IWhatsAppInboundHandler, BeTre.Leads.Application.UseCases.WhatsApp.WhatsAppInboundHandler>();
 builder.Services.AddSingleton<IApplicationMetrics, NoOpApplicationMetrics>();
 builder.Services.AddScoped<IResourceOwnershipReader, ResourceOwnershipReader>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -307,6 +308,7 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy("auth-refresh", httpContext => FixedWindowByIp(httpContext, 20, TimeSpan.FromMinutes(1)));
 
     options.AddPolicy("public-proposal", httpContext => FixedWindowByIp(httpContext, 30, TimeSpan.FromMinutes(1)));
+    options.AddPolicy("whatsapp-webhook", httpContext => FixedWindowByIp(httpContext, 600, TimeSpan.FromMinutes(1)));
 });
 
 builder.Services.AddHealthChecks()

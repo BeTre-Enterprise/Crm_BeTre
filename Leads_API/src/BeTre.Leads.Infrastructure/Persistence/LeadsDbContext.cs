@@ -14,6 +14,7 @@ using BeTre.Leads.Domain.Proposals;
 using BeTre.Leads.Domain.Pricing;
 using BeTre.Leads.Domain.RateCard;
 using BeTre.Leads.Domain.ServiceCatalog;
+using BeTre.Leads.Domain.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 
 namespace BeTre.Leads.Infrastructure.Persistence;
@@ -21,6 +22,8 @@ namespace BeTre.Leads.Infrastructure.Persistence;
 public sealed class LeadsDbContext : DbContext
 {
     public DbSet<Lead> Leads => Set<Lead>();
+    public DbSet<WhatsAppConversation> WhatsAppConversations => Set<WhatsAppConversation>();
+    public DbSet<WhatsAppProcessedMessage> WhatsAppProcessedMessages => Set<WhatsAppProcessedMessage>();
     public DbSet<User> Users => Set<User>();
     public DbSet<Role> Roles => Set<Role>();
     public DbSet<UserRole> UserRoles => Set<UserRole>();
@@ -178,6 +181,8 @@ public sealed class LeadsDbContext : DbContext
         modelBuilder.ApplyConfiguration(new Configurations.CommunicationTemplateRevisionConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.AutomationRuleConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.CommunicationDeliveryConfiguration());
+        modelBuilder.ApplyConfiguration(new Configurations.WhatsAppConversationConfiguration());
+        modelBuilder.ApplyConfiguration(new Configurations.WhatsAppProcessedMessageConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.CommunicationPreferenceChangeConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.OpportunityTermConfiguration());
         modelBuilder.ApplyConfiguration(new Configurations.OpportunityStakeholderConfiguration());

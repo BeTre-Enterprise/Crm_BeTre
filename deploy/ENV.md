@@ -88,3 +88,20 @@ CRM **não** usa MinIO / face (ignorado neste projeto).
 ## Migration
 
 Só `CRM000_InitialPostgres`. Ver `Leads_API/docs/deploy/release-runbook.md`.
+
+## Robô de WhatsApp (opcional; desligado por padrão)
+
+Só funciona com `WHATSAPP_ENABLED=true`. Com o robô ligado, **todas** as variáveis abaixo são obrigatórias (exceto a versão da API) e a API falha na subida se faltar alguma. Com o robô desligado, o endpoint `/api/v1/whatsapp/webhook` responde 404.
+
+| Variável | Descrição |
+| --- | --- |
+| `WHATSAPP_ENABLED` | `true` liga o robô; qualquer outro valor desliga |
+| `WHATSAPP_PHONE_NUMBER_ID` | Identificação do número na Meta (não é o telefone). Mensagens de outro número são ignoradas |
+| `WHATSAPP_VERIFY_TOKEN` | Texto escolhido por nós; colado no painel da Meta ao configurar o webhook. **Segredo** |
+| `WHATSAPP_APP_SECRET` | Segredo do app na Meta; valida a assinatura de cada chamada. **Segredo** |
+| `WHATSAPP_ACCESS_TOKEN` | Token permanente de usuário do sistema, com permissão só de mensagens do WhatsApp. **Segredo**. O token temporário do painel expira em horas |
+| `WHATSAPP_PRIVACY_NOTICE_URL` | URL `https` do aviso de privacidade, citada na conversa |
+| `WHATSAPP_CONSENT_VERSION` | Versão do aviso aceito; gravada no lead (ex.: `wa-2026-12`) |
+| `WHATSAPP_GRAPH_API_VERSION` | Opcional; padrão `v21.0` |
+
+URL do webhook a cadastrar na Meta: `https://<dominio-da-api>/api/v1/whatsapp/webhook`.
