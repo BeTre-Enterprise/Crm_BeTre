@@ -530,6 +530,7 @@ public sealed class WhatsAppBotTests
         c.OptedOutAt.Should().Be(Now);
         h.CreatedActivities.Single().Body.Should().Contain("não receber mais mensagens");
         h.Sent.Last().Should().Contain("não vamos mais enviar mensagens");
+        h.Dispatched.Last().Discriminator.Should().Be("optout", "o pedido de parar nao pode sumir no agrupamento de 15 minutos");
     }
 
     [Fact]
@@ -559,6 +560,7 @@ public sealed class WhatsAppBotTests
         alert.Type.Should().Be(NotificationCatalog.WhatsAppDeliveryFailed);
         alert.Message.Should().Contain("token");
         alert.Message.Should().NotContain("5541999990000");
+        alert.RelatedEntityId.Should().Be(WhatsAppLeadLog.ChannelAlertId, "token vencido e problema do canal, nao da conversa");
     }
 
     [Fact]

@@ -203,7 +203,7 @@ public sealed class WhatsAppInboundHandler : IWhatsAppInboundHandler
         {
             conversation.OptOut(now);
             await _log.AddInboundAsync(leadId, $"{message.Text} (pediu para não receber mais mensagens)", now, ct);
-            await _log.NotifyMessageReceivedAsync(conversation, "Pediu para não receber mais mensagens.", now, ct);
+            await _log.NotifyMessageReceivedAsync(conversation, "Pediu para não receber mais mensagens.", now, ct, "optout");
             reply = WhatsAppConversationFlow.OptOutConfirmation();
         }
         else

@@ -18,6 +18,12 @@ public sealed class WhatsAppLeadLog
     public const string OutboundSubject = "WhatsApp enviado";
     public const int MaxTextLength = 4000;
 
+    /// <summary>
+    /// Entidade fixa dos avisos de falha de acesso (token vencido): o problema e do canal, nao da
+    /// conversa, entao a janela de 1 h vale para o canal inteiro em vez de repetir por cliente.
+    /// </summary>
+    public static readonly Guid ChannelAlertId = new("6b7a0e3c-2f4d-4c1a-9e5b-77a1c0d4e8f2");
+
     private readonly IActivityRepository _activities;
     private readonly IWhatsAppConversationRepository _conversations;
     private readonly INotificationDispatcher _notifications;
@@ -71,7 +77,8 @@ public sealed class WhatsAppLeadLog
         WhatsAppConversation conversation,
         string preview,
         DateTime nowUtc,
-        CancellationToken ct)
+        CancellationToken ct,
+        string? discriminator = null)
     {
         if (conversation.LeadId is not { } leadId)
             return;
@@ -85,6 +92,7 @@ public sealed class WhatsAppLeadLog
                 "Cliente respondeu no WhatsApp",
                 $"Final {Suffix(conversation.Phone)}: {text}",
                 leadId,
+                Discriminator: discriminator,
                 OccurredAtUtc: nowUtc), ct);
         }
     }
@@ -95,7 +103,8 @@ public sealed class WhatsAppLeadLog
         DateTime nowUtc,
         CancellationToken ct)
     {
-        var reason = error is WhatsAppSendException { IsAuthFailure: true }
+        var authFailure = error is WhatsAppSendException { IsAuthFailure: true };
+        var reason = authFailure
             ? "A Meta recusou o acesso (token vencido ou sem permissão). Gere um token novo."
             : "A Meta não aceitou a mensagem ou não respondeu. O cliente ficou sem resposta.";
 
@@ -108,7 +117,7 @@ public sealed class WhatsAppLeadLog
                     NotificationCatalog.WhatsAppDeliveryFailed,
                     "Falha ao responder no WhatsApp",
                     $"Final {Suffix(conversation.Phone)}. {reason}",
-                    conversation.LeadId ?? conversation.Id,
+                    authFailure ? ChannelAlertId : conversation.LeadId ?? conversation.Id,
                     OccurredAtUtc: nowUtc), ct);
             }
         }
