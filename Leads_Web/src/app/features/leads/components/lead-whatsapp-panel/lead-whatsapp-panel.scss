@@ -1,0 +1,100 @@
+.lead-whatsapp {
+  display: grid;
+  gap: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: linear-gradient(180deg, var(--color-sheen), transparent), var(--color-surface);
+  padding: var(--space-5);
+  box-shadow: 0 18px 50px var(--color-shadow-soft);
+}
+
+.lead-whatsapp__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.lead-whatsapp__header span {
+  color: var(--color-brand-strong);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.lead-whatsapp__header h2 {
+  margin: var(--space-1) 0 0;
+}
+
+.lead-whatsapp__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+}
+
+.lead-whatsapp__list {
+  display: grid;
+  gap: var(--space-3);
+  max-height: 28rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.lead-whatsapp__message {
+  justify-self: start;
+  max-width: min(36rem, 90%);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-elev);
+}
+
+.lead-whatsapp__message--out {
+  justify-self: end;
+  border-color: var(--color-brand-border);
+  background: var(--color-brand-haze-soft);
+}
+
+.lead-whatsapp__message--failed {
+  border-style: dashed;
+  opacity: 0.75;
+}
+
+.lead-whatsapp__message p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.lead-whatsapp__message small {
+  display: block;
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.lead-whatsapp__composer {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.lead-whatsapp__composer footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.lead-whatsapp__empty,
+.lead-whatsapp__readonly {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: 14px;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

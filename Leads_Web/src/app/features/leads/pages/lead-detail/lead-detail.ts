@@ -41,6 +41,7 @@ import { ConcurrencyConflictService } from '@core/errors/concurrency-conflict.se
 import { OverlayHost } from '@shared/ui/overlay/overlay-host';
 import { InlineMessage } from '@shared/ui/feedback/inline-message/inline-message';
 import { TextareaField } from '@shared/ui/forms/textarea-field/textarea-field';
+import { LeadWhatsAppPanel } from '../../components/lead-whatsapp-panel/lead-whatsapp-panel';
 import { SelectField, type SelectOption } from '@shared/ui/forms/select-field/select-field';
 
 @Component({
@@ -58,6 +59,7 @@ import { SelectField, type SelectOption } from '@shared/ui/forms/select-field/se
     LeadPriorityBadge,
     LeadScoreDetail,
     LeadStatusBadge,
+    LeadWhatsAppPanel,
     LoadingState,
     MergeWorkbench,
     OverlayHost,

@@ -11,6 +11,7 @@ public static class NotificationTargets
         {
             "Activity" => $"/app/activities/{relatedEntityId}",
             "Lead" => $"/app/leads/{relatedEntityId}",
+            "WhatsApp" => "/app/leads",
             "Opportunity" => $"/app/opportunities/{relatedEntityId}",
             "Proposal" => $"/app/proposals/{relatedEntityId}",
 

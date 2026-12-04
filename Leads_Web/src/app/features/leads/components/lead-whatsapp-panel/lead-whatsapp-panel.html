@@ -1,0 +1,100 @@
+@if (loading()) {
+  <section class="lead-whatsapp">
+    <app-loading-state message="Carregando conversa do WhatsApp"></app-loading-state>
+  </section>
+} @else if (errorMessage()) {
+  <section class="lead-whatsapp">
+    <app-error-state [message]="errorMessage()"></app-error-state>
+  </section>
+} @else if (status()?.available) {
+  <section class="lead-whatsapp" aria-labelledby="lead-whatsapp-title">
+    <header class="lead-whatsapp__header">
+      <div>
+        <span>WhatsApp da BeTre</span>
+        <h2 id="lead-whatsapp-title">Conversa</h2>
+      </div>
+      <div class="lead-whatsapp__meta">
+        <small>Final {{ status()?.phoneSuffix }}</small>
+        <button type="button" class="ui-button ui-button--secondary" (click)="refresh()">
+          Atualizar
+        </button>
+      </div>
+    </header>
+
+    @if (!messages().length) {
+      <p class="lead-whatsapp__empty">
+        Ainda não há mensagens depois do cadastro. O que o cliente escrever aparece aqui.
+      </p>
+    } @else {
+      <ol class="lead-whatsapp__list">
+        @for (message of messages(); track message.id) {
+          <li
+            class="lead-whatsapp__message"
+            [class.lead-whatsapp__message--out]="message.direction === 'out'"
+            [class.lead-whatsapp__message--failed]="message.failed"
+          >
+            <p>{{ message.text }}</p>
+            <small>
+              {{ message.direction === 'in' ? 'Cliente' : message.authorName || 'Equipe' }} ·
+              {{ message.at | dateTime }}
+              @if (message.failed) {
+                · <strong>não enviada</strong>
+              }
+            </small>
+          </li>
+        }
+      </ol>
+    }
+
+    @if (status()?.optedOut) {
+      <app-inline-message
+        severity="warning"
+        title="O cliente pediu para não receber mensagens"
+        message="Respeite o pedido. Se ele escrever de novo, a conversa reabre sozinha."
+      ></app-inline-message>
+    } @else if (!status()?.botEnabled) {
+      <app-inline-message
+        severity="neutral"
+        message="O WhatsApp da BeTre está desligado neste ambiente. Dá para ler, mas não enviar."
+      ></app-inline-message>
+    } @else if (!status()?.windowOpen) {
+      <app-inline-message
+        severity="info"
+        title="Passaram 24 horas da última mensagem do cliente"
+        message="Pela regra da Meta só dá para responder quando ele escrever de novo. Use e-mail ou telefone."
+      ></app-inline-message>
+    } @else if (auth.can('leads.write')) {
+      <form class="lead-whatsapp__composer" (submit)="send(); $event.preventDefault()">
+        <app-textarea-field
+          controlId="lead-whatsapp-text"
+          label="Responder pelo WhatsApp"
+          [hint]="
+            'Pode responder até ' +
+            (status()?.windowEndsAt | dateTime) +
+            '. O cliente vê a mensagem como sendo da BeTre.'
+          "
+          [rows]="3"
+          [maxLength]="4000"
+          placeholder="Escreva a resposta para o cliente."
+          [formControl]="text"
+        />
+        @if (sendError()) {
+          <app-inline-message severity="danger" [message]="sendError()"></app-inline-message>
+        }
+        <footer>
+          <button
+            type="submit"
+            class="ui-button ui-button--primary"
+            [disabled]="sending() || text.invalid"
+          >
+            {{ sending() ? 'Enviando...' : 'Enviar' }}
+          </button>
+        </footer>
+      </form>
+    } @else {
+      <p class="lead-whatsapp__readonly">
+        Responder ao cliente não faz parte do seu acesso. A conversa continua visível.
+      </p>
+    }
+  </section>
+}

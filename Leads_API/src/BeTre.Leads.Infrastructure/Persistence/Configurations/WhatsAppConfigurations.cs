@@ -24,12 +24,20 @@ internal sealed class WhatsAppConversationConfiguration : IEntityTypeConfigurati
 
         b.Property(x => x.LeadId);
 
+        b.Property(x => x.Topic).HasMaxLength(WhatsAppTopic.MaxLength);
+        b.Property(x => x.LastInboundAt);
+        b.Property(x => x.LastAcknowledgedAt);
+        b.Property(x => x.OptedOutAt);
+
         b.Property(x => x.CreatedAt).HasDefaultValueSql("(now() AT TIME ZONE 'utc')");
         b.Property(x => x.UpdatedAt).HasDefaultValueSql("(now() AT TIME ZONE 'utc')");
 
         b.HasIndex(x => x.Phone)
             .IsUnique()
             .HasDatabaseName("UX_WhatsAppConversations_Phone");
+
+        b.HasIndex(x => x.LeadId)
+            .HasDatabaseName("IX_WhatsAppConversations_LeadId");
     }
 }
 

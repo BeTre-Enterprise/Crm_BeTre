@@ -89,6 +89,9 @@ public sealed class WhatsAppWebhookEndpointTests : IDisposable
         var channel = new Mock<IWhatsAppChannel>();
         channel.Setup(c => c.SendTextAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
+        channel.Setup(c => c.SendButtonsAsync(It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<IReadOnlyList<WhatsAppButton>>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask);
         return channel;
     }
 
@@ -130,6 +133,8 @@ public sealed class WhatsAppWebhookEndpointTests : IDisposable
         get.StatusCode.Should().Be(HttpStatusCode.NotFound);
         post.StatusCode.Should().Be(HttpStatusCode.NotFound);
         channel.Verify(c => c.SendTextAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        channel.Verify(c => c.SendButtonsAsync(It.IsAny<string>(), It.IsAny<string>(),
+            It.IsAny<IReadOnlyList<WhatsAppButton>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -174,6 +179,8 @@ public sealed class WhatsAppWebhookEndpointTests : IDisposable
         semAssinatura.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         errada.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         channel.Verify(c => c.SendTextAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        channel.Verify(c => c.SendButtonsAsync(It.IsAny<string>(), It.IsAny<string>(),
+            It.IsAny<IReadOnlyList<WhatsAppButton>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -191,7 +198,8 @@ public sealed class WhatsAppWebhookEndpointTests : IDisposable
         first.StatusCode.Should().Be(HttpStatusCode.OK);
         retry.StatusCode.Should().Be(HttpStatusCode.OK);
         channel.Verify(
-            c => c.SendTextAsync("5541999990000", It.Is<string>(t => t.Contains("atendimento automático")), It.IsAny<CancellationToken>()),
+            c => c.SendButtonsAsync("5541999990000", It.Is<string>(t => t.Contains("atendimento automático")),
+                It.Is<IReadOnlyList<WhatsAppButton>>(b => b.Count == 2), It.IsAny<CancellationToken>()),
             Times.Once);
 
         using var scope = factory.Services.CreateScope();

@@ -164,6 +164,8 @@ builder.Services.AddValidatorsFromAssemblyContaining<LeadCreateRequestValidator>
 
 builder.Services.AddScoped<ICreateLeadHandler, CreateLeadHandler>();
 builder.Services.AddScoped<BeTre.Leads.Application.UseCases.WhatsApp.IWhatsAppInboundHandler, BeTre.Leads.Application.UseCases.WhatsApp.WhatsAppInboundHandler>();
+builder.Services.AddScoped<BeTre.Leads.Application.UseCases.WhatsApp.WhatsAppLeadLog>();
+builder.Services.AddScoped<BeTre.Leads.Application.UseCases.WhatsApp.IWhatsAppReplyService, BeTre.Leads.Application.UseCases.WhatsApp.WhatsAppReplyService>();
 builder.Services.AddSingleton<IApplicationMetrics, NoOpApplicationMetrics>();
 builder.Services.AddScoped<IResourceOwnershipReader, ResourceOwnershipReader>();
 builder.Services.AddScoped<IAuthService, AuthService>();

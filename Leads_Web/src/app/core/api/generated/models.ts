@@ -252,3 +252,6 @@ export type { WorkQueueItemType } from './models/work-queue-item-type';
 export type { WorkQueueResponse } from './models/work-queue-response';
 export type { WorkQueueSeverity } from './models/work-queue-severity';
 export type { WorkQueueTypeCountDto } from './models/work-queue-type-count-dto';
+export type { LeadWhatsAppMessage } from './models/lead-whats-app-message';
+export type { LeadWhatsAppSendRequest } from './models/lead-whats-app-send-request';
+export type { LeadWhatsAppStatus } from './models/lead-whats-app-status';

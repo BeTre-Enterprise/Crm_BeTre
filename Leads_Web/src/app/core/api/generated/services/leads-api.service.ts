@@ -33,6 +33,12 @@ import { rescoreLeads } from '../fn/leads/rescore-leads';
 import { RescoreLeads$Params } from '../fn/leads/rescore-leads';
 import { setLeadPriority } from '../fn/leads/set-lead-priority';
 import { SetLeadPriority$Params } from '../fn/leads/set-lead-priority';
+import { getLeadWhatsApp } from '../fn/leads/get-lead-whats-app';
+import { GetLeadWhatsApp$Params } from '../fn/leads/get-lead-whats-app';
+import { LeadWhatsAppMessage } from '../models/lead-whats-app-message';
+import { LeadWhatsAppStatus } from '../models/lead-whats-app-status';
+import { sendLeadWhatsAppMessage } from '../fn/leads/send-lead-whats-app-message';
+import { SendLeadWhatsAppMessage$Params } from '../fn/leads/send-lead-whats-app-message';
 
 @Injectable({ providedIn: 'root' })
 export class LeadsApiService extends BaseService {
@@ -321,6 +327,73 @@ export class LeadsApiService extends BaseService {
     const resp = this.convertLead$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<LeadConversionResult>): LeadConversionResult => r.body)
+    );
+  }
+
+
+  /** Path part for operation `getLeadWhatsApp()` */
+  static readonly GetLeadWhatsAppPath = '/api/v1/admin/leads/{id}/whatsapp';
+
+  /**
+   * WhatsApp conversation of the lead.
+   *
+   * Messages exchanged after the bot handed the lead over, plus whether the 24 h service window is open. Leads that did not come from the BeTre number return `available: false`.
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getLeadWhatsApp()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getLeadWhatsApp$Response(params: GetLeadWhatsApp$Params, context?: HttpContext): Observable<StrictHttpResponse<LeadWhatsAppStatus>> {
+    const obs = getLeadWhatsApp(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * WhatsApp conversation of the lead.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getLeadWhatsApp$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getLeadWhatsApp(params: GetLeadWhatsApp$Params, context?: HttpContext): Observable<LeadWhatsAppStatus> {
+    const resp = this.getLeadWhatsApp$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<LeadWhatsAppStatus>): LeadWhatsAppStatus => r.body)
+    );
+  }
+
+  /** Path part for operation `sendLeadWhatsAppMessage()` */
+  static readonly SendLeadWhatsAppMessagePath = '/api/v1/admin/leads/{id}/whatsapp/messages';
+
+  /**
+   * Reply to the client on WhatsApp from the BeTre number.
+   *
+   * Free text only inside the 24 h service window. 409 when the window is closed, the client opted out or WhatsApp is disabled; 502 when Meta refuses the message (the activity stays cancelled with the reason).
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `sendLeadWhatsAppMessage()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  sendLeadWhatsAppMessage$Response(params: SendLeadWhatsAppMessage$Params, context?: HttpContext): Observable<StrictHttpResponse<LeadWhatsAppMessage>> {
+    const obs = sendLeadWhatsAppMessage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reply to the client on WhatsApp from the BeTre number.
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `sendLeadWhatsAppMessage$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  sendLeadWhatsAppMessage(params: SendLeadWhatsAppMessage$Params, context?: HttpContext): Observable<LeadWhatsAppMessage> {
+    const resp = this.sendLeadWhatsAppMessage$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<LeadWhatsAppMessage>): LeadWhatsAppMessage => r.body)
     );
   }
 

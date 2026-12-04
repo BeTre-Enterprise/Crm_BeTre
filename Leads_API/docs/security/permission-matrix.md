@@ -159,6 +159,8 @@ Capability exigida por endpoint. O escopo aplicado e o do papel, conforme a tabe
 | `POST /api/v1/admin/leads/{id}/discard` | `leads.write` |
 | `PUT /api/v1/admin/leads/{id}/priority` | `leads.write` |
 | `GET /api/v1/admin/leads/{id}/score` | `leads.read` |
+| `GET /api/v1/admin/leads/{id}/whatsapp` | `leads.read` (conversa do WhatsApp do lead; mostra só o final do telefone) |
+| `POST /api/v1/admin/leads/{id}/whatsapp/messages` | `leads.write`; só dentro da janela de 24 h, sem opt-out e com o WhatsApp ligado (`409` caso contrário) |
 | `POST /api/v1/admin/leads/duplicates/preflight` | `leads.read` |
 | `GET /api/v1/admin/leads/converted-into` | `leads.read` |
 | `GET /api/v1/admin/leads/{id}/conversion-suggestions` | `leads.qualify` |

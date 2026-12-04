@@ -31,6 +31,8 @@ public static class NotificationCatalog
     public const string ProposalAccepted = "ProposalAccepted";
     public const string ProposalRejected = "ProposalRejected";
     public const string SecuritySessionsRevoked = "SecuritySessionsRevoked";
+    public const string WhatsAppMessageReceived = "WhatsAppMessageReceived";
+    public const string WhatsAppDeliveryFailed = "WhatsAppDeliveryFailed";
 
     private static readonly IReadOnlyDictionary<string, NotificationEventDefinition> Definitions =
         new[]
@@ -67,6 +69,16 @@ public static class NotificationCatalog
             new NotificationEventDefinition(
                 ProposalSent, NotificationCategory.Commercial, NotificationSeverity.Info,
                 "Proposal", TimeSpan.Zero, IsEnabledByDefault: true, IsMandatory: false),
+
+            // Varias mensagens seguidas do mesmo cliente viram um aviso so a cada 15 minutos.
+            new NotificationEventDefinition(
+                WhatsAppMessageReceived, NotificationCategory.Commercial, NotificationSeverity.Info,
+                "Lead", TimeSpan.FromMinutes(15), IsEnabledByDefault: true, IsMandatory: false),
+
+            // Token vencido derruba todas as respostas: um aviso por conversa a cada hora basta.
+            new NotificationEventDefinition(
+                WhatsAppDeliveryFailed, NotificationCategory.Commercial, NotificationSeverity.Critical,
+                "WhatsApp", TimeSpan.FromHours(1), IsEnabledByDefault: true, IsMandatory: false),
 
             new NotificationEventDefinition(
                 ProposalExpiring, NotificationCategory.Commercial, NotificationSeverity.Warning,
