@@ -32,6 +32,20 @@ public sealed class WhatsAppConversation
 
     public Guid? LeadId { get; private set; }
 
+    /// <summary>Assunto escolhido nos botoes (site, sistema, outro).</summary>
+    public string? Topic { get; private set; }
+
+    /// <summary>Ultima mensagem do cliente: abre a janela de 24 h para a equipe responder.</summary>
+    public DateTime? LastInboundAt { get; private set; }
+
+    /// <summary>Ultimo aviso automatico de "recebemos" depois do encaminhamento.</summary>
+    public DateTime? LastAcknowledgedAt { get; private set; }
+
+    /// <summary>Cliente pediu para nao receber mais mensagens depois do encaminhamento.</summary>
+    public DateTime? OptedOutAt { get; private set; }
+
+    public static readonly TimeSpan ServiceWindow = TimeSpan.FromHours(24);
+
     public DateTime CreatedAt { get; private set; }
     public DateTime UpdatedAt { get; private set; }
 
@@ -58,6 +72,16 @@ public sealed class WhatsAppConversation
 
         ConsentVersion = version.Trim();
         ConsentAcceptedAt = nowUtc;
+        Move(WhatsAppConversationState.AskingTopic, nowUtc);
+    }
+
+    public void SetTopic(string topic, DateTime nowUtc)
+    {
+        Require(WhatsAppConversationState.AskingTopic);
+        if (!WhatsAppTopic.IsKnown(topic))
+            throw new ArgumentException("Assunto invalido.", nameof(topic));
+
+        Topic = topic;
         Move(WhatsAppConversationState.AskingName, nowUtc);
     }
 
@@ -102,6 +126,7 @@ public sealed class WhatsAppConversation
             throw new InvalidOperationException("Conversa ja encaminhada.");
 
         ClearPersonalData();
+        Topic = null;
         ConsentVersion = null;
         ConsentAcceptedAt = null;
         Move(WhatsAppConversationState.Closed, nowUtc);
@@ -123,8 +148,46 @@ public sealed class WhatsAppConversation
     {
         Require(WhatsAppConversationState.Closed);
         LeadId = null;
+        Topic = null;
+        LastAcknowledgedAt = null;
+        OptedOutAt = null;
         Move(WhatsAppConversationState.AwaitingConsent, nowUtc);
     }
+
+    /// <summary>
+    /// Toda mensagem do cliente renova a janela de atendimento. Se ele tinha pedido para parar
+    /// e voltou a escrever, o contato volta a ser permitido: foi ele quem retomou a conversa.
+    /// </summary>
+    public void RegisterInbound(DateTime nowUtc)
+    {
+        LastInboundAt = nowUtc;
+        OptedOutAt = null;
+        UpdatedAt = nowUtc;
+    }
+
+    /// <summary>Pedido para parar depois do encaminhamento: o lead fica, mas a equipe nao envia mais nada.</summary>
+    public void OptOut(DateTime nowUtc)
+    {
+        Require(WhatsAppConversationState.HandedOff);
+        OptedOutAt = nowUtc;
+        UpdatedAt = nowUtc;
+    }
+
+    /// <summary>O aviso "recebemos" sai no maximo uma vez por intervalo.</summary>
+    public bool ShouldAcknowledge(DateTime nowUtc, TimeSpan interval)
+        => LastAcknowledgedAt is null || nowUtc - LastAcknowledgedAt.Value >= interval;
+
+    public void MarkAcknowledged(DateTime nowUtc)
+    {
+        LastAcknowledgedAt = nowUtc;
+        UpdatedAt = nowUtc;
+    }
+
+    /// <summary>A equipe pode responder com texto livre ate 24 h depois da ultima mensagem do cliente.</summary>
+    public bool IsServiceWindowOpen(DateTime nowUtc)
+        => LastInboundAt is not null && nowUtc - LastInboundAt.Value < ServiceWindow;
+
+    public DateTime? ServiceWindowEndsAt => LastInboundAt?.Add(ServiceWindow);
 
     private void ClearPersonalData()
     {
@@ -132,6 +195,7 @@ public sealed class WhatsAppConversation
         Company = null;
         Email = null;
         Need = null;
+        Topic = null;
     }
 
     private void Move(WhatsAppConversationState next, DateTime nowUtc)

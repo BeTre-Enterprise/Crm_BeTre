@@ -1,19 +1,39 @@
 using System.Globalization;
 using System.Text;
+using BeTre.Leads.Application.Contracts;
 using BeTre.Leads.Domain.Shared.Exceptions;
 using BeTre.Leads.Domain.Shared.ValueObjects;
 using BeTre.Leads.Domain.WhatsApp;
 
 namespace BeTre.Leads.Application.UseCases.WhatsApp;
 
-public sealed record WhatsAppFlowResult(IReadOnlyList<string> Replies, bool ReadyToCreateLead = false);
+/// <summary>
+/// Respostas do robo. Quando Buttons vem preenchido, a ultima resposta sai com botoes de resposta rapida.
+/// </summary>
+public sealed record WhatsAppFlowResult(
+    IReadOnlyList<string> Replies,
+    bool ReadyToCreateLead = false,
+    IReadOnlyList<WhatsAppButton>? Buttons = null);
 
 /// <summary>
-/// Roteiro do robo (v1, sem IA): consentimento, nome, empresa, e-mail e necessidade.
-/// Nao faz I/O; altera apenas a conversa recebida.
+/// Roteiro do robo (v2, sem IA): consentimento e assunto por botoes; nome, empresa, e-mail e necessidade
+/// por texto. Nao faz I/O; altera apenas a conversa recebida.
 /// </summary>
 public sealed class WhatsAppConversationFlow
 {
+    public static readonly IReadOnlyList<WhatsAppButton> ConsentButtons = new[]
+    {
+        new WhatsAppButton("sim", "Sim, pode registrar"),
+        new WhatsAppButton("nao", "Não, obrigado")
+    };
+
+    public static readonly IReadOnlyList<WhatsAppButton> TopicButtons = new[]
+    {
+        new WhatsAppButton(WhatsAppTopic.Website, "Site para empresa"),
+        new WhatsAppButton(WhatsAppTopic.System, "Sistema/automação"),
+        new WhatsAppButton(WhatsAppTopic.Other, "Outro assunto")
+    };
+
     private static readonly HashSet<string> Yes = new(StringComparer.Ordinal)
         { "sim", "s", "pode", "ok", "claro", "aceito", "concordo", "pode sim", "autorizo", "yes" };
 
@@ -33,7 +53,7 @@ public sealed class WhatsAppConversationFlow
         _settings = settings ?? throw new ArgumentNullException(nameof(settings));
     }
 
-    public WhatsAppFlowResult Greeting() => new(new[] { ConsentPrompt() });
+    public WhatsAppFlowResult Greeting() => new(new[] { ConsentPrompt() }, Buttons: ConsentButtons);
 
     public WhatsAppFlowResult UnsupportedType() => new(new[]
     {
@@ -42,9 +62,18 @@ public sealed class WhatsAppConversationFlow
 
     public WhatsAppFlowResult Completed(string name) => new(new[]
     {
-        $"Obrigado, {FirstName(name)}! Registramos o seu contato e a equipe da BeTre vai retornar. " +
-        "Este atendimento automático termina aqui."
+        $"Obrigado, {FirstName(name)}! Registramos o seu contato e uma pessoa da equipe da BeTre vai continuar " +
+        "a conversa por aqui. Se quiser acrescentar algo, é só escrever."
     });
+
+    /// <summary>Aviso depois do encaminhamento, no maximo a cada 12 h.</summary>
+    public static string HandOffAcknowledgement()
+        => "Recebemos a sua mensagem. Uma pessoa da equipe responde por aqui em horário comercial.";
+
+    public static string OptOutConfirmation()
+        => "Pronto, não vamos mais enviar mensagens por aqui. Se quiser falar com a gente de novo, é só escrever.";
+
+    public static bool IsStopRequest(string? rawText) => Stop.Contains(Normalize(Clean(rawText)));
 
     public WhatsAppFlowResult Advance(WhatsAppConversation conversation, string? rawText, DateTime nowUtc)
     {
@@ -65,15 +94,18 @@ public sealed class WhatsAppConversationFlow
 
         if (AsksForHuman(normalized))
         {
-            return new WhatsAppFlowResult(new[]
-            {
-                "Claro! Para a equipe poder retornar, só preciso de mais algumas informações.",
-                Question(conversation)
-            });
+            return new WhatsAppFlowResult(
+                new[]
+                {
+                    "Claro! Para a equipe poder retornar, só preciso de mais algumas informações.",
+                    Question(conversation)
+                },
+                Buttons: ButtonsFor(conversation));
         }
 
         return conversation.State switch
         {
+            WhatsAppConversationState.AskingTopic => AdvanceTopic(conversation, normalized, nowUtc),
             WhatsAppConversationState.AskingName => AdvanceName(conversation, text, nowUtc),
             WhatsAppConversationState.AskingCompany => AdvanceCompany(conversation, text, nowUtc),
             WhatsAppConversationState.AskingEmail => AdvanceEmail(conversation, text, nowUtc),
@@ -87,7 +119,7 @@ public sealed class WhatsAppConversationFlow
         if (Yes.Contains(normalized))
         {
             c.AcceptConsent(_settings.ConsentVersion, now);
-            return new WhatsAppFlowResult(new[] { Question(c) });
+            return new WhatsAppFlowResult(new[] { Question(c) }, Buttons: TopicButtons);
         }
 
         if (No.Contains(normalized))
@@ -99,7 +131,32 @@ public sealed class WhatsAppConversationFlow
             });
         }
 
-        return new WhatsAppFlowResult(new[] { "Não entendi. Posso registrar o seu contato? Responda SIM ou NÃO." });
+        return new WhatsAppFlowResult(
+            new[] { "Não entendi. Posso registrar o seu contato? Toque em um botão ou responda SIM ou NÃO." },
+            Buttons: ConsentButtons);
+    }
+
+    private static WhatsAppFlowResult AdvanceTopic(WhatsAppConversation c, string normalized, DateTime now)
+    {
+        var topic = normalized switch
+        {
+            WhatsAppTopic.Website or WhatsAppTopic.System or WhatsAppTopic.Other => normalized,
+            _ when normalized.Contains("site", StringComparison.Ordinal) => WhatsAppTopic.Website,
+            _ when normalized.Contains("sistema", StringComparison.Ordinal)
+                   || normalized.Contains("automa", StringComparison.Ordinal) => WhatsAppTopic.System,
+            _ when normalized.Contains("outro", StringComparison.Ordinal) => WhatsAppTopic.Other,
+            _ => null
+        };
+
+        if (topic is null)
+        {
+            return new WhatsAppFlowResult(
+                new[] { "Não entendi. Escolha uma das opções abaixo, por favor." },
+                Buttons: TopicButtons);
+        }
+
+        c.SetTopic(topic, now);
+        return new WhatsAppFlowResult(new[] { Question(c) });
     }
 
     private static WhatsAppFlowResult AdvanceName(WhatsAppConversation c, string text, DateTime now)
@@ -151,11 +208,15 @@ public sealed class WhatsAppConversationFlow
         => "Olá! Você falou com a BeTre. Este é um atendimento automático; uma pessoa da equipe continua a conversa depois. " +
            "Para retornarmos, precisamos registrar o seu nome, a sua empresa, o seu e-mail e o que você precisa. " +
            $"Aviso de privacidade: {_settings.PrivacyNoticeUrl} " +
-           "Posso registrar o seu contato? Responda SIM ou NÃO.";
+           "Posso registrar o seu contato? Toque em um botão ou responda SIM ou NÃO.";
+
+    private static IReadOnlyList<WhatsAppButton>? ButtonsFor(WhatsAppConversation c)
+        => c.State == WhatsAppConversationState.AskingTopic ? TopicButtons : null;
 
     private static string Question(WhatsAppConversation c) => c.State switch
     {
-        WhatsAppConversationState.AskingName => "Obrigado! Qual é o seu nome?",
+        WhatsAppConversationState.AskingTopic => "Obrigado! Sobre o que você quer falar?",
+        WhatsAppConversationState.AskingName => "Anotado! Qual é o seu nome?",
         WhatsAppConversationState.AskingCompany => $"Prazer, {FirstName(c.Name)}! Qual é o nome da sua empresa?",
         WhatsAppConversationState.AskingEmail => "Qual é o seu e-mail para contato?",
         WhatsAppConversationState.AskingNeed => "Por último: o que você precisa ou quer resolver?",

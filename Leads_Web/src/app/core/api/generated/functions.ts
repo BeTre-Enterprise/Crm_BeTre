@@ -478,3 +478,7 @@ export type { ListCommunicationDeliveries$Params as ListCommunicationDeliveries$
 export { listCommunicationDeliveries as listCommunicationDeliveries } from './fn/communication-automations/list-communication-deliveries';
 export type { RetryCommunicationDelivery$Params as RetryCommunicationDelivery$Params } from './fn/communication-automations/retry-communication-delivery';
 export { retryCommunicationDelivery as retryCommunicationDelivery } from './fn/communication-automations/retry-communication-delivery';
+export type { GetLeadWhatsApp$Params as GetLeadWhatsApp$Params } from './fn/leads/get-lead-whats-app';
+export { getLeadWhatsApp as getLeadWhatsApp } from './fn/leads/get-lead-whats-app';
+export type { SendLeadWhatsAppMessage$Params as SendLeadWhatsAppMessage$Params } from './fn/leads/send-lead-whats-app-message';
+export { sendLeadWhatsAppMessage as sendLeadWhatsAppMessage } from './fn/leads/send-lead-whats-app-message';

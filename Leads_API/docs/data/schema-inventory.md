@@ -2,7 +2,7 @@
 
 > **Documento derivado.** Gerado a partir de
 > `src/BeTre.Leads.Infrastructure/Persistence/Migrations/LeadsDbContextModelSnapshot.cs`,
-> que reflete o modelo do `LeadsDbContext` na migration `20261202032351_CRM001_WhatsAppConversations`.
+> que reflete o modelo do `LeadsDbContext` na migration `20261204201440_CRM002_WhatsAppHumanService`.
 > A paridade entre este documento e o modelo real é verificada por
 > `tests/BeTre.Leads.Tests/Architecture/SchemaInventoryTests.cs`, que falha quando uma
 > tabela ou coluna do modelo não está descrita aqui.
@@ -13,7 +13,7 @@ Este inventário é a base factual das Issues de evolução de dados. Ele respon
 concorrência e índice — está em [`referential-integrity.md`](referential-integrity.md).
 
 - Entidades mapeadas: **40**
-- Migrations aplicadas: **2** (`20261016063712_CRM000_InitialPostgres`, `20261202032351_CRM001_WhatsAppConversations`)
+- Migrations aplicadas: **3** (`20261016063712_CRM000_InitialPostgres`, `20261202032351_CRM001_WhatsAppConversations`, `20261204201440_CRM002_WhatsAppHumanService`)
 - Provider: PostgreSQL (`Npgsql.EntityFrameworkCore.PostgreSQL` 8.0.11)
 
 ## Convenções observadas no modelo atual
@@ -1737,7 +1737,7 @@ Chave primária: `Id`
 | --- | --- | :---: | --- | --- |
 | `Id` | `uuid` | sim | — | chave primária |
 | `Phone` | `varchar(20)` | sim | — | só dígitos, com DDI; único |
-| `State` | `varchar(30)` | sim | — | `AwaitingConsent`, `AskingName`, `AskingCompany`, `AskingEmail`, `AskingNeed`, `HandedOff`, `Closed` |
+| `State` | `varchar(30)` | sim | — | `AwaitingConsent`, `AskingTopic`, `AskingName`, `AskingCompany`, `AskingEmail`, `AskingNeed`, `HandedOff`, `Closed` |
 | `Name` | `varchar(120)` | — | — | parcial; apagado ao concluir ou recusar |
 | `Company` | `varchar(120)` | — | — | parcial; apagado ao concluir ou recusar |
 | `Email` | `varchar(254)` | — | — | parcial; apagado ao concluir ou recusar |
@@ -1745,12 +1745,17 @@ Chave primária: `Id`
 | `ConsentVersion` | `varchar(40)` | — | — | versão do aviso aceito |
 | `ConsentAcceptedAt` | `timestamptz` | — | — | — |
 | `LeadId` | `uuid` | — | — | Lead criado; sem FK (referência fraca) |
+| `Topic` | `varchar(40)` | — | — | assunto escolhido no botão (`site`, `sistema`, `outro`); apagado ao concluir ou recusar |
+| `LastInboundAt` | `timestamptz` | — | — | última mensagem do cliente; abre a janela de 24 h para resposta livre |
+| `LastAcknowledgedAt` | `timestamptz` | — | — | último "recebemos" automático depois do encaminhamento (no máximo a cada 12 h) |
+| `OptedOutAt` | `timestamptz` | — | — | cliente pediu PARAR depois do encaminhamento; limpo se ele voltar a escrever |
 | `CreatedAt` | `timestamptz` | sim | `now() AT TIME ZONE 'utc'` | — |
 | `UpdatedAt` | `timestamptz` | sim | `now() AT TIME ZONE 'utc'` | — |
 
 Índices:
 
 - (`Phone`) — **único** — nome `UX_WhatsAppConversations_Phone`
+- (`LeadId`) — nome `IX_WhatsAppConversations_LeadId`
 
 ### `WhatsAppProcessedMessages`
 

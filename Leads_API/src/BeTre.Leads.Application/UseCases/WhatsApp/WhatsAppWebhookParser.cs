@@ -41,11 +41,17 @@ public static class WhatsAppWebhookParser
                     if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(from))
                         continue;
 
-                    string? text = null;
-                    if (type == "text" &&
-                        message.TryGetProperty("text", out var textNode) &&
-                        textNode.ValueKind == JsonValueKind.Object)
-                        text = GetString(textNode, "body");
+                    string? text = type switch
+                    {
+                        "text" => GetString(Child(message, "text"), "body"),
+                        // Botao de resposta rapida: o id do botao vale como resposta digitada.
+                        "interactive" => GetString(Child(Child(message, "interactive"), "button_reply"), "id")
+                                         ?? GetString(Child(Child(message, "interactive"), "list_reply"), "id"),
+                        // Botao de modelo (template): vem o payload.
+                        "button" => GetString(Child(message, "button"), "payload")
+                                    ?? GetString(Child(message, "button"), "text"),
+                        _ => null
+                    };
 
                     result.Add(new WhatsAppInboundMessage(id, phoneNumberId, from, type, text));
                 }
@@ -65,6 +71,13 @@ public static class WhatsAppWebhookParser
         array = default;
         return false;
     }
+
+    private static JsonElement Child(JsonElement parent, string name)
+        => parent.ValueKind == JsonValueKind.Object &&
+           parent.TryGetProperty(name, out var node) &&
+           node.ValueKind == JsonValueKind.Object
+            ? node
+            : default;
 
     private static string? GetString(JsonElement parent, string name)
         => parent.ValueKind == JsonValueKind.Object &&

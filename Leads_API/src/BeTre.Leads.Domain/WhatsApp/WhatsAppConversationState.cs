@@ -8,5 +8,6 @@ public enum WhatsAppConversationState
     AskingEmail = 3,
     AskingNeed = 4,
     HandedOff = 5,
-    Closed = 6
+    Closed = 6,
+    AskingTopic = 7
 }

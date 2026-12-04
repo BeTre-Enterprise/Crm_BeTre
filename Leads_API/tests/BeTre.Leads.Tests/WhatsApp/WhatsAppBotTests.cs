@@ -3,9 +3,14 @@ using System.Text;
 using BeTre.Leads.Application.Audit.Contracts;
 using BeTre.Leads.Application.Common.Persistence;
 using BeTre.Leads.Application.Contracts;
+using BeTre.Leads.Application.Modules.Activities.Interfaces;
 using BeTre.Leads.Application.Modules.Leads.Interfaces;
+using BeTre.Leads.Application.Modules.Notifications;
+using BeTre.Leads.Application.Modules.Notifications.Interfaces;
 using BeTre.Leads.Application.UseCases.WhatsApp;
+using BeTre.Leads.Domain.Activities;
 using BeTre.Leads.Domain.Leads;
+using BeTre.Leads.Domain.Notifications;
 using BeTre.Leads.Domain.WhatsApp;
 using FluentAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -149,7 +154,7 @@ public sealed class WhatsAppBotTests
         var c = NewConversation();
         NewFlow().Advance(c, text, Now);
 
-        c.State.Should().Be(WhatsAppConversationState.AskingName);
+        c.State.Should().Be(WhatsAppConversationState.AskingTopic);
         c.ConsentVersion.Should().Be("wa-2026-12");
         c.ConsentAcceptedAt.Should().Be(Now);
     }
@@ -192,7 +197,9 @@ public sealed class WhatsAppBotTests
     private static WhatsAppConversation ConsentedConversation()
     {
         var c = NewConversation();
-        NewFlow().Advance(c, "sim", Now);
+        var flow = NewFlow();
+        flow.Advance(c, "sim", Now);
+        flow.Advance(c, "site", Now);
         return c;
     }
 
@@ -296,6 +303,7 @@ public sealed class WhatsAppBotTests
     {
         public readonly List<WhatsAppConversation> Conversations = new();
         public readonly HashSet<string> Messages = new();
+        public readonly List<Guid> Team = new() { Guid.Parse("11111111-1111-1111-1111-111111111111") };
 
         public Task<bool> MessageAlreadyProcessedAsync(string externalId, CancellationToken ct)
             => Task.FromResult(Messages.Contains(externalId));
@@ -309,11 +317,20 @@ public sealed class WhatsAppBotTests
         public Task<WhatsAppConversation?> GetByPhoneAsync(string phone, CancellationToken ct)
             => Task.FromResult(Conversations.FirstOrDefault(c => c.Phone == phone));
 
+        public Task<WhatsAppConversation?> GetByLeadIdAsync(Guid leadId, CancellationToken ct)
+            => Task.FromResult(Conversations.FirstOrDefault(c => c.LeadId == leadId));
+
         public Task AddAsync(WhatsAppConversation conversation, CancellationToken ct)
         {
             Conversations.Add(conversation);
             return Task.CompletedTask;
         }
+
+        public Task<IReadOnlyList<Guid>> GetTeamRecipientsAsync(Guid? leadId, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<Guid>>(Team);
+
+        public Task<IReadOnlyList<WhatsAppMessageView>> GetLeadMessagesAsync(Guid leadId, int take, CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<WhatsAppMessageView>>(Array.Empty<WhatsAppMessageView>());
     }
 
     private sealed class Harness
@@ -324,8 +341,13 @@ public sealed class WhatsAppBotTests
         public readonly Mock<IWhatsAppChannel> Channel = new();
         public readonly Mock<IEmailSender> Email = new();
         public readonly Mock<IAuditWriter> Audit = new();
+        public readonly Mock<IActivityRepository> Activities = new();
+        public readonly Mock<INotificationDispatcher> Notifications = new();
         public readonly List<Lead> CreatedLeads = new();
+        public readonly List<Activity> CreatedActivities = new();
+        public readonly List<NotificationDispatchRequest> Dispatched = new();
         public readonly List<string> Sent = new();
+        public readonly List<IReadOnlyList<WhatsAppButton>?> SentButtons = new();
         public WhatsAppInboundHandler Handler { get; }
 
         public Harness(WhatsAppBotSettings? settings = null)
@@ -335,22 +357,58 @@ public sealed class WhatsAppBotTests
                 .Callback<Lead, CancellationToken>((l, _) => CreatedLeads.Add(l))
                 .Returns(Task.CompletedTask);
             Channel.Setup(c => c.SendTextAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
-                .Callback<string, string, CancellationToken>((_, t, _) => Sent.Add(t))
+                .Callback<string, string, CancellationToken>((_, t, _) => { Sent.Add(t); SentButtons.Add(null); })
                 .Returns(Task.CompletedTask);
+            Channel.Setup(c => c.SendButtonsAsync(It.IsAny<string>(), It.IsAny<string>(),
+                    It.IsAny<IReadOnlyList<WhatsAppButton>>(), It.IsAny<CancellationToken>()))
+                .Callback<string, string, IReadOnlyList<WhatsAppButton>, CancellationToken>((_, t, b, _) =>
+                {
+                    Sent.Add(t);
+                    SentButtons.Add(b);
+                })
+                .Returns(Task.CompletedTask);
+            Activities.Setup(a => a.AddAsync(It.IsAny<Activity>(), It.IsAny<CancellationToken>()))
+                .Callback<Activity, CancellationToken>((a, _) => CreatedActivities.Add(a))
+                .Returns(Task.CompletedTask);
+            Notifications.Setup(n => n.DispatchAsync(It.IsAny<NotificationDispatchRequest>(), It.IsAny<CancellationToken>()))
+                .Callback<NotificationDispatchRequest, CancellationToken>((r, _) => Dispatched.Add(r))
+                .ReturnsAsync((Notification?)null);
 
+            var log = new WhatsAppLeadLog(Activities.Object, Repo, Notifications.Object, NullLogger<WhatsAppLeadLog>.Instance);
             Handler = new WhatsAppInboundHandler(
-                Repo, Leads.Object, Uow.Object, Channel.Object, Email.Object, Audit.Object,
-                settings ?? Settings, new FixedTime(), NullLogger<WhatsAppInboundHandler>.Instance);
+                Repo, Leads.Object, Uow.Object, Channel.Object, Email.Object, Audit.Object, log,
+                settings ?? Settings, Time, NullLogger<WhatsAppInboundHandler>.Instance);
         }
 
+        public MutableTime Time { get; } = new();
+
         public Task<WhatsAppInboundResult> Say(string id, string text, string phone = "5541999990000", string phoneNumberId = PhoneNumberId)
+            => Send(id, "text", text, phone, phoneNumberId);
+
+        public Task<WhatsAppInboundResult> Send(string id, string type, string? text, string phone = "5541999990000", string phoneNumberId = PhoneNumberId)
             => Handler.HandleAsync(
-                new[] { new WhatsAppInboundMessage(id, phoneNumberId, phone, "text", text) },
+                new[] { new WhatsAppInboundMessage(id, phoneNumberId, phone, type, text) },
                 CancellationToken.None);
+
+        public async Task CompleteLeadAsync()
+        {
+            foreach (var (id, text) in new[]
+                     {
+                         ("m1", "oi"), ("m2", "sim"), ("m2b", "site"), ("m3", "Maria"), ("m4", "Empresa"),
+                         ("m5", "m@e.com.br"), ("m6", "Preciso de ajuda")
+                     })
+                await Say(id, text);
+        }
+    }
+
+    private sealed class MutableTime : TimeProvider
+    {
+        public DateTime Current { get; set; } = Now;
+        public override DateTimeOffset GetUtcNow() => new(Current, TimeSpan.Zero);
     }
 
     [Fact]
-    public async Task Primeiro_contato_recebe_saudacao_e_cria_conversa()
+    public async Task Primeiro_contato_recebe_saudacao_com_botoes_e_cria_conversa()
     {
         var h = new Harness();
 
@@ -359,61 +417,148 @@ public sealed class WhatsAppBotTests
         result.Processed.Should().Be(1);
         h.Repo.Conversations.Should().ContainSingle();
         h.Sent.Should().ContainSingle().Which.Should().Contain("atendimento automático");
+        h.SentButtons.Single()!.Select(b => b.Id).Should().Equal("sim", "nao");
         h.CreatedLeads.Should().BeEmpty();
     }
 
     [Fact]
-    public async Task Conversa_completa_cria_lead_avisa_a_equipe_e_encaminha()
+    public async Task Toque_nos_botoes_conduz_o_roteiro()
     {
         var h = new Harness();
-
         await h.Say("m1", "oi");
-        await h.Say("m2", "sim");
-        await h.Say("m3", "Maria Silva");
-        await h.Say("m4", "Silva & Cia");
-        await h.Say("m5", "maria@silva.com.br");
-        var last = await h.Say("m6", "Preciso de um site");
 
-        last.Failed.Should().Be(0);
+        await h.Send("m2", "interactive", "sim");
+        h.Repo.Conversations.Single().State.Should().Be(WhatsAppConversationState.AskingTopic);
+        h.SentButtons.Last()!.Select(b => b.Id).Should().Equal("site", "sistema", "outro");
 
-        var lead = h.CreatedLeads.Should().ContainSingle().Subject;
-        lead.Name.Should().Be("Maria Silva");
-        lead.Source.Should().Be("whatsapp");
-        lead.Phone.Should().Be("+5541999990000");
-        lead.Company.Should().Be("Silva & Cia");
-        lead.Message.Should().Be("Preciso de um site");
-        lead.CaptchaProvider.Should().Be("whatsapp");
-        lead.Consent.Accepted.Should().BeTrue();
-
-        h.Email.Verify(e => e.SendTeamNotificationAsync(lead, It.IsAny<CancellationToken>()), Times.Once);
-        h.Email.Verify(e => e.SendAutoReplyAsync(It.IsAny<Lead>(), It.IsAny<CancellationToken>()), Times.Never);
-
-        var conversation = h.Repo.Conversations.Single();
-        conversation.State.Should().Be(WhatsAppConversationState.HandedOff);
-        conversation.LeadId.Should().Be(lead.Id);
-        conversation.Name.Should().BeNull();
-        conversation.Email.Should().BeNull();
-        conversation.Need.Should().BeNull();
-
-        h.Sent.Last().Should().Contain("equipe da BeTre vai retornar");
+        await h.Send("m3", "interactive", "sistema");
+        var c = h.Repo.Conversations.Single();
+        c.State.Should().Be(WhatsAppConversationState.AskingName);
+        c.Topic.Should().Be(WhatsAppTopic.System);
+        h.SentButtons.Last().Should().BeNull();
     }
 
     [Fact]
-    public async Task Depois_do_encaminhamento_o_robo_nao_responde_mais()
+    public async Task Assunto_escrito_tambem_e_aceito_e_resposta_estranha_repete_os_botoes()
     {
         var h = new Harness();
-        foreach (var (id, text) in new[]
-                 {
-                     ("m1", "oi"), ("m2", "sim"), ("m3", "Maria"), ("m4", "Empresa"),
-                     ("m5", "m@e.com.br"), ("m6", "Preciso de ajuda")
-                 })
-            await h.Say(id, text);
+        await h.Say("m1", "oi");
+        await h.Say("m2", "sim");
 
+        await h.Say("m3", "banana");
+        h.Repo.Conversations.Single().State.Should().Be(WhatsAppConversationState.AskingTopic);
+        h.SentButtons.Last().Should().NotBeNull();
+
+        await h.Say("m4", "quero um site novo");
+        h.Repo.Conversations.Single().Topic.Should().Be(WhatsAppTopic.Website);
+    }
+
+    [Fact]
+    public async Task Botoes_respeitam_os_limites_da_Meta()
+    {
+        var h = new Harness();
+        await h.Say("m1", "oi");
+        await h.Say("m2", "sim");
+
+        foreach (var buttons in h.SentButtons.Where(b => b is not null))
+        {
+            buttons!.Count.Should().BeInRange(1, WhatsAppButton.MaxButtons);
+            buttons.Should().OnlyContain(b => b.Title.Length <= WhatsAppButton.MaxTitleLength);
+        }
+
+        h.Sent.Should().OnlyContain(t => t.Length <= 1024);
+    }
+
+    [Fact]
+    public async Task Depois_do_encaminhamento_registra_no_lead_avisa_a_equipe_e_confirma_uma_vez()
+    {
+        var h = new Harness();
+        await h.CompleteLeadAsync();
+        var leadId = h.CreatedLeads.Single().Id;
         var sentBefore = h.Sent.Count;
-        await h.Say("m7", "alguém aí?");
 
-        h.Sent.Count.Should().Be(sentBefore);
+        await h.Say("m7", "alguém aí?");
+        await h.Say("m8", "mais uma coisa");
+
+        h.CreatedActivities.Should().HaveCount(2);
+        h.CreatedActivities.Should().OnlyContain(a => a.LeadId == leadId
+                                                      && a.Subject == WhatsAppLeadLog.InboundSubject);
+        h.CreatedActivities[0].Body.Should().Be("alguém aí?");
+        h.Dispatched.Should().HaveCount(2)
+            .And.OnlyContain(d => d.Type == NotificationCatalog.WhatsAppMessageReceived && d.RelatedEntityId == leadId);
+
+        h.Sent.Count.Should().Be(sentBefore + 1, "a confirmacao automatica sai no maximo a cada 12 horas");
+        h.Sent.Last().Should().Contain("Recebemos a sua mensagem");
         h.CreatedLeads.Should().ContainSingle();
+    }
+
+    [Fact]
+    public async Task Confirmacao_automatica_volta_depois_de_12_horas()
+    {
+        var h = new Harness();
+        await h.CompleteLeadAsync();
+        await h.Say("m7", "oi");
+        var sentBefore = h.Sent.Count;
+
+        h.Time.Current = Now.AddHours(13);
+        await h.Say("m8", "oi de novo");
+
+        h.Sent.Count.Should().Be(sentBefore + 1);
+    }
+
+    [Fact]
+    public async Task Midia_depois_do_encaminhamento_vira_aviso_no_lead()
+    {
+        var h = new Harness();
+        await h.CompleteLeadAsync();
+
+        await h.Send("m7", "image", null);
+
+        h.CreatedActivities.Single().Body.Should().Contain("uma foto");
+    }
+
+    [Fact]
+    public async Task Parar_depois_do_encaminhamento_registra_opt_out_e_confirma()
+    {
+        var h = new Harness();
+        await h.CompleteLeadAsync();
+
+        await h.Say("m7", "PARAR");
+
+        var c = h.Repo.Conversations.Single();
+        c.State.Should().Be(WhatsAppConversationState.HandedOff);
+        c.OptedOutAt.Should().Be(Now);
+        h.CreatedActivities.Single().Body.Should().Contain("não receber mais mensagens");
+        h.Sent.Last().Should().Contain("não vamos mais enviar mensagens");
+    }
+
+    [Fact]
+    public async Task Cliente_que_volta_a_escrever_depois_do_opt_out_reabre_a_conversa()
+    {
+        var h = new Harness();
+        await h.CompleteLeadAsync();
+        await h.Say("m7", "parar");
+
+        await h.Say("m8", "mudei de ideia, quero conversar");
+
+        h.Repo.Conversations.Single().OptedOutAt.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Falha_de_envio_avisa_a_equipe_no_CRM()
+    {
+        var h = new Harness();
+        h.Channel.Setup(c => c.SendButtonsAsync(It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<IReadOnlyList<WhatsAppButton>>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new WhatsAppSendException(401, "Unauthorized"));
+
+        var result = await h.Say("m1", "oi");
+
+        result.Failed.Should().Be(0);
+        var alert = h.Dispatched.Should().ContainSingle().Subject;
+        alert.Type.Should().Be(NotificationCatalog.WhatsAppDeliveryFailed);
+        alert.Message.Should().Contain("token");
+        alert.Message.Should().NotContain("5541999990000");
     }
 
     [Fact]
@@ -516,7 +661,7 @@ public sealed class WhatsAppBotTests
 
         foreach (var (id, text) in new[]
                  {
-                     ("m1", "oi"), ("m2", "sim"), ("m3", "Maria"), ("m4", "Empresa"),
+                     ("m1", "oi"), ("m2", "sim"), ("m2b", "sistema"), ("m3", "Maria"), ("m4", "Empresa"),
                      ("m5", "m@e.com.br"), ("m6", "Preciso de ajuda")
                  })
             await h.Say(id, text);
